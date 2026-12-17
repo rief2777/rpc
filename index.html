@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Twins</title>
+<meta name="claude:search" content="A vocabulary game for IELTS learners. The player fills a gap with the phrasal verb that means the same as a harder word, using optional hints for fewer points. Each word climbs from multiple choice to free typing.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#eef1fb;--card:#fff;--ink:#17204a;--soft:#545d85;--hard:#4a37d6;--twin:#ffd23f;--line:#c9cfe8;--bad:#b3261e;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10142b;--card:#1a2042;--ink:#eef0ff;--soft:#aab1d8;--hard:#a99cff;--line:#363e6e;--bad:#ff9d95}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10142b;--card:#1a2042;--ink:#eef0ff;--soft:#aab1d8;--hard:#a99cff;--line:#363e6e;--bad:#ff9d95}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:1.6rem;font-weight:800;margin:0}
+#stat{color:var(--soft)}
+section{background:var(--card);border-radius:18px;padding:20px;margin-top:16px}
+p{margin:0 0 14px}
+.sentence{font-size:1.3rem}
+mark{background:none;color:var(--hard);font-weight:800;border-bottom:3px solid var(--hard)}
+.gap{background:var(--twin);color:#17204a;font-weight:800;border-radius:6px;padding:0 8px;white-space:nowrap}
+input{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:none;color:var(--ink);padding:9px 12px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hard);outline-offset:2px}
+.main{width:100%;background:var(--ink);border-color:var(--ink);color:var(--card);margin-top:10px}
+.hints{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+ul{padding-left:20px;margin:12px 0 0}
+#msg{min-height:1.5em;margin:10px 0 0;color:var(--bad)}
+.bar{height:10px;border-radius:5px;background:var(--twin);transform-origin:left;margin-bottom:14px;animation:drain linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.pair{font-size:1.4rem;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Word Twins</h1><div id="stat"></div></header>
+<section id="game" aria-live="polite"></section>
+</main>
+<script>
+// [hard word in sentence, sentence start, sentence end, accepted answers (first is shown), meaning clue, usage note]
+const W=[
+["postponed","The government "," the election.",["put off","pushed back","put back"],"moved to a later time","Use “postpone” in essays. “Put off” is more conversational."],
+["tolerate","Many residents cannot "," the noise.",["put up with","stand"],"accept something unpleasant","“Put up with” suggests you are annoyed but accept it."],
+["investigate","Police will "," the complaint.",["look into"],"try to find out the facts","“Investigate” sounds more official and thorough."],
+["establish","They plan to "," a new charity.",["set up"],"start an organisation","“Establish” is more formal. You can also establish a fact, but not “set up” one."],
+["eliminate","No single policy can "," poverty.",["get rid of","do away with"],"remove completely","“Eliminate” is the better choice in Writing Task 2."],
+["decrease","Fuel prices are likely to ",".",["go down","come down","drop","fall"],"become lower","For graphs, “decrease”, “fall” and “drop” all work."],
+["encounter","Learners often "," unfamiliar idioms.",["come across","run into"],"meet or find by chance","You can encounter problems or people. It is fairly formal."],
+["maintain","It is hard to "," this pace.",["keep up","keep"],"continue at the same level","“Maintain” also means to repair and look after. “Keep up” does not."],
+["constitute","Women "," half of the workforce.",["make up","account for"],"form a part of a whole","“Account for” is very useful when describing charts."],
+["relinquish","Many smokers struggle to "," the habit.",["give up","quit"],"stop doing or having","You relinquish control or rights. For habits, “give up” is more natural."],
+["recover from","It can take weeks to "," the flu.",["get over"],"become well again","“Recover from” is the safer choice in essays."],
+["collapsed","The runner "," in the heat.",["passed out","fainted"],"lost consciousness","“Collapse” means falling down. The person may still be conscious, unlike “pass out”."],
+["submit","Students must "," the essay by Friday.",["hand in","turn in"],"give work to a teacher","“Submit” also works for applications and online forms."],
+["omit","Do not "," any details.",["leave out"],"not include","“Omit” is more formal."],
+["review","Please "," your notes before the test.",["go over","look over"],"check or study again","“Review” suits formal writing."],
+["deplete","We may soon "," our water supply.",["use up"],"consume until none is left","“Deplete” can also mean reduce a lot, not completely."],
+["discard","Many people "," old phones.",["throw away","throw out"],"put in the rubbish","“Discard” is common in environment essays."],
+["emit","Old engines "," harmful fumes.",["give off","send out"],"release gas, light or heat","Use “emit” for carbon emissions in essays."],
+["extinguish","Crews worked to "," the forest fire.",["put out"],"stop something burning","“Extinguish” is formal. “Put out” is everyday English."]
+];
+const CATS={Government:["postponed","establish","investigate","eliminate","constitute"],Health:["relinquish","tolerate","maintain","recover from","collapsed"],Education:["encounter","submit","omit","review"],Environment:["decrease","deplete","discard","emit","extinguish"]};
+function key(rows){const d=document.createElement("div");d.innerHTML="<p class=\"pair\">Answer key</p><ul></ul>";for(const r of rows){const li=document.createElement("li");li.textContent=r;d.lastChild.append(li)}game.append(d)}
+const EX={console:"I tried to cheer up my sad friend.",infuriate:"His excuses really wind me up.",persevere:"Hang in there, the exam is nearly over.",unwind:"I wind down with music after work.",admire:"Many students look up to her.",despise:"They look down on dishonest people.",tolerate:"I can't put up with the noise.",boast:"He likes to show off his new phone.",hesitate:"Don't hang back, ask your question.",exhaust:"Long shifts wear me out.",empathise:"I really feel for the flood victims.",recuperate:"She will soon bounce back from the flu.",anticipate:"I look forward to the holiday.",resign:"The minister had to step down.",retrench:"The firm may lay off fifty workers.",establish:"They set up a small business.",accumulate:"Debts can build up quickly.",repay:"I will pay back the loan.",economise:"We need to cut down on spending.",squander:"Don't fritter away your savings.",deputise:"Can you stand in for the manager?",undertake:"We can't take on more projects.",collaborate:"Let's team up on this task.",commence:"The meeting will kick off at nine.",retract:"He had to take back his claim.",delegate:"Pass on some tasks to your team.",depart:"We set off before sunrise.",ascend:"They began to climb up the hill.",board:"Passengers can get on now.",disembark:"We get off at the next stop.",accommodate:"We can put you up for the night.",register:"Please check in at the front desk.",vacate:"Guests must check out by noon.",return:"When did you get back from Bali?",visit:"Drop by my house any time.",refuel:"We stopped to fill up the car.",interrupt:"Sorry to cut in, but time is up.",clarify:"Let me clear up the confusion.",imply:"What are you hinting at?",convey:"It is hard to get across my point.",summarise:"Let me sum up the main ideas.",omit:"Don't leave out your name.",reply:"Please write back soon.",ramble:"He tends to go on for hours.",confess:"It's time to come clean about the mistake.",mock:"Don't make fun of his accent.",fabricate:"She made up the whole story.",persuade:"They talked me into joining.",dissuade:"I talked him out of quitting.",reprimand:"The teacher told them off."};
+const ex=h=>EX[h]?". Example: "+EX[h]:"";
+const intro=(title,text,go)=>{stat.textContent="";game.innerHTML=`<p class="pair">${title}</p><p>${text}</p>`;btn("Start",go);btn("Back",menu)};
+const mixed=a=>[...a].sort(()=>Math.random()-.5);
+const btn=(label,fn,box=game,cls="main")=>{const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=fn;box.append(b);return b};
+function menu(){stat.textContent="";game.innerHTML='<p class="pair">Pick a mode</p>';btn("Time attack",()=>intro("Time attack","You have 60 seconds and 5 hearts. Pick the twin of each word. A correct answer earns 10 points, a mistake costs a heart.",attack));btn("Impostor",()=>intro("Impostor","Three options are twins of the word and one is fake. Tap the fake. You have 5 hearts.",()=>{lives=5;odd(mixed(ODD).slice(0,6),0,0)}));btn("Word battle",()=>intro("Word battle","Beat 3 words. Tap twin cards to attack. A wrong card costs a heart. Power strike doubles damage but also the risk. Scout removes one bad card, once.",battle));btn("Matching",()=>intro("Matching","Choose a topic. Tap a word, then its twin, until all pairs are linked. You have 5 hearts.",topics));btn("Sentence gap",()=>intro("Sentence gap","Read the sentence and choose the word that fits. A correct answer earns 10 points, or 5 if you use the twin hint. You have 5 hearts.",()=>gap(mixed(GAP),0,0,5)))}
+function topics(){game.innerHTML='<p class="pair">Matching: pick a topic</p>';Object.keys(CATS).forEach(c=>btn(c,()=>matching(c)));btn("Back",menu)}
+function matching(c){
+ const set=mixed(W.filter(w=>CATS[c].includes(w[0]))).slice(0,6);let pick=null,left=set.length,miss=0;const t=Date.now();
+ stat.textContent="❤️".repeat(5);game.innerHTML='<p>Tap a word, then its twin.</p><div class="hints"><div id="l"></div><div id="r"></div></div><p id="m"></p>';
+ const L=document.getElementById("l"),R=document.getElementById("r"),m=document.getElementById("m");
+ set.forEach(w=>btn(w[0],e=>{if(pick)pick[1].style.background="";pick=[w,e.target];e.target.style.background="var(--hard)"},L));
+ mixed(set).forEach(w=>btn(w[3][0],e=>{if(!pick)return;if(pick[0]!==w){miss++;stat.textContent="❤️".repeat(5-miss);m.textContent="Not a pair. "+pick[0][0]+" = "+pick[0][3][0]+ex(pick[0][0]);if(miss===5){game.innerHTML='<p class="pair">Out of hearts!</p>';btn("Try again",()=>matching(c));btn("Back",menu);key(set.map(w=>w[0]+" = "+w[3][0]))}return}pick[1].disabled=e.target.disabled=true;pick=null;m.textContent="Linked!";
+  if(!--left){game.innerHTML=`<p class="pair">All linked in ${Math.round((Date.now()-t)/1000)} seconds</p><p>Mistakes: ${miss}</p>`;btn("Play again",()=>matching(c));btn("Back",menu);key(set.map(w=>w[0]+" = "+w[3][0]))}},R))}
+function attack(){
+ let secs=60,pts=0,hearts=5,last="";const log=new Set();
+ const finish=()=>{clearInterval(tick);stat.textContent="";game.innerHTML=`<p class="pair">${hearts?"Time!":"Out of hearts!"} ${pts} points</p>`;btn("Play again",attack);btn("Back",menu);key(log)};
+ const show=()=>stat.textContent=secs+"s, "+pts+" points "+"❤️".repeat(hearts);
+ const tick=setInterval(()=>{if(--secs<=0)finish();else show()},1000);
+ const ask=()=>{show();const [w,...rest]=mixed(W);log.add(w[0]+" = "+w[3][0]);game.innerHTML=`<p class="pair"><mark>${w[0]}</mark></p><div class="hints"></div><p>${last||"A mistake costs a heart."}</p>`;
+  const wrong=rest.map(x=>x[3][0]).filter(x=>!w[3].includes(x)&&x!=="get rid of").slice(0,3);
+  mixed([w[3][0],...wrong]).forEach(o=>btn(o,()=>{if(o===w[3][0]){pts+=10;last="Correct!"}else{hearts--;last="Wrong. "+w[0]+" = "+w[3][0]+ex(w[0])}if(!hearts)finish();else ask()},game.querySelector(".hints"),""))};
+ ask()}
+function oldTopics(){stat.textContent="";game.innerHTML="<p class=\"pair\">Pick a topic</p>";Object.keys(CATS).forEach(c=>{const b=document.createElement("button");b.className="main";b.textContent=c+" ("+CATS[c].length+" words)";b.onclick=()=>start(c);game.append(b)});const o=document.createElement("button");o.className="main";o.textContent="Find the impostor";o.onclick=()=>odd([...ODD].sort(()=>Math.random()-.5),0,0);game.append(o);const v=document.createElement("button");v.className="main";v.textContent="Word battle";v.onclick=battle;game.append(v)}
+function battle(){
+ const foes=[...ODD].sort(()=>Math.random()-.5).slice(0,3);let n=0,hearts=5,scout=true,strike=false,hp,max,hand;
+ const mix=a=>a.sort(()=>Math.random()-.5);
+ const load=()=>{const f=foes[n];max=hp=n===2?3:2;const other=mix(foes.filter(x=>x!==f&&!(f[0]==="relinquish"&&x[3]==="get rid of")))[0];hand=mix([f[1],...f.slice(3),other[3]])};
+ const end=t=>{game.innerHTML=`<p class="pair">${t}</p><button class="main" id="a">Battle again</button><button class="main" id="b">Back</button>`;document.getElementById("a").onclick=battle;document.getElementById("b").onclick=menu;key(foes.slice(0,n+1).map(f=>f[0]+" = "+f.slice(3).join(", ")))};
+ const draw=msg=>{
+  const f=foes[n];stat.textContent="❤️".repeat(hearts);
+  game.innerHTML=`<p>${n===2?"Boss":"Enemy "+(n+1)+" of 3"}</p><p class="pair"><mark>${f[0]}</mark></p><p>Health: ${"🟨".repeat(hp)}${"⬜".repeat(max-hp)}</p><p>${msg}</p><div class="hints" id="h"></div><button class="main" id="s">${strike?"Power strike is ON: 2 damage, 2 hearts at risk":"Use power strike"}</button><button class="main" id="c">Scout: remove a bad card (once)</button>`;
+  hand.forEach(card=>{const b=document.createElement("button");b.textContent=card;b.onclick=()=>play(card);document.getElementById("h").append(b)});
+  document.getElementById("s").onclick=()=>{strike=!strike;draw(msg)};
+  const c=document.getElementById("c");c.disabled=!scout;
+  c.onclick=()=>{const bad=mix(hand.filter(x=>!f.slice(3).includes(x)))[0];if(!bad)return;scout=false;hand=hand.filter(x=>x!==bad);draw("Removed: "+bad)}};
+ const play=card=>{
+  const f=foes[n],ok=f.slice(3).includes(card),power=strike?2:1;strike=false;hand=hand.filter(x=>x!==card);
+  if(!ok){hearts-=power;if(hearts<=0)return end("Defeated by “"+f[0]+"”");return draw(card===f[1]?"Impostor! "+f[2]:"“"+card+"” is not its twin. Twins of "+f[0]+": "+f.slice(3).join(", "))}
+  hp-=power;if(hp>0)return draw("Hit!");
+  if(++n===3)return end("Victory! You beat all 3 words");
+  load();draw("Defeated “"+f[0]+"”. Next one!")};
+ load();draw("Play a twin to attack.")}
+// [hard word, impostor, why, three real twins]
+const ODD=[
+["postpone","call off","“Call off” means cancel, not delay.","put off","push back","put back"],
+["eliminate","cut down on","“Cut down on” means reduce, not remove.","get rid of","do away with","wipe out"],
+["tolerate","keep up with","“Keep up with” means stay at the same speed or level.","put up with","stand","bear"],
+["encounter","look into","“Look into” means investigate.","come across","run into","bump into"],
+["submit","hand out","“Hand out” means give things to many people.","hand in","turn in","send in"],
+["relinquish","take over","“Take over” means gain control, the opposite.","give up","hand over","let go of"]
+];
+let lives=5;
+function odd(list,i,pts){
+ stat.textContent=pts+" points "+"❤️".repeat(lives);
+ if(i===list.length||!lives){game.innerHTML=`<p class="pair">You caught ${pts/10} of ${list.length} impostors</p><button class="main">Back to modes</button>`;game.querySelector("button").onclick=menu;key(list.map(h=>h[0]+" = "+h.slice(3).join(", ")+" (impostor: "+h[1]+")"));return}
+ const [hard,fake,why,...real]=list[i];
+ game.innerHTML=`<p class="pair"><mark>${hard}</mark></p><p>Which one is not its twin?</p><div class="hints"></div>`;
+ [fake,...real].sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>{const ok=x===fake,p=pts+(ok?10:0);if(!ok)lives--;stat.textContent=p+" points "+"❤️".repeat(lives);game.innerHTML=`<p>${ok?"Caught it!":"That one is a real twin."}</p><p class="pair">Impostor: ${fake}</p><p>${why}</p><button class="main">Next</button>`;game.querySelector("button").onclick=()=>odd(list,i+1,p)};game.querySelector(".hints").append(b)})}
+const game=document.getElementById("game"),stat=document.getElementById("stat");
+let queue,score,total,used,item,done,again,level,combo,t0;
+const LIM=[10,20,25];
+const LV=["Easy","Medium","Hard"],PTS=[4,7,10];
+const norm=s=>s.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function start(c){queue=W.filter(w=>CATS[c].includes(w[0])).sort(()=>Math.random()-.5);score=0;combo=0;done=0;total=queue.length;again=new Set();level={};next()}
+function next(){
+ if(!queue.length){stat.textContent="";game.innerHTML=`<p class="pair">You scored ${score} points</p><p>${again.size?"Words to review: "+[...again].join(", "):"You linked every word without missing one."}</p><button class="main" id="re">Choose a topic</button>`;document.getElementById("re").onclick=menu;return}
+ item=queue.shift();used=new Set();t0=Date.now();
+ stat.textContent=`${score} points, ${done}/${total} linked`;
+ const [hard,a,b,ans]=item,lv=level[hard]||0;
+ game.innerHTML=`<p>${LV[lv]} round. Beat the bar for +3</p><div class="bar" style="animation-duration:${LIM[lv]}s"></div><p class="sentence">${a}<mark>${hard}</mark>${b}</p>
+ <p class="sentence">${a}<span class="gap">${ans[0].split(" ").map(()=>"___").join(" ")}</span>${b}</p>
+ <input id="in" aria-label="Your answer" placeholder="Type the twin" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <button class="main" id="check">Check answer</button><p id="msg"></p>
+ <div class="hints"><button data-h="first">First letters</button><button data-h="count">Letter count</button><button data-h="mean">Meaning clue</button><button data-h="last">Last word</button></div>
+ <ul id="clues"></ul><button class="main" id="show">Show answer</button>`;
+ const $=id=>document.getElementById(id);
+ if(lv===0){
+  const others=W.map(w=>w[3][0]).filter(x=>x!==ans[0]&&!((hard==="relinquish"||hard==="discard")&&x==="get rid of")).sort(()=>Math.random()-.5).slice(0,3);
+  ["in","check","show"].forEach(id=>$(id).remove());game.querySelector(".hints").remove();
+  const box=document.createElement("div");box.className="hints";
+  [ans[0],...others].sort(()=>Math.random()-.5).forEach(o=>{const c=document.createElement("button");c.textContent=o;c.onclick=()=>reveal(o===ans[0]);box.append(c)});
+  $("msg").before(box);return}
+ const parts=ans[0].split(" ");
+ const text={first:()=>"Starts: "+parts.map(p=>p[0]+"…").join(" "),count:()=>"Shape: "+parts.map(p=>"_ ".repeat(p.length).trim()).join("  /  "),mean:()=>"Meaning: "+item[4],last:()=>"Ends with: "+parts.at(-1)};
+ game.querySelectorAll("[data-h]").forEach(btn=>btn.onclick=()=>{const h=btn.dataset.h;used.add(h);btn.disabled=true;const li=document.createElement("li");li.textContent=text[h]();li.style.whiteSpace="pre-wrap";$("clues").append(li)});
+ const check=()=>{const v=norm($("in").value);if(!v){$("msg").textContent="Type an answer first.";return}
+  if(ans.includes(v))reveal(true,v);else $("msg").textContent="Not on the list yet. Try again or use a hint."};
+ if(lv===1)game.querySelector('[data-h="first"]').remove(),game.querySelector('[data-h="count"]').remove(),$("clues").innerHTML=`<li>Starts: ${parts.map(p=>p[0]+"…").join(" ")}</li><li>Letters: ${parts.map(p=>p.length).join(" + ")}</li>`;
+ $("check").onclick=check;
+ $("in").onkeydown=e=>{if(e.key==="Enter")check()};
+ $("show").onclick=()=>reveal(false);
+}
+function reveal(ok,v){
+ const [hard,,,ans,,note]=item,lv=level[hard]||0,run=combo=ok&&!used.size?combo+1:0,mult=run>=5?2:run>=3?1.5:1,pts=ok?Math.round(Math.max(2,PTS[lv]-used.size*2)*mult):0;
+ const fast=ok&&Date.now()-t0<LIM[lv]*1000?3:0;
+ if(ok){score+=pts+fast;if(lv<2){level[hard]=lv+1;queue.push(item)}else done++}
+ else{again.add(hard);level[hard]=Math.max(0,lv-1);queue.push(item)}
+ stat.textContent=`${score} points, ${done}/${total} linked`;
+ const alts=ans.filter(x=>x!==(v||ans[0]));
+ game.innerHTML=`<p>${ok?"Linked! +"+pts+" points"+(fast?" and +3 for speed":"")+(run>1?". Combo of "+run+(mult>1?", x"+mult:""):""):"Here is the twin."}</p><p class="pair"><mark>${hard}</mark> = <span class="gap">${v||ans[0]}</span></p><p>${note}</p>${alts.length?`<p>Also accepted: ${alts.join(", ")}</p>`:""}<button class="main" id="n">Next word</button>`;
+ const n=document.getElementById("n");n.onclick=next;n.focus();
+}
+const HARD={Society:"abate:die down,exacerbate:make worse,capitulate:give in,scrutinise:pore over,proliferate:spring up,elucidate:spell out",Mind:"procrastinate:put things off,acquiesce:go along with,ruminate:mull over,disparage:run down,reiterate:go over again,fluctuate:go up and down",Change:"supersede:take over from,instigate:stir up,curtail:cut back on,dwindle:tail off,culminate:build up to,burgeon:take off",
+"Oxford: Work":"accompany:go with,acquire:pick up,arrange:line up,assist:help out,calculate:work out,cancel:call off,conclude:wrap up,contribute:chip in,delay:hold up,deliver:drop off,distribute:hand out,participate:join in,submit:hand in",
+"Oxford: Study":"examine:look over,investigate:look into,invent:come up with,mention:bring up,discover:find out,understand:figure out,select:pick out,publish:bring out,require:call for,seek:look for,explore:look around,encounter:come across",
+"Oxford: Daily life":"attach:stick on,confuse:mix up,consume:use up,continue:carry on,remove:take out,enter:go in,divide:split up,rely:count on,adapt:get used to,collapse:fall down,disappear:fade away,reveal:let out",
+"Oxford: Problems":"abandon:give up on,admit:own up to,arise:crop up,decline:turn down,dismiss:brush aside,escape:get away,explode:blow up,recover:get over,reduce:bring down,reject:throw out,retain:hold on to,survive:get through,resist:hold out against,defend:stick up for",
+"Feelings":"console:cheer up,infuriate:wind up,persevere:hang in there,unwind:wind down,admire:look up to,despise:look down on,tolerate:put up with,boast:show off,hesitate:hang back,exhaust:wear out,empathise:feel for,recuperate:bounce back,anticipate:look forward to",
+"Money and jobs":"resign:step down,retrench:lay off,establish:set up,accumulate:build up,repay:pay back,economise:cut down,squander:fritter away,deputise:stand in,undertake:take on,collaborate:team up,commence:kick off,retract:take back,delegate:pass on",
+"Travel":"depart:set off,ascend:climb up,board:get on,disembark:get off,accommodate:put up,register:check in,vacate:check out,return:get back,visit:drop by,refuel:fill up",
+"Communication":"interrupt:cut in,clarify:clear up,imply:hint at,convey:get across,summarise:sum up,omit:leave out,reply:write back,ramble:go on,confess:come clean,mock:make fun of,fabricate:make up,persuade:talk into,dissuade:talk out of,reprimand:tell off"};
+W.length=0;Object.keys(CATS).forEach(k=>delete CATS[k]);
+for(const [c,s] of Object.entries(HARD))CATS[c]=s.split(",").map(p=>{const [h,t]=p.split(":");W.push([h,"","",[t]]);return h});
+ODD.splice(0,ODD.length,
+["abate","die out","“Die out” means disappear completely.","die down","ease off","let up"],
+["capitulate","give out","“Give out” means run out or hand things to people.","give in","back down","cave in"],
+["elucidate","gloss over","“Gloss over” means avoid the details.","spell out","clear up","set out"],
+["scrutinise","skim over","“Skim over” means read quickly.","pore over","go through","comb through"],
+["curtail","carry on","“Carry on” means continue.","cut back on","scale down","rein in"],
+["instigate","stamp out","“Stamp out” means put an end to something.","stir up","set off","bring about"]);
+Object.assign(EX,{abate:"The storm began to die down.",exacerbate:"Shouting will only make things worse.",capitulate:"He refused to give in to threats.",scrutinise:"She spent hours poring over the report.",proliferate:"New cafés spring up every month.",elucidate:"Can you spell out your plan?",procrastinate:"Don't put things off until Friday.",acquiesce:"I will go along with your idea.",ruminate:"Give me a day to mull over the offer.",disparage:"Stop running down your own work.",reiterate:"Let's go over the rules again.",fluctuate:"Prices go up and down all year.",supersede:"New phones soon take over from old ones.",instigate:"He tried to stir up trouble.",curtail:"We must cut back on travel.",dwindle:"Interest began to tail off.",culminate:"The events build up to a grand final.",burgeon:"Her business started to take off.",
+accompany:"Will you go with me to the clinic?",acquire:"You can pick up new skills online.",arrange:"I'll line up a meeting.",assist:"Can you help out this weekend?",calculate:"Let's work out the total cost.",cancel:"They had to call off the match.",conclude:"Let's wrap up the discussion.",contribute:"Everyone should chip in for the gift.",delay:"Heavy traffic may hold up the bus.",deliver:"I'll drop off the parcel today.",distribute:"Please hand out the worksheets.",participate:"Would you like to join in?",submit:"Hand in your essay by Monday.",
+examine:"Could you look over my draft?",investigate:"We will look into the problem.",invent:"She came up with a clever idea.",mention:"Don't bring up money at dinner.",discover:"I need to find out the truth.",understand:"I can't figure out this question.",select:"Pick out three useful words.",publish:"They will bring out a new edition.",require:"This job calls for patience.",seek:"He is looking for advice.",explore:"We looked around the old town.",encounter:"You may come across new idioms.",
+attach:"Stick on the label here.",confuse:"I always mix up these two words.",consume:"Don't use up all the water.",continue:"Please carry on with your story.",remove:"Take out the battery first.",enter:"It's cold, so let's go in.",divide:"Split up into groups of three.",rely:"You can count on me.",adapt:"You will get used to the weather.",collapse:"The old wall might fall down.",disappear:"The colours fade away over time.",reveal:"Don't let out the secret.",
+abandon:"Never give up on your goals.",admit:"He had to own up to the error.",arise:"Problems often crop up.",decline:"She had to turn down the offer.",dismiss:"Don't brush aside their concerns.",escape:"The thief tried to get away.",explode:"The gas tank could blow up.",recover:"It took weeks to get over the flu.",reduce:"We must bring down costs.",reject:"The committee may throw out the plan.",retain:"Hold on to your receipt.",survive:"We will get through this crisis.",resist:"They held out against the pressure.",defend:"Friends stick up for each other."});
+ODD.push(
+["persevere","give up","“Give up” means quit, the opposite.","hang in there","keep going","stick with it"],
+["resign","take on","“Take on” means accept work.","step down","stand down","bow out"],
+["squander","put by","“Put by” means save money.","fritter away","throw away","blow"],
+["commence","wind up","“Wind up” can mean finish.","kick off","start off","set about"],
+["depart","pull in","“Pull in” means arrive.","set off","head off","set out"],
+["interrupt","hold back","“Hold back” means stop yourself.","cut in","butt in","chime in"],
+["reprimand","stick up for","“Stick up for” means defend.","tell off","tick off","bawl out"],
+["fabricate","find out","“Find out” means discover.","make up","cook up","dream up"],
+["collaborate","fall out","“Fall out” means argue and stop being friends.","team up","join forces","pull together"],
+["omit","fill in","“Fill in” means add information.","leave out","miss out","skip over"],
+["understand","mix up","“Mix up” means confuse.","figure out","work out","make out"],
+["accumulate","run out","“Run out” means have none left.","build up","pile up","mount up"]);
+ODD.push(
+["postpone","call off","“Call off” means cancel.","put off","push back","put back"],
+["eliminate","cut down on","“Cut down on” means only reduce.","get rid of","do away with","wipe out"],
+["tolerate","keep up with","“Keep up with” means stay level.","put up with","stand","bear"],
+["encounter","look into","“Look into” means investigate.","come across","run into","bump into"],
+["submit","hand out","“Hand out” means distribute.","hand in","turn in","send in"],
+["persuade","talk out of","“Talk out of” means persuade someone not to.","talk into","win over","bring around"],
+["mock","look up to","“Look up to” means admire.","make fun of","laugh at","send up"],
+["confess","cover up","“Cover up” means hide the truth.","come clean","own up","fess up"],
+["recuperate","come down with","“Come down with” means become ill.","bounce back","pull through","get better"],
+["deceive","see through","“See through” means not be fooled.","take in","lead on","string along"]);
+// [answer, everyday twin, sentence, three wrong words]
+const GAP=[
+["preclude","rule out","A knee injury may ___ her from running this year.","enable","persuade","urge"],
+["extol","talk up","The brochures ___ the island’s clean beaches to attract tourists.","deplete","condemn","omit"],
+["ratify","sign off on","The treaty takes effect only after both parliaments ___ it.","mock","misplace","disobey"],
+["recruit","sign up","The charity needs to ___ more volunteers before the flood season.","dismiss","discourage","discard"],
+["garner","rake in","The film is expected to ___ millions in its first week.","squander","forfeit","forbid"],
+["persevere","keep going","The experiments failed repeatedly, but she chose to ___ until one worked.","surrender","hesitate","withdraw"],
+["resign","step down","After the scandal, the director was forced to ___ from his post.","recruit","benefit","promote"],
+["squander","fritter away","Do not ___ your study time on endless scrolling.","allocate","conserve","schedule"],
+["depart","set off","All buses to the airport ___ from the north gate.","disembark","accommodate","ascend"],
+["clarify","clear up","Could you ___ what you mean by the second point?","conceal","exaggerate","neglect"]];
+function gap(list,i,pts,hp,log=[]){
+ stat.textContent=pts+" points "+"❤️".repeat(hp);
+ if(i===list.length||!hp){game.innerHTML=`<p class="pair">${hp?"Finished!":"Out of hearts!"} ${pts} points</p>`;btn("Play again",()=>gap(mixed(GAP),0,0,5));btn("Back",menu);key(log);return}
+ const [ans,twin,s,...wrong]=list[i];let used=false;
+ game.innerHTML=`<p class="sentence">${s}</p><div class="hints"></div><p id="t"></p>`;
+ mixed([ans,...wrong]).forEach(o=>btn(o,()=>{const ok=o===ans,p=pts+(ok?(used?5:10):0),h=hp-(ok?0:1),l=[...log,ans+" = "+twin];stat.textContent=p+" points "+"❤️".repeat(h);game.innerHTML=`<p>${ok?"Correct!":"Not quite."}</p><p class="sentence">${s.replace("___","<mark>"+ans+"</mark>")}</p><p>${ans} = ${twin}</p>`;btn("Next",()=>gap(list,i+1,p,h,l))},game.querySelector(".hints"),""));
+ btn("Show a twin hint",e=>{used=true;document.getElementById("t").textContent="The answer means: "+twin;e.target.disabled=true})}
+menu();
+</script>
+</body>
+</html>
