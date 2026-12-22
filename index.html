@@ -55,18 +55,39 @@ const SRC={"word-twins": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta cha
 const home=document.getElementById("home"),play=document.getElementById("play"),frame=document.getElementById("frame"),list=document.getElementById("list");
 GAMES.forEach(g=>{const li=document.createElement("li"),a=document.createElement("a"),t=document.createElement("strong"),d=document.createElement("span");
 a.href="#"+g.id;t.textContent=g.title;d.textContent=g.blurb;a.append(t,d);li.append(a);list.append(li)});
-function route(){const g=GAMES.find(x=>"#"+x.id===location.hash);
-if(!g){frame.removeAttribute("srcdoc");frame.src="about:blank";play.hidden=true;home.hidden=false;document.title="Riefcourse Proficiency Corner";if(musicOn)bgm.play().catch(()=>{});return}
-home.hidden=true;play.hidden=false;document.getElementById("name").textContent=g.title;document.title=g.title;
-frame.srcdoc=SRC[g.id];bgm.pause()}
-addEventListener("hashchange",route);route();
-
+// Initialize audio before route() can run. Browsers require a user gesture
+// before starting audio, so playback is controlled by the Music button.
 const bgm=document.getElementById("bgm");
 const musicBtn=document.getElementById("musicBtn");
 let musicOn=false;
 bgm.volume=0.4;
-musicBtn.onclick=()=>{musicOn=!musicOn;if(musicOn){bgm.play().catch(()=>{});musicBtn.textContent="🔊 Music On"}else{bgm.pause();musicBtn.textContent="🔇 Music Off"}};
-document.addEventListener("click",function startOnce(){if(!musicOn){musicOn=true;bgm.play().catch(()=>{});musicBtn.textContent="🔊 Music On"}document.removeEventListener("click",startOnce)},{once:true});
+
+musicBtn.addEventListener("click", async () => {
+  if (!musicOn) {
+    try {
+      await bgm.play();
+      musicOn=true;
+      musicBtn.textContent="🔊 Music On";
+      musicBtn.setAttribute("aria-pressed", "true");
+    } catch (err) {
+      console.error("Audio playback failed:", err);
+      musicBtn.textContent="⚠️ Audio unavailable";
+      musicBtn.setAttribute("aria-pressed", "false");
+    }
+  } else {
+    bgm.pause();
+    musicOn=false;
+    musicBtn.textContent="🔇 Music Off";
+    musicBtn.setAttribute("aria-pressed", "false");
+  }
+});
+
+function route(){const g=GAMES.find(x=>"#"+x.id===location.hash);
+if(!g){frame.removeAttribute("srcdoc");frame.src="about:blank";play.hidden=true;home.hidden=false;document.title="Riefcourse Proficiency Corner";return}
+home.hidden=true;play.hidden=false;document.getElementById("name").textContent=g.title;document.title=g.title;
+frame.srcdoc=SRC[g.id];}
+addEventListener("hashchange",route);
+route();
 </script>
 </body>
 </html>
