@@ -1,0 +1,161 @@
+/* =====================================================================
+   Riefcourse Proficiency Corner — Question Banks (questions.js)
+   Edit or add items here without touching index.html!
+   ===================================================================== */
+
+window.GAME_DATA = {
+  // 1. Word Twins: [formalWord, everydayPhrasalVerb, explanation]
+  wordTwins: [
+    ["postpone", "put off", "Moved to a later time."],
+    ["tolerate", "put up with", "Accept something unpleasant."],
+    ["investigate", "look into", "Try to find out the facts."],
+    ["establish", "set up", "Start an organisation or business."],
+    ["eliminate", "get rid of", "Remove completely."],
+    ["encounter", "come across", "Meet or find by chance."],
+    ["submit", "hand in", "Give work to a teacher or office."],
+    ["omit", "leave out", "Not include something."],
+    ["extinguish", "put out", "Stop a fire from burning."],
+    ["depart", "set off", "Leave on a journey."],
+    ["delay", "hold up", "Make someone or something late."],
+    ["clarify", "clear up", "Make something easier to understand."],
+    ["decrease", "go down", "Become lower in amount or level."],
+    ["maintain", "keep up", "Continue at the same pace or standard."],
+    ["constitute", "account for", "Form a part of a whole."],
+    ["relinquish", "give up", "Stop holding, doing, or having."],
+    ["recover from", "get over", "Become well again after illness or shock."],
+    ["review", "go over", "Check or study material again."],
+    ["deplete", "use up", "Consume until little or none remains."],
+    ["discard", "throw away", "Put in the rubbish."],
+    ["emit", "give off", "Release gas, heat, or light."],
+    ["accumulate", "build up", "Gather more of over time."],
+    ["repay", "pay back", "Return borrowed money."],
+    ["economise", "cut down", "Spend or use less."]
+  ],
+
+  // 2. Sentence Rescue
+  sentenceRescue: [
+    { prompt: "The museum is small. It draws huge crowds.", sub: "Pick the most logical join.", answer: "Although the museum is small, it draws huge crowds.", options: ["Although the museum is small, it draws huge crowds.", "Because the museum is small, it draws huge crowds.", "The museum is small, so it draws huge crowds."], why: "The two ideas contrast." },
+    { prompt: "The bridge was unsafe. The city closed it.", sub: "Pick the most logical join.", answer: "The bridge was unsafe, so the city closed it.", options: ["The bridge was unsafe, so the city closed it.", "The bridge was unsafe, yet the city closed it.", "Unless the bridge was unsafe, the city closed it."], why: "The first idea causes the second." },
+    { prompt: "It was raining heavily. We kept playing.", sub: "Pick the most logical join.", answer: "Although it was raining heavily, we kept playing.", options: ["Although it was raining heavily, we kept playing.", "Because it was raining heavily, we kept playing.", "It was raining heavily, so we kept playing."], why: "Continuing in heavy rain is a contrast." },
+    { prompt: "The recipe is cheap. ___, it takes only ten minutes.", sub: "Choose the linking word.", answer: "Moreover", options: ["Moreover", "However", "Otherwise"], why: "It adds another advantage." },
+    { prompt: "He forgot to set an alarm. ___, he overslept.", sub: "Choose the linking word.", answer: "Consequently", options: ["Consequently", "Nevertheless", "Similarly"], why: "This is cause and effect." },
+    { prompt: "Wear a helmet. ___, you could get badly hurt.", sub: "Choose the linking word.", answer: "Otherwise", options: ["Otherwise", "Moreover", "Similarly"], why: "It states the negative consequence." },
+    { prompt: "The hotel was expensive. ___, the service was poor.", sub: "Choose the linking word.", answer: "Furthermore", options: ["Furthermore", "Therefore", "For instance"], why: "It adds a second complaint." },
+    { prompt: "Main idea: Cycling improves health.", sub: "Tap the sentence that does NOT belong.", answer: "Bicycles come in many colours.", options: ["Bicycles come in many colours.", "It strengthens the heart.", "It builds leg muscles."], why: "Colour has nothing to do with health." },
+    { prompt: "Main idea: Libraries help communities.", sub: "Tap the sentence that does NOT belong.", answer: "Some books have blue covers.", options: ["Some books have blue covers.", "They offer free internet.", "They host study groups."], why: "Cover colour does not show community value." },
+    { prompt: "1) Then it grows roots. 2) First, a seed absorbs water. 3) Finally, a shoot reaches the light.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Follow First, Then, Finally." },
+    { prompt: "1) As a result, he missed the train. 2) Andi woke up late. 3) He waited an hour for the next one.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Cause, result, then what happened next." }
+  ],
+
+  // 3. Grammar Drill
+  grammarDrill: [
+    { prompt: "The list of approved courses ___ online.", answer: "is", options: ["is", "are", "were", "have been"], why: "The subject is singular: list." },
+    { prompt: "Neither the teacher nor the students ___ ready.", answer: "were", options: ["were", "was", "is", "has been"], why: "The verb agrees with the nearer subject: students." },
+    { prompt: "Each of the applicants ___ a written test.", answer: "takes", options: ["takes", "take", "are taking", "have taken"], why: "'Each' takes a singular verb." },
+    { prompt: "The job requires patience, accuracy, and ___.", answer: "creativity", options: ["creativity", "creative", "being creative", "to create"], why: "Parallel structure: a list of nouns needs a noun." },
+    { prompt: "The more you practise, ___ you become.", answer: "the more fluent", options: ["the more fluent", "more fluent", "the most fluent", "fluently"], why: "Use the comparative correlative 'the more..., the more...'." },
+    { prompt: "By next June, she ___ here for ten years.", answer: "will have worked", options: ["will have worked", "works", "has worked", "will work"], why: "Use future perfect with 'by'." },
+    { prompt: "The bridge ___ since 1990.", answer: "has been used", options: ["has been used", "used", "is using", "was use"], why: "Present perfect passive for an ongoing state from the past." },
+    { prompt: "If I ___ more time, I would study abroad.", answer: "had", options: ["had", "have", "will have", "am having"], why: "Second conditional uses past simple in the if-clause." },
+    { prompt: "Rarely ___ such a clear explanation.", answer: "have I heard", options: ["have I heard", "I have heard", "I heard have", "heard I"], why: "Negative adverbs at the start trigger inversion." },
+    { prompt: "No one knows where ___.", answer: "the key is", options: ["the key is", "is the key", "is key the", "does the key"], why: "Embedded questions use statement word order." },
+    { prompt: "The results were ___ different from last year's.", answer: "significantly", options: ["significantly", "significant", "significance", "signify"], why: "An adverb modifies the adjective 'different'." },
+    { prompt: "Honey has been valued for its ___ properties.", answer: "medicinal", options: ["medicinal", "medicine", "medically", "medicate"], why: "An adjective modifies 'properties'." }
+  ],
+
+  // 4. Paragraph Desk
+  paragraphDesk: [
+    {
+      task: "Ask your manager for one remote day a week.",
+      order: [
+        "I would like to request one day of remote work each week.",
+        "On that day, I could finish reports without interruptions.",
+        "Could we try this for a month and then review it?"
+      ],
+      extra: "My cousin also works from home.",
+      why: "Open with the request, give a reason, then suggest a next step."
+    },
+    {
+      task: "Complain to a shop about a broken kettle.",
+      order: [
+        "I am writing about a faulty kettle I bought from you last week.",
+        "It stopped heating after only two uses.",
+        "I would therefore like a replacement or a refund."
+      ],
+      extra: "I usually drink green tea.",
+      why: "State the problem, give the evidence, then say what you want."
+    },
+    {
+      task: "Describe your study space (A1).",
+      order: [
+        "My study space is a small desk next to the window.",
+        "On the desk, there is a lamp, a notebook, and a computer.",
+        "I like my study space because it is quiet and bright."
+      ],
+      extra: "My favorite food is pizza.",
+      why: "Topic, supporting objects, then closing reason."
+    }
+  ],
+
+  // 5. Evidence Hunter
+  evidenceHunter: [
+    {
+      lines: [
+        "The library will close on Friday for painting.",
+        "Books due that day may be returned on Monday without a fine.",
+        "The café next door stays open all week."
+      ],
+      q: "What happens if you return a Friday book on Monday?",
+      ans: "You pay nothing extra",
+      opts: ["You pay nothing extra", "You pay a fine", "You return it to the café"],
+      proof: 1,
+      why: "The notice waives the fine for those books."
+    },
+    {
+      lines: [
+        "The city added bike lanes on Park Road last spring.",
+        "Shop owners expected to lose customers.",
+        "By autumn, most of them reported more visitors than before."
+      ],
+      q: "How did the result compare with expectations?",
+      ans: "It was better than feared",
+      opts: ["It was better than feared", "It was worse than feared", "It was exactly as feared"],
+      proof: 2,
+      why: "More visitors is the opposite of losing customers."
+    }
+  ],
+
+  // 6. Writing Studio: [level, title, task]
+  writingStudio: [
+    ["A1", "People and names", "Write 4–5 sentences introducing someone you know. Include their name, role, and one thing they enjoy."],
+    ["A2", "Opinion paragraph", "Do students learn better in groups or individually? State your view and give two reasons."],
+    ["B1", "Public spaces", "Argue for improving one public space in your town or city with concrete suggestions."],
+    ["B2", "Argument & counterargument", "Should cities prioritise public transport over road expansion? Write a balanced argument."],
+    ["C1", "Policy recommendation", "Recommend a policy for responsible AI use in schools, including safeguards."]
+  ],
+
+  // 7. Survival Trip
+  survivalTrip: [
+    { prompt: "Check-in: “Window or aisle?”", answer: "An aisle seat, please.", options: ["An aisle seat, please.", "Just give me a seat.", "Yes, I am."], why: "Answer the choice and add 'please'." },
+    { prompt: "Officer: “What is the purpose of your visit?”", answer: "I'm here for a conference.", options: ["I'm here for a conference.", "That's my business.", "For two weeks."], why: "State the reason for travelling." },
+    { prompt: "Security: “Would you mind opening your bag?”", answer: "Not at all. Here you are.", options: ["Not at all. Here you are.", "Yes. Open it yourself.", "Yes, I would love a bag."], why: "'Would you mind?' means 'Is it a problem?', so 'Not at all' agrees." },
+    { prompt: "Clerk: “Do you have a reservation?”", answer: "Yes, under the name Riefky.", options: ["Yes, under the name Riefky.", "Obviously.", "Yes, I reserve it tomorrow."], why: "Confirm the booking clearly." },
+    { prompt: "Clerk: “How will you be paying?”", answer: "By credit card, please.", options: ["By credit card, please.", "With money, of course.", "For three nights."], why: "Use 'by' for payment method." },
+    { prompt: "You need a taxi. What do you say?", answer: "Could you call me a cab, please?", options: ["Could you call me a cab, please?", "Get me a cab.", "Could you call me Cab, please?"], why: "Polite request with the article 'a'." },
+    { prompt: "Waiter: “Are you ready to order?”", answer: "Could I have a few more minutes?", options: ["Could I have a few more minutes?", "Can't you see I'm reading?", "Yes, I am order."], why: "Buy time politely." },
+    { prompt: "You spill juice on the carpet. What do you say?", answer: "I'm so sorry. Can I help clean it?", options: ["I'm so sorry. Can I help clean it?", "That carpet was ugly anyway.", "I'm sorry for your carpet's loss."], why: "Apologise and offer practical help." }
+  ],
+
+  // 8. Form Lab
+  formLab: [
+    { prompt: "She is a FAST runner.", sub: "Is 'fast' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes the noun 'runner'." },
+    { prompt: "He drives FAST.", sub: "Is 'fast' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes how he drives." },
+    { prompt: "We took the EARLY train.", sub: "Is 'early' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes 'train'." },
+    { prompt: "They arrived EARLY.", sub: "Is 'early' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes when they arrived." },
+    { prompt: "She gave me a FRIENDLY smile.", sub: "Is 'friendly' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "Even though it ends in -ly, it describes the noun 'smile'." },
+    { prompt: "This is HARD work.", sub: "Is 'hard' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes 'work'." },
+    { prompt: "He works HARD.", sub: "Is 'hard' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes how he works." },
+    { prompt: "The soup smells GOOD.", sub: "Is 'good' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It follows a linking verb and describes the soup." },
+    { prompt: "The bus runs DAILY.", sub: "Is 'daily' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It says how often the bus runs." }
+  ]
+};
