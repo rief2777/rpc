@@ -612,15 +612,15 @@ function runWritingStudio() {
 
 const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
 const GAMES = [
-  { id: "word-twins", title: "Word Twins", blurb: "Formal to phrasal.", run: runWordTwins },
-  { id: "sentence-rescue", title: "Sentence Rescue", blurb: "Linkers and flow.", run: runSentenceRescue },
-  { id: "grammar-drill", title: "Grammar Drill", blurb: "TOEFL structure drills.", run: runGrammarDrill },
-  { id: "paragraph-desk", title: "Paragraph Desk", blurb: "Order and trim.", run: runParagraphDesk },
-  { id: "evidence-hunter", title: "Evidence Hunter", blurb: "Spot the proof.", run: runEvidenceHunter },
-  { id: "writing-studio", title: "Writing Studio", blurb: "A1–C1 drafts.", run: runWritingStudio },
-  { id: "survival-trip", title: "Survival Trip", blurb: "Travel replies.", run: runSurvivalTrip },
-  { id: "form-lab", title: "Form Lab", blurb: "Word families.", run: runFormLab },
-  { id: "tense-lab", title: "Tense Lab", blurb: "12 Azar tenses.", run: runTenseLab }
+  { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Formal to phrasal.", run: runWordTwins },
+  { id: "sentence-rescue", title: "Sentence Rescue", lane: "lexis", laneLabel: "Flow", blurb: "Linkers and flow.", run: runSentenceRescue },
+  { id: "grammar-drill", title: "Grammar Drill", lane: "grammar", laneLabel: "Grammar", blurb: "TOEFL structure drills.", run: runGrammarDrill },
+  { id: "paragraph-desk", title: "Paragraph Desk", lane: "discourse", laneLabel: "Structure", blurb: "Order and trim.", run: runParagraphDesk },
+  { id: "evidence-hunter", title: "Evidence Hunter", lane: "discourse", laneLabel: "Reading", blurb: "Spot the proof.", run: runEvidenceHunter },
+  { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "A1–C1 drafts.", run: runWritingStudio },
+  { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Travel replies.", run: runSurvivalTrip },
+  { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Word families.", run: runFormLab },
+  { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "12 Azar tenses.", run: runTenseLab }
 ];
 
 function renderHomeList() {
@@ -629,9 +629,10 @@ function renderHomeList() {
   const vaultItems = getVaultItems();
   if (vaultItems.length) {
     const li = el("li", "", "", list);
+    li.dataset.lane = "vault";
     const b = el("button", "", "", li);
     b.type = "button";
-    b.innerHTML = `<strong>🧩 Fix My Weak Spots</strong><span>Clear misses twice.</span><em>${vaultItems.length} queued</em>`;
+    b.innerHTML = `<span class="lane-pill">Vault</span><strong>🧩 Fix My Weak Spots</strong><span>Clear misses twice.</span><em>${vaultItems.length} queued</em>`;
     b.onclick = () => {
       clearTimers();
       activeGameId = "weak-spots";
@@ -649,13 +650,14 @@ function renderHomeList() {
   }
   GAMES.forEach(g => {
     const li = el("li", "", "", list);
+    li.dataset.lane = g.lane || "grammar";
     const b = el("button", "", "", li);
     b.type = "button";
     const xp = passport.games[g.id] || 0;
-const bestStd = (passport.bests && passport.bests[`${g.id}:standard:${activeDiff}`]) || 0;
+    const bestStd = (passport.bests && passport.bests[`${g.id}:standard:${activeDiff}`]) || 0;
     const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
     const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
-    b.innerHTML = `<strong>${g.title}</strong><span>${g.blurb}</span><em>${xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp"}${bestTag}</em>`;
+    b.innerHTML = `<span class="lane-pill">${g.laneLabel || "Practice"}</span><strong>${g.title}</strong><span>${g.blurb}</span><em>${xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp"}${bestTag}</em>`;
     b.onclick = () => {
       clearTimers();
       activeGameId = g.id;
