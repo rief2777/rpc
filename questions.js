@@ -90,6 +90,19 @@ window.GAME_DATA = {
     { prompt: "The students ___ submitted their drafts early received feedback.", answer: "who", options: ["who", "whom", "which", "whose"], why: "Subject relative pronoun referring to people." },
     { prompt: "She suggested ___ the meeting until Tuesday.", answer: "rescheduling", options: ["rescheduling", "to reschedule", "reschedule", "rescheduled"], why: "'Suggest' takes a gerund (-ing) in active clauses." },
     { prompt: "Scarcely ___ the station when it began to pour.", answer: "had we reached", options: ["had we reached", "we had reached", "reached we", "we reached"], why: "Negative/restrictive adverb front-loading requires inversion." }
+ ,
+    { prompt: "By the time the seminar begins, the speakers ___ their slides.", answer: "will have finalised", options: ["will have finalised", "finalise", "are finalising", "had finalised"], why: "Future perfect marks completion before a future reference point." },
+    { prompt: "She ___ in Surabaya for six years before she moved to Jakarta.", answer: "had been living", options: ["had been living", "has lived", "is living", "will live"], why: "Past perfect continuous highlights duration up to an earlier past event." },
+    { prompt: "At 8 p.m. last night, we ___ the recording for the listening mock.", answer: "were reviewing", options: ["were reviewing", "reviewed", "have reviewed", "had review"], why: "Past continuous frames an action in progress at a specific past moment." },
+    { prompt: "This time next month, I ___ my final oral defence.", answer: "will be taking", options: ["will be taking", "take", "took", "have taken"], why: "Future continuous describes an event already underway at a set future time." },
+    { prompt: "He acts as though he ___ every grammar rule in the book.", answer: "knew", options: ["knew", "knows", "has known", "will know"], why: "Subjunctive/unreal past after 'as though' for a counter-to-fact claim." },
+    { prompt: "It is essential that every candidate ___ on time.", answer: "arrive", options: ["arrive", "arrives", "arrived", "is arriving"], why: "Mandative subjunctive uses the bare infinitive after 'essential that'." },
+    { prompt: "The dataset, along with the appendix charts, ___ verified twice.", answer: "was", options: ["was", "were", "are", "have been"], why: "Parenthetical phrases like 'along with' do not change the singular head noun." },
+    { prompt: "A number of students ___ asked for extra tense worksheets.", answer: "have", options: ["have", "has", "is", "was being"], why: "'A number of + plural noun' takes a plural verb." },
+    { prompt: "The number of retakes ___ steadily over the term.", answer: "has declined", options: ["has declined", "have declined", "are declining", "were decline"], why: "'The number of + plural noun' takes a singular verb." },
+    { prompt: "___ to the rubric, the draft scored highest on coherence.", answer: "Having adhered", options: ["Having adhered", "Adhere", "Adheres", "To adhere"], why: "Perfect participle clause shows an action completed before the main clause." },
+    { prompt: "Were the committee ___ the appeal, we would resubmit.", answer: "to reconsider", options: ["to reconsider", "reconsidered", "reconsidering", "reconsiders"], why: "Inverted future/hypothetical conditional uses 'were + subject + to-infinitive'." },
+    { prompt: "Little ___ that the quiz would test reported speech shifts.", answer: "did they realise", options: ["did they realise", "they realised", "realised they", "did realise they"], why: "Fronted 'little' triggers do-support inversion." }
   ],
 
   // 4. Paragraph Desk
@@ -363,5 +376,30 @@ window.GAME_DATA = {
     { prompt: "They held a WEEKLY meeting.", sub: "Is 'weekly' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It modifies the noun 'meeting'." },
     { prompt: "The new policy sounds FAIR.", sub: "Is 'fair' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "Linking verb 'sounds' takes an adjective." },
     { prompt: "Please speak CLEARLY.", sub: "Is 'clearly' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It modifies the verb 'speak'." }
+  ]
+,
+  // 9. Grammar Records: [recordId, area, ruleSummary, sampleTrap, fix]
+  grammarRecords: [
+    ["T-01", "Tenses", "Past Perfect vs. Past Simple", "After she finished the test, she had gone home.", "Use Past Simple for the later action; reserve Past Perfect for the earlier one."],
+    ["T-02", "Tenses", "Future Perfect", "By Friday, I finish the draft.", "Use 'will have + past participle' for completion before a deadline."],
+    ["A-01", "Agreement", "Intervention Phrases", "The box of flashcards are missing.", "Agree with the head noun ('box'), not the prepositional object."],
+    ["M-01", "Modals & Mood", "Mandative Subjunctive", "The tutor insists he arrives early.", "Use bare infinitive ('arrive') in formal recommendations."],
+    ["I-01", "Inversion", "Negative Fronting", "Never I have seen such a trick.", "Invert auxiliary and subject after negative/restrictive openers."]
+  ]
+,
+  // 10. Tense Lab (Betty Azar 12-Tense System): { prompt, sub, tense, answer, options, why }
+  tenseLab: [
+    { prompt: "Water ___ at 100°C at sea level.", sub: "Azar 12-Tense Lab · Simple Present", tense: "Simple Present", answer: "boils", options: ["boils", "is boiling", "has boiled", "boiled"], why: "General truths and scientific facts use Simple Present." },
+    { prompt: "Listen! Someone ___ at the front door.", sub: "Azar 12-Tense Lab · Present Progressive", tense: "Present Progressive", answer: "is knocking", options: ["is knocking", "knocks", "has knocked", "was knocking"], why: "An action happening right at the moment of speaking." },
+    { prompt: "We ___ three mock tests so far this week.", sub: "Azar 12-Tense Lab · Present Perfect", tense: "Present Perfect", answer: "have completed", options: ["have completed", "completed", "are completing", "had completed"], why: "Unfinished time frame ('so far this week') with present relevance." },
+    { prompt: "She ___ for the IELTS exam since April.", sub: "Azar 12-Tense Lab · Present Perfect Progressive", tense: "Present Perfect Progressive", answer: "has been studying", options: ["has been studying", "studies", "studied", "had studied"], why: "Duration from a past starting point up to now." },
+    { prompt: "They ___ the contract yesterday afternoon.", sub: "Azar 12-Tense Lab · Simple Past", tense: "Simple Past", answer: "signed", options: ["signed", "have signed", "were signing", "had signed"], why: "Completed action at a specific past time." },
+    { prompt: "The lights went out while we ___ the essay.", sub: "Azar 12-Tense Lab · Past Progressive", tense: "Past Progressive", answer: "were editing", options: ["were editing", "edited", "have edited", "had been editing"], why: "Background action in progress when another past event interrupted." },
+    { prompt: "By the time the train arrived, he ___ the platform.", sub: "Azar 12-Tense Lab · Past Perfect", tense: "Past Perfect", answer: "had left", options: ["had left", "left", "was leaving", "has left"], why: "Earlier completed past action before another past event." },
+    { prompt: "Before the move, they ___ in Bandung for eight years.", sub: "Azar 12-Tense Lab · Past Perfect Progressive", tense: "Past Perfect Progressive", answer: "had been living", options: ["had been living", "lived", "have lived", "were living"], why: "Continuous duration leading up to a past reference point." },
+    { prompt: "I promise I ___ you the notes tonight.", sub: "Azar 12-Tense Lab · Simple Future", tense: "Simple Future", answer: "will send", options: ["will send", "am sending", "have sent", "sent"], why: "Spontaneous promise/decision uses 'will + base verb'." },
+    { prompt: "At 9 a.m. tomorrow, we ___ the oral rubric.", sub: "Azar 12-Tense Lab · Future Progressive", tense: "Future Progressive", answer: "will be discussing", options: ["will be discussing", "discuss", "will have discussed", "are discussing"], why: "Action in progress at a specific future moment." },
+    { prompt: "By December, she ___ all twelve tense modules.", sub: "Azar 12-Tense Lab · Future Perfect", tense: "Future Perfect", answer: "will have finished", options: ["will have finished", "finishes", "is finishing", "will be finishing"], why: "Action completed before a stated future deadline." },
+    { prompt: "By next June, they ___ together for a decade.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been working", options: ["will have been working", "will work", "have worked", "worked"], why: "Ongoing duration measured up to a future point." }
   ]
 };
