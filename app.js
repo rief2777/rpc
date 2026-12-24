@@ -88,6 +88,34 @@ function sfx(kind) {
   } catch (e) {}
 }
 
+
+function showGrammarRecords() {
+  clearTimers();
+  const stage = $("stage");
+  stage.innerHTML = "";
+  const recs = D.grammarRecords || [];
+  el("h2", "Grammar Records", "", stage);
+  el("p", "Quick diagnostic codes for tenses, agreement, mood, and inversion.", "muted", stage);
+  if (!recs.length) {
+    el("p", "No grammar records loaded yet.", "muted", stage);
+  } else {
+    recs.forEach(([code, area, rule, trap, fix]) => {
+      const box = el("div", "", "slot", stage);
+      box.innerHTML = `<strong>${code} · ${area} — ${rule}</strong><br><span class="bad">Trap:</span> ${trap}<br><span class="muted">Fix:</span> ${fix}`;
+    });
+  }
+  btn("Back to game", () => {
+    const g = GAMES.find(x => x.id === activeGameId);
+    if (g) {
+      $("difficultyView").hidden = true;
+      stage.hidden = false;
+      g.run();
+    } else {
+      $("backHome").click();
+    }
+  }, "primary", stage);
+}
+
 /* ----- Learning Passport ----- */
 const PASS_KEY = "riefcourse-passport";
 let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
@@ -200,7 +228,49 @@ function renderPassport() {
     badges.map(([label, ok]) =>
       `<span style="display:inline-block;margin:4px 10px 0 0;opacity:${ok ? 1 : 0.4}">${label}${ok ? "" : " (locked)"}</span>`
     ).join("") +
-    `<div style="margin-top:10px;font-size:0.85rem" class="muted">Saved in this browser. <button type="button" id="resetPass" style="padding:3px 8px;font-size:0.82rem">Reset</button></div>`;
+    `<div style="margin-top:10px;font-size:0.85rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center" class="muted">` +
+    `<span>Saved in this browser.</span>` +
+    `<button type="button" id="exportPass" style="padding:3px 8px;font-size:0.82rem">Export</button>` +
+    `<button type="button" id="importPass" style="padding:3px 8px;font-size:0.82rem">Import</button>` +
+    `<button type="button" id="recordsHomeBtn" style="padding:3px 8px;font-size:0.82rem">📘 Records</button>` +
+    `<button type="button" id="resetPass" style="padding:3px 8px;font-size:0.82rem">Reset</button>` +
+    `</div>`;
+  $("exportPass").onclick = () => {
+    const payload = JSON.stringify(passport);
+    copyText(payload, $("exportPass"));
+  };
+  $("importPass").onclick = () => {
+    const raw = prompt("Paste your exported Learning Passport JSON:");
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.games) {
+        passport = {
+          xp: Number(parsed.xp) || 0,
+          games: parsed.games || {},
+          bests: parsed.bests || {},
+          streak: Number(parsed.streak) || 0,
+          bestStreak: Number(parsed.bestStreak) || 0,
+          vault: parsed.vault || {}
+        };
+        savePassport();
+        renderPassport();
+        renderHomeList();
+      }
+    } catch (e) {}
+  };
+  $("recordsHomeBtn").onclick = () => {
+    clearTimers();
+    activeGameId = "grammar-drill";
+    $("activeTitle").textContent = "Grammar Records";
+    $("xpToast").textContent = "";
+    $("homeView").hidden = true;
+    $("floatControls").hidden = true;
+    $("playView").hidden = false;
+    $("difficultyView").hidden = true;
+    $("stage").hidden = false;
+    showGrammarRecords();
+  };
   $("resetPass").onclick = () => {
     if (card.dataset.sure) {
       passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
@@ -232,7 +302,18 @@ function poolForGame(id) {
   if (id === "grammar-drill") return D.grammarDrill || [];
   if (id === "survival-trip") return D.survivalTrip || [];
   if (id === "form-lab") return D.formLab || [];
-  if (id === "tense-lab") return D.tenseLab || [];
+  if (id === "tense-lab") {
+    const items = D.tenseLab || [];
+    const allTenses = [...new Set(items.map(x => x.tense).filter(Boolean))];
+    const idDrills = items.filter(x => x.tense).map(x => ({
+      prompt: x.prompt.replace("___", `[${x.answer}]`),
+      sub: "Which Azar tense label matches this sentence?",
+      answer: x.tense,
+      options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)],
+      why: x.why
+    }));
+    return [...items, ...idDrills];
+  }
   if (id === "paragraph-desk") {
     return (D.paragraphDesk || []).map(t => ({
       prompt: t.task,
@@ -295,6 +376,9 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       `Passport: Lv.${Math.floor(passport.xp / 100) + 1} (${passport.xp} XP · 🔥${passport.bestStreak || 0})`
     ].join("\n");
     const copyBtn = btn("Copy score", () => copyText(shareText, copyBtn), "", stage);
+    if (activeGameId === "grammar-drill" || activeGameId === "tense-lab") {
+      btn("📘 Grammar records", showGrammarRecords, "", stage);
+    }
     btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
   };
 
@@ -528,15 +612,15 @@ function runWritingStudio() {
 
 const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
 const GAMES = [
-  { id: "word-twins", title: "Word Twins", blurb: "Match hard IELTS words to everyday phrasal verbs.", run: runWordTwins },
-  { id: "sentence-rescue", title: "Sentence Rescue", blurb: "Join ideas, pick continuations, and choose linking words.", run: runSentenceRescue },
-  { id: "grammar-drill", title: "Grammar Drill", blurb: "TOEFL ITP Structure style multiple-choice and error spotting.", run: runGrammarDrill },
-  { id: "paragraph-desk", title: "Paragraph Desk", blurb: "Order sentences logically and drop the off-topic one.", run: runParagraphDesk },
-  { id: "evidence-hunter", title: "Evidence Hunter", blurb: "Answer the question, then pick the sentence that proves it.", run: runEvidenceHunter },
-  { id: "writing-studio", title: "Writing Studio", blurb: "Guided A1–C1 writing prompts with word targets and checklists.", run: runWritingStudio },
-  { id: "survival-trip", title: "Survival Trip", blurb: "Handle airport, hotel, and dinner conversations politely.", run: runSurvivalTrip },
-  { id: "form-lab", title: "Form Lab", blurb: "Decide whether a word acts as an adjective or an adverb.", run: runFormLab },
-  { id: "tense-lab", title: "Tense Lab", blurb: "Azar-style 12-tense drills: simple, progressive, perfect & perfect progressive.", run: runTenseLab }
+  { id: "word-twins", title: "Word Twins", blurb: "Formal to phrasal.", run: runWordTwins },
+  { id: "sentence-rescue", title: "Sentence Rescue", blurb: "Linkers and flow.", run: runSentenceRescue },
+  { id: "grammar-drill", title: "Grammar Drill", blurb: "TOEFL structure drills.", run: runGrammarDrill },
+  { id: "paragraph-desk", title: "Paragraph Desk", blurb: "Order and trim.", run: runParagraphDesk },
+  { id: "evidence-hunter", title: "Evidence Hunter", blurb: "Spot the proof.", run: runEvidenceHunter },
+  { id: "writing-studio", title: "Writing Studio", blurb: "A1–C1 drafts.", run: runWritingStudio },
+  { id: "survival-trip", title: "Survival Trip", blurb: "Travel replies.", run: runSurvivalTrip },
+  { id: "form-lab", title: "Form Lab", blurb: "Word families.", run: runFormLab },
+  { id: "tense-lab", title: "Tense Lab", blurb: "12 Azar tenses.", run: runTenseLab }
 ];
 
 function renderHomeList() {
@@ -547,7 +631,7 @@ function renderHomeList() {
     const li = el("li", "", "", list);
     const b = el("button", "", "", li);
     b.type = "button";
-    b.innerHTML = `<strong>🧩 Fix My Weak Spots</strong><span>Drill missed items until you clear each one twice.</span><em>${vaultItems.length} queued</em>`;
+    b.innerHTML = `<strong>🧩 Fix My Weak Spots</strong><span>Clear misses twice.</span><em>${vaultItems.length} queued</em>`;
     b.onclick = () => {
       clearTimers();
       activeGameId = "weak-spots";
