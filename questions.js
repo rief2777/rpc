@@ -45,7 +45,23 @@ window.GAME_DATA = {
     ["cancel", "call off", "Decide an event will not happen."],
     ["continue", "carry on", "Keep doing something."],
     ["discover", "find out", "Learn information for the first time."],
-    ["raise", "bring up", "Care for a child until adulthood."]
+    ["raise", "bring up", "Care for a child until adulthood."],
+    ["accommodate", "put up", "Give someone a place to stay temporarily."],
+    ["postpone indefinitely", "put on ice", "Pause a plan with no set restart date."],
+    ["confront", "stand up to", "Face a difficult person or problem directly."],
+    ["reprimand", "tell off", "Criticise someone sharply for a mistake."],
+    ["exhaust", "wear out", "Drain energy completely."],
+    ["fabricate", "cook up", "Invent a story, excuse, or plan."],
+    ["investigate thoroughly", "dig into", "Examine records or evidence closely."],
+    ["mitigate", "tone down", "Make language, criticism, or impact less harsh."],
+    ["abandon", "drop out of", "Leave a course, team, or programme early."],
+    ["imitate", "take off", "Mimic someone's voice or mannerisms."],
+    ["reconcile differences", "patch things up", "Restore a strained relationship."],
+    ["conserve", "hold onto", "Keep something instead of spending or losing it."],
+    ["disseminate", "put out", "Publish or broadcast information widely."],
+    ["compensate for delay", "catch up on", "Do overdue work to reach the current stage."],
+    ["scrutinise", "go through with a fine-tooth comb", "Check every tiny detail carefully."],
+    ["withdraw", "pull out of", "Exit an agreement, deal, or competition."]
   ],
 
   // 2. Sentence Rescue
@@ -67,7 +83,15 @@ window.GAME_DATA = {
     { prompt: "The train was packed. We still found seats.", sub: "Pick the most logical join.", answer: "Even though the train was packed, we still found seats.", options: ["Even though the train was packed, we still found seats.", "Since the train was packed, we still found seats.", "The train was packed, therefore we still found seats."], why: "Finding seats on a packed train is surprising." },
     { prompt: "1) Finally, the dough is baked. 2) First, mix flour and yeast. 3) Next, let it rise for an hour.", sub: "Choose the logical order.", answer: "2, 3, 1", options: ["2, 3, 1", "1, 2, 3", "3, 1, 2"], why: "Recipe steps run from mixing to rising to baking." },
     { prompt: "You must submit the form by noon. ___, your spot cannot be held.", sub: "Choose the linking word.", answer: "Failing that", options: ["Failing that", "Likewise", "For example"], why: "Introduces the penalty for missing the deadline." },
-    { prompt: "Main idea: Remote work cuts commuting.", sub: "Tap the sentence that does NOT belong.", answer: "Coffee shops serve iced lattes.", options: ["Coffee shops serve iced lattes.", "Workers save fuel and train fares.", "Daily rush-hour stress drops."], why: "Drink menus are off-topic." }
+    { prompt: "Main idea: Remote work cuts commuting.", sub: "Tap the sentence that does NOT belong.", answer: "Coffee shops serve iced lattes.", options: ["Coffee shops serve iced lattes.", "Workers save fuel and train fares.", "Daily rush-hour stress drops."], why: "Drink menus are off-topic." },
+    { prompt: "The lecture ran long. ___, the Q&A was cut short.", sub: "Choose the linking word.", answer: "Consequently", options: ["Consequently", "Conversely", "In contrast"], why: "Direct cause-and-effect transition." },
+    { prompt: "She speaks fluent Japanese. ___, she reads kanji slowly.", sub: "Choose the linking word.", answer: "Nevertheless", options: ["Nevertheless", "Moreover", "Therefore"], why: "Introduces a contrasting limitation." },
+    { prompt: "Main idea: Spaced repetition aids retention.", sub: "Tap the sentence that does NOT belong.", answer: "Highlighters are sold in packs of six.", options: ["Highlighters are sold in packs of six.", "Reviewing at widening intervals slows forgetting.", "Short daily sessions beat cramming."], why: "Packaging details are unrelated to memory curves." },
+    { prompt: "1) Next, test the prototype. 2) First, sketch the layout. 3) Finally, ship the patch.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Design, test, then release." },
+    { prompt: "The budget was tight. We still funded the pilot.", sub: "Pick the most logical join.", answer: "Despite the tight budget, we still funded the pilot.", options: ["Despite the tight budget, we still funded the pilot.", "Because of the tight budget, we still funded the pilot.", "The budget was tight, so we funded the pilot."], why: "'Despite + noun phrase' expresses concession." },
+    { prompt: "Add the citations. ___, check your reference formatting.", sub: "Choose the linking word.", answer: "Prior to that", options: ["Prior to that", "On the contrary", "By comparison"], why: "Marks a sequence step before finalising." },
+    { prompt: "Main idea: Public transit lowers emissions.", sub: "Tap the sentence that does NOT belong.", answer: "The station clock is five minutes fast.", options: ["The station clock is five minutes fast.", "One train replaces dozens of cars.", "Fewer vehicles ease road wear."], why: "Clock accuracy does not affect emissions." },
+    { prompt: "1) Then compare the two drafts. 2) First, read the prompt twice. 3) Finally, polish transitions.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Understand the task, compare drafts, then refine." }
   ],
 
   // 3. Grammar Drill
@@ -102,7 +126,21 @@ window.GAME_DATA = {
     { prompt: "The number of retakes ___ steadily over the term.", answer: "has declined", options: ["has declined", "have declined", "are declining", "were decline"], why: "'The number of + plural noun' takes a singular verb." },
     { prompt: "___ to the rubric, the draft scored highest on coherence.", answer: "Having adhered", options: ["Having adhered", "Adhere", "Adheres", "To adhere"], why: "Perfect participle clause shows an action completed before the main clause." },
     { prompt: "Were the committee ___ the appeal, we would resubmit.", answer: "to reconsider", options: ["to reconsider", "reconsidered", "reconsidering", "reconsiders"], why: "Inverted future/hypothetical conditional uses 'were + subject + to-infinitive'." },
-    { prompt: "Little ___ that the quiz would test reported speech shifts.", answer: "did they realise", options: ["did they realise", "they realised", "realised they", "did realise they"], why: "Fronted 'little' triggers do-support inversion." }
+    { prompt: "Little ___ that the quiz would test reported speech shifts.", answer: "did they realise", options: ["did they realise", "they realised", "realised they", "did realise they"], why: "Fronted 'little' triggers do-support inversion." },
+    { prompt: "Each of the hypotheses ___ to be tested separately.", answer: "has", options: ["has", "have", "are", "were having"], why: "'Each' takes a singular verb even before a plural noun." },
+    { prompt: "Not until the final bell ___ the error.", answer: "did the proctor spot", options: ["did the proctor spot", "the proctor spotted", "spotted the proctor", "did spot the proctor"], why: "'Not until + clause/phrase' triggers auxiliary inversion in the main clause." },
+    { prompt: "The manuscript, ___ in 1924, remains unpublished.", answer: "written", options: ["written", "writing", "wrote", "having write"], why: "Past participle clause for passive meaning." },
+    { prompt: "Had they known about the strike, they ___ earlier.", answer: "would have departed", options: ["would have departed", "will depart", "departed", "would depart"], why: "Third conditional expresses an unreal past result." },
+    { prompt: "Neither the data nor the methodology ___ questioned.", answer: "was", options: ["was", "were", "have been", "are"], why: "Both singular nouns near the verb take singular 'was'." },
+    { prompt: "It's high time the council ___ a clear policy.", answer: "adopted", options: ["adopted", "adopts", "will adopt", "has adopted"], why: "'It's (high) time + subject + past simple' gives an urgent recommendation." },
+    { prompt: "The professor, ___ research we cited, attended.", answer: "whose", options: ["whose", "who", "whom", "which"], why: "Possessive relative pronoun before 'research'." },
+    { prompt: "No sooner ___ the file than the server restarted.", answer: "had I saved", options: ["had I saved", "I had saved", "saved I", "did I saved"], why: "'No sooner' inversion uses 'had + subject + past participle'." },
+    { prompt: "They objected to ___ the deadline without notice.", answer: "moving", options: ["moving", "move", "be moved", "having move"], why: "Preposition 'to' in 'object to' requires a gerund." },
+    { prompt: "Five kilometres ___ a long walk in humid heat.", answer: "is", options: ["is", "are", "were being", "have"], why: "Distances/quantities as a single unit take singular agreement." },
+    { prompt: "Were I ___ the scholarship, I would accept.", answer: "offered", options: ["offered", "offering", "offer", "to offer"], why: "Inverted second conditional passive uses 'were + subject + past participle'." },
+    { prompt: "The board demanded that the report ___ revised.", answer: "be", options: ["be", "is", "was", "being"], why: "Passive mandative subjunctive uses 'be + past participle'." },
+    { prompt: "Hardly ___ the podium when the microphone failed.", answer: "had she reached", options: ["had she reached", "she had reached", "reached she", "did she reached"], why: "Negative adverb inversion with 'when'." },
+    { prompt: "Few of the participants ___ the optional bonus task.", answer: "attempted", options: ["attempted", "attempts", "is attempting", "has attempted"], why: "'Few' (without 'a') is plural and means hardly any." }
   ],
 
   // 4. Paragraph Desk
@@ -206,7 +244,11 @@ window.GAME_DATA = {
       ],
       extra: "Tuesday was a sunny day.",
       why: "Reference, offer support, polite close."
-    }
+    },
+    { task: "Decline a meeting politely and propose an async update.", order: ["Thanks for sending the invite for Thursday afternoon.", "I have a clash with client testing, so I cannot join live.", "I will leave my notes in the shared doc before noon."], extra: "The printer on floor two is jammed.", why: "Acknowledge, state the conflict clearly, offer an async alternative." },
+    { task: "Give concise feedback on a student's draft.", order: ["Your thesis statement is sharp and directly answers the prompt.", "Paragraph two needs one concrete example to back up the claim.", "Fix the comma splice in line four before submitting."], extra: "I bought new headphones last month.", why: "Praise what works, specify evidence needed, give a concrete edit." },
+    { task: "Explain a schedule change for a workshop.", order: ["Please note that Saturday's grammar clinic has moved to 10 a.m.", "The room booking shifted due to building maintenance.", "Your registration and handouts remain valid."], extra: "Blue ink is easier to scan.", why: "Announce the change, explain why, reassure on logistics." },
+    { task: "Summarise a short product test.", order: ["We tested the offline quiz mode on three older phones.", "Load times stayed under a second with zero crashes.", "It is ready to roll out to the full cohort."], extra: "Rain is forecast for Sunday.", why: "Scope, measured result, recommendation." }
   ],
 
   // 5. Evidence Hunter
@@ -330,7 +372,11 @@ window.GAME_DATA = {
       opts: ["User feedback from surveys", "Lower server costs", "Launch-day crashes"],
       proof: 1,
       why: "Survey notes identified the missing offline feature."
-    }
+    },
+    { lines: ["Lab coats are mandatory in Chemistry Room 3.", "Visitors may observe from the glass corridor without one.", "Safety goggles are provided at the door."], q: "Can an unequipped visitor still watch a session?", ans: "Yes, from the glass corridor", opts: ["Yes, from the glass corridor", "No, entry is banned", "Only on Fridays"], proof: 1, why: "The second sentence states the corridor exception." },
+    { lines: ["The café offers a 10% student discount on weekdays.", "Combo meals are already discounted and excluded.", "Loyalty cards can be stamped once per visit."], q: "Which purchase does NOT get the extra 10% off?", ans: "Combo meals", opts: ["Combo meals", "Weekday coffees", "Stamped orders"], proof: 1, why: "Combo meals are explicitly excluded." },
+    { lines: ["Drafts uploaded after 6 p.m. are queued for the next morning.", "Timestamps follow server time, not local device clocks.", "Confirmation emails send automatically."], q: "What determines whether a draft counts as late?", ans: "Server time", opts: ["Server time", "Phone clock settings", "Email open rates"], proof: 1, why: "Line 2 specifies server time as the authority." },
+    { lines: ["Attendance fell slightly during exam week.", "However, average quiz scores rose by 8 points.", "Optional office hours remained fully booked."], q: "What improved despite lower attendance?", ans: "Average quiz scores", opts: ["Average quiz scores", "Room capacity", "Office-hour length"], proof: 1, why: "Scores rose even as attendance dipped." }
   ],
 
   // 6. Writing Studio: [level, title, task]
@@ -343,7 +389,11 @@ window.GAME_DATA = {
     ["A2", "Weekend review", "Review a film, book, or café you tried recently in 5–6 sentences with one recommendation."],
     ["B1", "Problem & solution", "Traffic congestion near schools is rising. Outline two practical fixes and their trade-offs."],
     ["B2", "Trend summary", "Compare short daily study habits with weekend cramming; explain which yields better retention."],
-    ["C1", "Executive memo", "Write a concise memo proposing a hybrid exam-prep schedule without sacrificing grading fairness."]
+    ["C1", "Executive memo", "Write a concise memo proposing a hybrid exam-prep schedule without sacrificing grading fairness."],
+    ["B1", "Study routine critique", "Evaluate two study habits you used this semester and explain which one to keep."],
+    ["B2", "Technology in exams", "Discuss pros and cons of open-book assessments in university courses."],
+    ["C1", "Curriculum proposal", "Propose a 4-week grammar-in-context module for B2 learners with measurable outcomes."],
+    ["A2", "Directions & tips", "Write 5 sentences guiding a visitor from your station to a recommended food stall."]
   ],
 
   // 7. Survival Trip
@@ -359,23 +409,47 @@ window.GAME_DATA = {
     { prompt: "Pharmacist: “Any allergies to medicine?”", answer: "No, none that I know of.", options: ["No, none that I know of.", "I am allergy.", "Maybe next week."], why: "Clear, natural medical response." },
     { prompt: "Station staff: “Does this train stop at Central?”", answer: "Excuse me, does this train go to Central?", options: ["Excuse me, does this train go to Central?", "Central train now?", "You stop Central?"], why: "Polite, grammatical question." },
     { prompt: "Hotel: “Your room key stopped working.”", answer: "Could you reactivate it for me, please?", options: ["Could you reactivate it for me, please?", "Fix door.", "I am locked."], why: "Polite request for a quick fix." },
-    { prompt: "Shop: “Would you like a receipt?”", answer: "Yes, a digital copy if possible.", options: ["Yes, a digital copy if possible.", "No receipt is never.", "Receipt me."], why: "Natural preference phrasing." }
+    { prompt: "Shop: “Would you like a receipt?”", answer: "Yes, a digital copy if possible.", options: ["Yes, a digital copy if possible.", "No receipt is never.", "Receipt me."], why: "Natural preference phrasing." },
+    { prompt: "Pharmacy: “Do you need this for an adult or a child?”", answer: "For an adult, please.", options: ["For an adult, please.", "Adulting yes.", "No pharmacy."], why: "Direct, polite answer to a clarifying question." },
+    { prompt: "Host: “Table for two?”", answer: "Yes, near the window if possible.", options: ["Yes, near the window if possible.", "Two is number.", "Sit me."], why: "Confirm party size and state a polite preference." },
+    { prompt: "Driver: “Do you want the highway or the scenic route?”", answer: "Whichever is faster right now, please.", options: ["Whichever is faster right now, please.", "Road is car.", "No driver."], why: "Natural way to delegate a route choice." },
+    { prompt: "Reception: “Your passport please.”", answer: "Here you are. Do you need a copy too?", options: ["Here you are. Do you need a copy too?", "Passport is me.", "Why ask?"], why: "Courteous hand-off plus helpful follow-up." },
+    { prompt: "Barista: “Oat milk is extra.”", answer: "That's fine, please go ahead.", options: ["That's fine, please go ahead.", "Milk is no.", "Price wrong."], why: "Accepts the surcharge clearly." },
+    { prompt: "Help desk: “What seems to be the issue?”", answer: "My boarding pass won't scan at the gate.", options: ["My boarding pass won't scan at the gate.", "Gate bad.", "I am boarding."], why: "States the exact symptom concisely." }
   ],
 
-  // 8. Form Lab
+  // 8. Form Lab (Word forms: Noun, Verb, Adjective, Adverb)
   formLab: [
-    { prompt: "She is a FAST runner.", sub: "Is 'fast' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes the noun 'runner'." },
-    { prompt: "He drives FAST.", sub: "Is 'fast' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes how he drives." },
-    { prompt: "We took the EARLY train.", sub: "Is 'early' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes 'train'." },
-    { prompt: "They arrived EARLY.", sub: "Is 'early' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes when they arrived." },
-    { prompt: "She gave me a FRIENDLY smile.", sub: "Is 'friendly' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "Even though it ends in -ly, it describes the noun 'smile'." },
-    { prompt: "This is HARD work.", sub: "Is 'hard' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes 'work'." },
-    { prompt: "He works HARD.", sub: "Is 'hard' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes how he works." },
-    { prompt: "The soup smells GOOD.", sub: "Is 'good' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It follows a linking verb and describes the soup." },
-    { prompt: "The bus runs DAILY.", sub: "Is 'daily' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It says how often the bus runs." },
-    { prompt: "They held a WEEKLY meeting.", sub: "Is 'weekly' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It modifies the noun 'meeting'." },
-    { prompt: "The new policy sounds FAIR.", sub: "Is 'fair' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "Linking verb 'sounds' takes an adjective." },
-    { prompt: "Please speak CLEARLY.", sub: "Is 'clearly' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It modifies the verb 'speak'." }
+    { prompt: "She is a FAST runner.", sub: "Identify the word form of FAST here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies the noun 'runner'." },
+    { prompt: "He drives FAST.", sub: "Identify the word form of FAST here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies how he drives." },
+    { prompt: "We took the EARLY train.", sub: "Identify the word form of EARLY here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies 'train'." },
+    { prompt: "They arrived EARLY.", sub: "Identify the word form of EARLY here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies when they arrived." },
+    { prompt: "She gave me a FRIENDLY smile.", sub: "Identify the word form of FRIENDLY here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "Even with -ly, it modifies the noun 'smile'." },
+    { prompt: "This is HARD work.", sub: "Identify the word form of HARD here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies 'work'." },
+    { prompt: "He works HARD.", sub: "Identify the word form of HARD here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies how he works." },
+    { prompt: "The soup smells GOOD.", sub: "Identify the word form of GOOD here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "After linking verb 'smells', it describes the soup." },
+    { prompt: "The bus runs DAILY.", sub: "Identify the word form of DAILY here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies frequency of the verb 'runs'." },
+    { prompt: "They held a WEEKLY meeting.", sub: "Identify the word form of WEEKLY here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies the noun 'meeting'." },
+    { prompt: "The new policy sounds FAIR.", sub: "Identify the word form of FAIR here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "Linking verb 'sounds' takes an adjective." },
+    { prompt: "Please speak CLEARLY.", sub: "Identify the word form of CLEARLY here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies the verb 'speak'." },
+    { prompt: "The committee reached a ___ after two hours.", sub: "Choose the correct noun form (decide).", answer: "decision", options: ["decision", "decide", "decisive", "decisively"], why: "After article 'a', a countable noun is needed." },
+    { prompt: "Your feedback helped ___ the instructions.", sub: "Choose the correct verb form (clear).", answer: "clarify", options: ["clarify", "clarity", "clear", "clearly"], why: "After 'helped', a base verb/infinitive fits." },
+    { prompt: "Lack of ___ slows down revision.", sub: "Choose the correct noun form (consistent).", answer: "consistency", options: ["consistency", "consistent", "consistently", "consist"], why: "After preposition 'of', a noun is required." },
+    { prompt: "We need to ___ the timetable before Friday.", sub: "Choose the correct verb form (modern).", answer: "modernise", options: ["modernise", "modern", "modernity", "modernly"], why: "After 'to', a verb form is needed." },
+    { prompt: "The ___ of the new policy surprised everyone.", sub: "Choose the correct noun form (implement).", answer: "implementation", options: ["implementation", "implement", "implementing", "implemented"], why: "After 'The' and before 'of', use the noun." },
+    { prompt: "She answered with remarkable ___.", sub: "Choose the correct noun form (confident).", answer: "confidence", options: ["confidence", "confident", "confidently", "confide"], why: "After adjective 'remarkable', a noun completes the phrase." },
+    { prompt: "The speaker gave an ___ summary of the data.", sub: "Choose the correct adjective form (inform).", answer: "informative", options: ["informative", "inform", "information", "informatively"], why: "Before noun 'summary', an adjective is required." },
+    { prompt: "They will ___ the scores at the end of term.", sub: "Choose the correct verb form (summary).", answer: "summarise", options: ["summarise", "summary", "summarisation", "summarised"], why: "After modal 'will', use the base verb." },
+    { prompt: "Her ___ to the feedback impressed the panel.", sub: "Choose the correct noun form (respond).", answer: "response", options: ["response", "respond", "responsive", "responsively"], why: "Possessive 'Her' + noun slot." },
+    { prompt: "We need to ___ the survey before publishing.", sub: "Choose the correct verb form (valid).", answer: "validate", options: ["validate", "validity", "valid", "validly"], why: "Infinitive marker 'to' takes a verb." },
+    { prompt: "The instructions were ___ ambiguous.", sub: "Choose the correct adverb form (slight).", answer: "slightly", options: ["slightly", "slight", "slightness", "slighten"], why: "Adverb modifies adjective 'ambiguous'." },
+    { prompt: "___ is vital when citing primary sources.", sub: "Choose the correct noun form (accurate).", answer: "Accuracy", options: ["Accuracy", "Accurate", "Accurately", "Accurateness"], why: "Subject slot requires a noun." },
+    { prompt: "They launched a ___ campaign last month.", sub: "Choose the correct adjective form (nation).", answer: "national", options: ["national", "nation", "nationally", "nationalise"], why: "Modifies noun 'campaign'." },
+    { prompt: "Please ___ your claim with two examples.", sub: "Choose the correct verb form (just).", answer: "justify", options: ["justify", "justice", "justifiable", "justifiably"], why: "Imperative sentence needs a base verb." },
+    { prompt: "The ___ of the lecture surprised everyone.", sub: "Choose the correct noun form (conclude).", answer: "conclusion", options: ["conclusion", "conclude", "conclusive", "conclusively"], why: "Determiner 'The' + noun before 'of'." },
+    { prompt: "He speaks ___ enough for the back row.", sub: "Choose the correct adverb form (loud).", answer: "loudly", options: ["loudly", "loud", "loudness", "louder"], why: "Modifies verb 'speaks' before 'enough'." },
+    { prompt: "An ___ approach saves hours of rework.", sub: "Choose the correct adjective form (iterate).", answer: "iterative", options: ["iterative", "iterate", "iteration", "iteratively"], why: "Modifies noun 'approach'." },
+    { prompt: "Energy ___ rose sharply in July.", sub: "Choose the correct noun form (consume).", answer: "consumption", options: ["consumption", "consume", "consumer", "consumable"], why: "Compound noun slot after 'Energy'." }
   ]
 ,
   // 9. Grammar Records: [recordId, area, ruleSummary, sampleTrap, fix]
@@ -384,7 +458,12 @@ window.GAME_DATA = {
     ["T-02", "Tenses", "Future Perfect", "By Friday, I finish the draft.", "Use 'will have + past participle' for completion before a deadline."],
     ["A-01", "Agreement", "Intervention Phrases", "The box of flashcards are missing.", "Agree with the head noun ('box'), not the prepositional object."],
     ["M-01", "Modals & Mood", "Mandative Subjunctive", "The tutor insists he arrives early.", "Use bare infinitive ('arrive') in formal recommendations."],
-    ["I-01", "Inversion", "Negative Fronting", "Never I have seen such a trick.", "Invert auxiliary and subject after negative/restrictive openers."]
+    ["I-01", "Inversion", "Negative Fronting", "Never I have seen such a trick.", "Invert auxiliary and subject after negative/restrictive openers."],
+    ["T-03", "Tenses", "Present Perfect vs. Past Simple", "I have seen that film last night.", "Drop Present Perfect with finished past timestamps; use Past Simple."],
+    ["T-04", "Tenses", "Past Perfect Continuous", "She was tired because she studied all night.", "Use 'had been + -ing' for ongoing effort before a past result."],
+    ["A-02", "Agreement", "A Number vs. The Number", "The number of applicants are rising.", "'The number of' is singular; 'a number of' is plural."],
+    ["F-01", "Word Forms", "Linking Verbs + Adjectives", "The plan sounds differently now.", "Use adjectives (e.g. 'different') after linking verbs like 'sound' or 'feel'."],
+    ["C-01", "Conditionals", "Mixed Conditionals", "If I studied harder, I would have passed.", "Match past condition to present result or past condition to past result."]
   ]
 ,
   // 10. Tense Lab (Betty Azar 12-Tense System): { prompt, sub, tense, answer, options, why }
@@ -400,6 +479,18 @@ window.GAME_DATA = {
     { prompt: "I promise I ___ you the notes tonight.", sub: "Azar 12-Tense Lab · Simple Future", tense: "Simple Future", answer: "will send", options: ["will send", "am sending", "have sent", "sent"], why: "Spontaneous promise/decision uses 'will + base verb'." },
     { prompt: "At 9 a.m. tomorrow, we ___ the oral rubric.", sub: "Azar 12-Tense Lab · Future Progressive", tense: "Future Progressive", answer: "will be discussing", options: ["will be discussing", "discuss", "will have discussed", "are discussing"], why: "Action in progress at a specific future moment." },
     { prompt: "By December, she ___ all twelve tense modules.", sub: "Azar 12-Tense Lab · Future Perfect", tense: "Future Perfect", answer: "will have finished", options: ["will have finished", "finishes", "is finishing", "will be finishing"], why: "Action completed before a stated future deadline." },
-    { prompt: "By next June, they ___ together for a decade.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been working", options: ["will have been working", "will work", "have worked", "worked"], why: "Ongoing duration measured up to a future point." }
+    { prompt: "By next June, they ___ together for a decade.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been working", options: ["will have been working", "will work", "have worked", "worked"], why: "Ongoing duration measured up to a future point." },
+    { prompt: "Trainers usually ___ new cohorts every January.", sub: "Azar 12-Tense Lab · Simple Present", tense: "Simple Present", answer: "onboard", options: ["onboard", "are onboarding", "have onboarded", "onboarded"], why: "Recurring schedule uses Simple Present." },
+    { prompt: "Hold on—I ___ the audio file right now.", sub: "Azar 12-Tense Lab · Present Progressive", tense: "Present Progressive", answer: "am exporting", options: ["am exporting", "export", "have exported", "exported"], why: "Action currently underway at speech time." },
+    { prompt: "Nobody ___ such a thorough revision before.", sub: "Azar 12-Tense Lab · Present Perfect", tense: "Present Perfect", answer: "has submitted", options: ["has submitted", "submitted", "is submitting", "had submitted"], why: "Experience up to the present without a past date." },
+    { prompt: "The engineers ___ the latency bug all morning.", sub: "Azar 12-Tense Lab · Present Perfect Progressive", tense: "Present Perfect Progressive", answer: "have been tracing", options: ["have been tracing", "traced", "trace", "had traced"], why: "Continuous effort continuing up to now." },
+    { prompt: "We ___ the rubric two days before the exam.", sub: "Azar 12-Tense Lab · Simple Past", tense: "Simple Past", answer: "published", options: ["published", "have published", "were publishing", "had published"], why: "Finished action anchored to a past reference." },
+    { prompt: "While the jury ___, the finalists waited outside.", sub: "Azar 12-Tense Lab · Past Progressive", tense: "Past Progressive", answer: "was deliberating", options: ["was deliberating", "deliberated", "has deliberated", "had deliberated"], why: "Ongoing background state in the past." },
+    { prompt: "By the time we arrived, the seats ___ out.", sub: "Azar 12-Tense Lab · Past Perfect", tense: "Past Perfect", answer: "had sold", options: ["had sold", "sold", "were selling", "has sold"], why: "Completed prior to the arrival event." },
+    { prompt: "She ___ for two hours before she took a break.", sub: "Azar 12-Tense Lab · Past Perfect Progressive", tense: "Past Perfect Progressive", answer: "had been revising", options: ["had been revising", "revised", "has revised", "was revising"], why: "Duration leading up to a past interruption/break." },
+    { prompt: "Don't worry—I ___ the link to the group chat.", sub: "Azar 12-Tense Lab · Simple Future", tense: "Simple Future", answer: "will post", options: ["will post", "am posting", "posted", "have posted"], why: "Instant decision/offer uses 'will + base verb'." },
+    { prompt: "At noon tomorrow, they ___ the final slides.", sub: "Azar 12-Tense Lab · Future Progressive", tense: "Future Progressive", answer: "will be presenting", options: ["will be presenting", "present", "will have presented", "are presenting"], why: "Action in progress at a future checkpoint." },
+    { prompt: "By Friday, the team ___ all ten practice sets.", sub: "Azar 12-Tense Lab · Future Perfect", tense: "Future Perfect", answer: "will have audited", options: ["will have audited", "audit", "are auditing", "will be auditing"], why: "Completion prior to a future deadline." },
+    { prompt: "By next term, he ___ at the institute for five years.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been teaching", options: ["will have been teaching", "teaches", "taught", "will teach"], why: "Cumulative duration measured up to a future milestone." }
   ]
 };
