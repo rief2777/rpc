@@ -195,7 +195,7 @@ function renderPassport() {
   card.innerHTML =
     `<strong>Your learning passport</strong><br>` +
     `<span class="muted">Earn 50 XP in a game to stamp that stop.</span><br>` +
-    `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 8 stamps` +
+    `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps` +
     `<progress max="100" value="${passport.xp % 100}"></progress>` +
     badges.map(([label, ok]) =>
       `<span style="display:inline-block;margin:4px 10px 0 0;opacity:${ok ? 1 : 0.4}">${label}${ok ? "" : " (locked)"}</span>`
@@ -232,6 +232,7 @@ function poolForGame(id) {
   if (id === "grammar-drill") return D.grammarDrill || [];
   if (id === "survival-trip") return D.survivalTrip || [];
   if (id === "form-lab") return D.formLab || [];
+  if (id === "tense-lab") return D.tenseLab || [];
   if (id === "paragraph-desk") {
     return (D.paragraphDesk || []).map(t => ({
       prompt: t.task,
@@ -524,6 +525,8 @@ function runWritingStudio() {
   pickUnit();
 }
 
+
+const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
 const GAMES = [
   { id: "word-twins", title: "Word Twins", blurb: "Match hard IELTS words to everyday phrasal verbs.", run: runWordTwins },
   { id: "sentence-rescue", title: "Sentence Rescue", blurb: "Join ideas, pick continuations, and choose linking words.", run: runSentenceRescue },
@@ -532,7 +535,8 @@ const GAMES = [
   { id: "evidence-hunter", title: "Evidence Hunter", blurb: "Answer the question, then pick the sentence that proves it.", run: runEvidenceHunter },
   { id: "writing-studio", title: "Writing Studio", blurb: "Guided A1–C1 writing prompts with word targets and checklists.", run: runWritingStudio },
   { id: "survival-trip", title: "Survival Trip", blurb: "Handle airport, hotel, and dinner conversations politely.", run: runSurvivalTrip },
-  { id: "form-lab", title: "Form Lab", blurb: "Decide whether a word acts as an adjective or an adverb.", run: runFormLab }
+  { id: "form-lab", title: "Form Lab", blurb: "Decide whether a word acts as an adjective or an adverb.", run: runFormLab },
+  { id: "tense-lab", title: "Tense Lab", blurb: "Azar-style 12-tense drills: simple, progressive, perfect & perfect progressive.", run: runTenseLab }
 ];
 
 function renderHomeList() {
