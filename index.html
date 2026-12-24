@@ -19,6 +19,16 @@
   --twin: #efe3c8;
   --line: #e4dac6;
   --bad: #a62626;
+  --lane-grammar: #3b5bdb;
+  --lane-grammar-bg: #edf2ff;
+  --lane-lexis: #0f766e;
+  --lane-lexis-bg: #e6fcf5;
+  --lane-discourse: #9d4edd;
+  --lane-discourse-bg: #f8f0fc;
+  --lane-functional: #b45309;
+  --lane-functional-bg: #fff4e6;
+  --lane-vault: #be123c;
+  --lane-vault-bg: #fff0f6;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -33,6 +43,16 @@
   --twin: #262626;
   --line: #2a2a2a;
   --bad: #ff8a8a;
+  --lane-grammar: #748ffc;
+  --lane-grammar-bg: #171d36;
+  --lane-lexis: #38d9a9;
+  --lane-lexis-bg: #112924;
+  --lane-discourse: #da77f2;
+  --lane-discourse-bg: #271530;
+  --lane-functional: #ffc078;
+  --lane-functional-bg: #2b1d0e;
+  --lane-vault: #ff8787;
+  --lane-vault-bg: #2e121a;
 }
 
 * { box-sizing: inherit; }
@@ -99,11 +119,27 @@ p { margin: 0 0 12px; }
   height: 100%;
   text-align: left;
   border: 2px solid var(--line);
+  border-top: 6px solid var(--lane-accent, var(--hard));
   border-radius: 18px;
   padding: 16px;
-  background: var(--card);
+  background: var(--lane-bg, var(--card));
 }
-.game-list button:hover { background: var(--twin); border-color: var(--hard); }
+.game-list button:hover { filter: brightness(0.98); border-color: var(--lane-accent, var(--hard)); }
+.game-list li[data-lane="grammar"] button { --lane-accent: var(--lane-grammar); --lane-bg: var(--lane-grammar-bg); }
+.game-list li[data-lane="lexis"] button { --lane-accent: var(--lane-lexis); --lane-bg: var(--lane-lexis-bg); }
+.game-list li[data-lane="discourse"] button { --lane-accent: var(--lane-discourse); --lane-bg: var(--lane-discourse-bg); }
+.game-list li[data-lane="functional"] button { --lane-accent: var(--lane-functional); --lane-bg: var(--lane-functional-bg); }
+.game-list li[data-lane="vault"] button { --lane-accent: var(--lane-vault); --lane-bg: var(--lane-vault-bg); }
+.lane-pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lane-accent, var(--hard));
+  margin-bottom: 6px;
+}
 .game-list strong { display: block; font-size: 1.15rem; font-weight: 800; color: var(--hard); }
 .game-list span {
   color: var(--soft);
@@ -230,6 +266,7 @@ footer a { color: var(--hard); font-weight: 600; }
 </div>
 
 <script src="questions.js"></script>
+<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
