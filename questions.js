@@ -94,6 +94,56 @@ window.GAME_DATA = {
       ],
       extra: "My favorite food is pizza.",
       why: "Topic, supporting objects, then closing reason."
+    },
+    {
+      task: "Introduce a new friend to your class.",
+      order: [
+        "This is my friend Bayu, and he is from Medan.",
+        "He is a student, and he likes photography.",
+        "Please say hello to him after class."
+      ],
+      extra: "Medan has many restaurants.",
+      why: "Name the person, add details, then end with a friendly action."
+    },
+    {
+      task: "Describe your morning routine.",
+      order: [
+        "I get up at half past five.",
+        "Then I take a shower and have breakfast.",
+        "After that, I go to work by bus."
+      ],
+      extra: "My favourite season is summer.",
+      why: "Follow the order of time."
+    },
+    {
+      task: "Report a lost suitcase.",
+      order: [
+        "My suitcase did not arrive on the flight from Jakarta.",
+        "It is a small black case with my name on it.",
+        "Please call me when you find it."
+      ],
+      extra: "I like window seats.",
+      why: "Problem, description, request."
+    },
+    {
+      task: "Apologise for missing a meeting.",
+      order: [
+        "I am very sorry that I missed our meeting yesterday.",
+        "My flight was delayed and my phone had no signal.",
+        "Could we meet on Friday morning instead?"
+      ],
+      extra: "Your office has big windows.",
+      why: "Apology, reason, new plan."
+    },
+    {
+      task: "Explain a problem on shared roads.",
+      order: [
+        "Cars and bicycles often compete for the same space.",
+        "This makes accidents more likely, especially at junctions.",
+        "Separate cycle lanes would reduce that risk."
+      ],
+      extra: "Bicycles have two wheels.",
+      why: "Problem, effect, solution."
     }
   ],
 
@@ -122,6 +172,66 @@ window.GAME_DATA = {
       opts: ["It was better than feared", "It was worse than feared", "It was exactly as feared"],
       proof: 2,
       why: "More visitors is the opposite of losing customers."
+    },
+    {
+      lines: [
+        "Nina is a student at a university in Bandung.",
+        "She studies architecture.",
+        "In her free time, she plays badminton."
+      ],
+      q: "What is Nina's university subject?",
+      ans: "Architecture",
+      opts: ["Architecture", "Badminton", "Art"],
+      proof: 1,
+      why: "The second sentence names her subject."
+    },
+    {
+      lines: [
+        "The science building has a café on the first floor.",
+        "The library is on the second floor.",
+        "The computer lab is one floor above the library."
+      ],
+      q: "Which floor is the computer lab on?",
+      ans: "The third floor",
+      opts: ["The third floor", "The first floor", "The second floor"],
+      proof: 2,
+      why: "One floor above the second is the third."
+    },
+    {
+      lines: [
+        "The hotel check-in time is 3 p.m.",
+        "Wilbur arrives at noon.",
+        "He has to wait for his room."
+      ],
+      q: "How early is Wilbur?",
+      ans: "Three hours",
+      opts: ["Three hours", "One hour", "Twelve hours"],
+      proof: 1,
+      why: "Noon is three hours before 3 p.m."
+    },
+    {
+      lines: [
+        "Octopuses can change colour in less than a second.",
+        "They use this to hide from predators.",
+        "Some also use it to signal to each other."
+      ],
+      q: "What is the main idea?",
+      ans: "Colour change serves octopuses in several ways",
+      opts: ["Colour change serves octopuses in several ways", "Predators are fast", "Octopuses are colourful pets"],
+      proof: 0,
+      why: "The first sentence introduces the ability the others explain."
+    },
+    {
+      lines: [
+        "The author praises the city's new trams.",
+        "She notes they are quiet and frequent.",
+        "Her only complaint is the ticket price."
+      ],
+      q: "What is her overall attitude?",
+      ans: "Mostly positive",
+      opts: ["Mostly positive", "Strongly negative", "Uninterested"],
+      proof: 0,
+      why: "One minor complaint follows the praise."
     }
   ],
 
