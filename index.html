@@ -65,7 +65,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   outline-offset: 2px;
 }
 
-main { width: 100%; max-width: 38rem; margin: 0 auto; padding: 28px 16px 88px; }
+main { width: 100%; max-width: 46rem; margin: 0 auto; padding: 28px 16px 88px; }
 h1 { font-size: 2rem; line-height: 1.15; font-weight: 800; margin: 0 0 8px; }
 h2 { font-size: 1.35rem; margin: 0 0 8px; }
 p { margin: 0 0 12px; }
@@ -83,25 +83,39 @@ p { margin: 0 0 12px; }
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--card);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.game-list li {
+  aspect-ratio: 1 / 1;
+  min-height: 155px;
+}
+.game-list button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  text-align: left;
   border: 2px solid var(--line);
   border-radius: 18px;
+  padding: 16px;
+  background: var(--card);
+}
+.game-list button:hover { background: var(--twin); border-color: var(--hard); }
+.game-list strong { display: block; font-size: 1.15rem; font-weight: 800; color: var(--hard); }
+.game-list span {
+  color: var(--soft);
+  font-size: 0.88rem;
+  font-weight: 400;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
+  margin-top: 6px;
 }
-.game-list li + li { border-top: 2px solid var(--line); }
-.game-list button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-radius: 0;
-  padding: 16px 20px;
-  background: transparent;
-}
-.game-list button:hover { background: var(--twin); }
-.game-list strong { display: block; font-size: 1.2rem; font-weight: 800; color: var(--hard); }
-.game-list span { color: var(--soft); font-size: 0.95rem; font-weight: 400; }
-.game-list em { display: block; font-style: normal; font-size: 0.85rem; color: var(--soft); margin-top: 4px; }
+.game-list em { display: block; font-style: normal; font-size: 0.82rem; color: var(--soft); margin-top: auto; padding-top: 8px; }
 
 #playBar {
   display: flex;
