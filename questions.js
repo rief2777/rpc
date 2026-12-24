@@ -1,5 +1,5 @@
 /* =====================================================================
-   Riefcourse Proficiency Corner — Question Banks (questions.js)
+   Riefcourse Proficiency Corner — Expanded Question Banks (questions.js)
    Edit or add items here without touching index.html!
    ===================================================================== */
 
@@ -29,7 +29,23 @@ window.GAME_DATA = {
     ["emit", "give off", "Release gas, heat, or light."],
     ["accumulate", "build up", "Gather more of over time."],
     ["repay", "pay back", "Return borrowed money."],
-    ["economise", "cut down", "Spend or use less."]
+    ["economise", "cut down", "Spend or use less."],
+    ["compensate", "make up for", "Balance out a loss or mistake."],
+    ["reconcile", "make up", "Become friendly again after an argument."],
+    ["invent", "make up", "Create a story or excuse."],
+    ["assemble", "put together", "Join parts into a whole."],
+    ["endure", "go through", "Experience a difficult period."],
+    ["examine", "look over", "Inspect something quickly."],
+    ["resemble", "take after", "Look or act like a family member."],
+    ["admire", "look up to", "Respect someone as a role model."],
+    ["despise", "look down on", "Treat someone as inferior."],
+    ["distribute", "hand out", "Give items to everyone in a group."],
+    ["refuse", "turn down", "Reject an offer or request."],
+    ["arrive unexpectedly", "turn up", "Appear without prior notice."],
+    ["cancel", "call off", "Decide an event will not happen."],
+    ["continue", "carry on", "Keep doing something."],
+    ["discover", "find out", "Learn information for the first time."],
+    ["raise", "bring up", "Care for a child until adulthood."]
   ],
 
   // 2. Sentence Rescue
@@ -44,7 +60,14 @@ window.GAME_DATA = {
     { prompt: "Main idea: Cycling improves health.", sub: "Tap the sentence that does NOT belong.", answer: "Bicycles come in many colours.", options: ["Bicycles come in many colours.", "It strengthens the heart.", "It builds leg muscles."], why: "Colour has nothing to do with health." },
     { prompt: "Main idea: Libraries help communities.", sub: "Tap the sentence that does NOT belong.", answer: "Some books have blue covers.", options: ["Some books have blue covers.", "They offer free internet.", "They host study groups."], why: "Cover colour does not show community value." },
     { prompt: "1) Then it grows roots. 2) First, a seed absorbs water. 3) Finally, a shoot reaches the light.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Follow First, Then, Finally." },
-    { prompt: "1) As a result, he missed the train. 2) Andi woke up late. 3) He waited an hour for the next one.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Cause, result, then what happened next." }
+    { prompt: "1) As a result, he missed the train. 2) Andi woke up late. 3) He waited an hour for the next one.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Cause, result, then what happened next." },
+    { prompt: "The data was incomplete. ___, the team delayed publication.", sub: "Choose the linking word.", answer: "Accordingly", options: ["Accordingly", "Conversely", "Meanwhile"], why: "A direct response to incomplete data." },
+    { prompt: "Solar panels cost more upfront. ___, they lower bills later.", sub: "Choose the linking word.", answer: "On the other hand", options: ["On the other hand", "In addition", "As a result"], why: "Balances a cost against a long-term benefit." },
+    { prompt: "Main idea: Sleep sharpens memory.", sub: "Tap the sentence that does NOT belong.", answer: "Mattresses are sold in department stores.", options: ["Mattresses are sold in department stores.", "Deep rest helps consolidate facts.", "Lack of sleep slows recall."], why: "Retail stores do not explain memory effects." },
+    { prompt: "The train was packed. We still found seats.", sub: "Pick the most logical join.", answer: "Even though the train was packed, we still found seats.", options: ["Even though the train was packed, we still found seats.", "Since the train was packed, we still found seats.", "The train was packed, therefore we still found seats."], why: "Finding seats on a packed train is surprising." },
+    { prompt: "1) Finally, the dough is baked. 2) First, mix flour and yeast. 3) Next, let it rise for an hour.", sub: "Choose the logical order.", answer: "2, 3, 1", options: ["2, 3, 1", "1, 2, 3", "3, 1, 2"], why: "Recipe steps run from mixing to rising to baking." },
+    { prompt: "You must submit the form by noon. ___, your spot cannot be held.", sub: "Choose the linking word.", answer: "Failing that", options: ["Failing that", "Likewise", "For example"], why: "Introduces the penalty for missing the deadline." },
+    { prompt: "Main idea: Remote work cuts commuting.", sub: "Tap the sentence that does NOT belong.", answer: "Coffee shops serve iced lattes.", options: ["Coffee shops serve iced lattes.", "Workers save fuel and train fares.", "Daily rush-hour stress drops."], why: "Drink menus are off-topic." }
   ],
 
   // 3. Grammar Drill
@@ -60,7 +83,13 @@ window.GAME_DATA = {
     { prompt: "Rarely ___ such a clear explanation.", answer: "have I heard", options: ["have I heard", "I have heard", "I heard have", "heard I"], why: "Negative adverbs at the start trigger inversion." },
     { prompt: "No one knows where ___.", answer: "the key is", options: ["the key is", "is the key", "is key the", "does the key"], why: "Embedded questions use statement word order." },
     { prompt: "The results were ___ different from last year's.", answer: "significantly", options: ["significantly", "significant", "significance", "signify"], why: "An adverb modifies the adjective 'different'." },
-    { prompt: "Honey has been valued for its ___ properties.", answer: "medicinal", options: ["medicinal", "medicine", "medically", "medicate"], why: "An adjective modifies 'properties'." }
+    { prompt: "Honey has been valued for its ___ properties.", answer: "medicinal", options: ["medicinal", "medicine", "medically", "medicate"], why: "An adjective modifies 'properties'." },
+    { prompt: "Not only ___ the essay, she also edited it twice.", answer: "did she draft", options: ["did she draft", "she drafted", "drafted she", "she did draft"], why: "'Not only' at the start triggers auxiliary inversion." },
+    { prompt: "The committee ___ divided on the final budget.", answer: "was", options: ["was", "were being", "have", "are been"], why: "Singular agreement with a collective unit." },
+    { prompt: "Had I ___ the warning, I would have stayed home.", answer: "seen", options: ["seen", "saw", "see", "seeing"], why: "Inverted third conditional uses past participle." },
+    { prompt: "The students ___ submitted their drafts early received feedback.", answer: "who", options: ["who", "whom", "which", "whose"], why: "Subject relative pronoun referring to people." },
+    { prompt: "She suggested ___ the meeting until Tuesday.", answer: "rescheduling", options: ["rescheduling", "to reschedule", "reschedule", "rescheduled"], why: "'Suggest' takes a gerund (-ing) in active clauses." },
+    { prompt: "Scarcely ___ the station when it began to pour.", answer: "had we reached", options: ["had we reached", "we had reached", "reached we", "we reached"], why: "Negative/restrictive adverb front-loading requires inversion." }
   ],
 
   // 4. Paragraph Desk
@@ -144,6 +173,26 @@ window.GAME_DATA = {
       ],
       extra: "Bicycles have two wheels.",
       why: "Problem, effect, solution."
+    },
+    {
+      task: "Recommend a café for group study.",
+      order: [
+        "Harbour Roasters is a reliable spot for group revision.",
+        "It has long tables, steady Wi-Fi, and plenty of power sockets.",
+        "Aim to arrive before 9 a.m. to grab a corner booth."
+      ],
+      extra: "Espresso beans are roasted in Brazil.",
+      why: "Recommendation, practical features, timing tip."
+    },
+    {
+      task: "Follow up on an unanswered email.",
+      order: [
+        "I am following up on the proposal I sent last Tuesday.",
+        "Please let me know if you need any extra figures.",
+        "I look forward to hearing your thoughts."
+      ],
+      extra: "Tuesday was a sunny day.",
+      why: "Reference, offer support, polite close."
     }
   ],
 
@@ -232,6 +281,42 @@ window.GAME_DATA = {
       opts: ["Mostly positive", "Strongly negative", "Uninterested"],
       proof: 0,
       why: "One minor complaint follows the praise."
+    },
+    {
+      lines: [
+        "Platform 4 is undergoing track repairs until Sunday.",
+        "Express trains to Central now depart from Platform 2.",
+        "Ticket offices close at 8 p.m."
+      ],
+      q: "Where do you board the express train to Central?",
+      ans: "Platform 2",
+      opts: ["Platform 2", "Platform 4", "The ticket office"],
+      proof: 1,
+      why: "The second line gives the temporary departure platform."
+    },
+    {
+      lines: [
+        "Early-bird registration ends on 10 May.",
+        "After that date, the fee rises by 25%.",
+        "Group discounts apply to teams of four or more."
+      ],
+      q: "When does the price go up?",
+      ans: "After 10 May",
+      opts: ["After 10 May", "Before 10 May", "Only for solo entries"],
+      proof: 1,
+      why: "Missing the early-bird deadline triggers the increase."
+    },
+    {
+      lines: [
+        "Although the app launched with few bugs, retention fell in week two.",
+        "Survey notes showed users wanted offline flashcards.",
+        "The next release adds downloadable decks."
+      ],
+      q: "What drove the planned feature?",
+      ans: "User feedback from surveys",
+      opts: ["User feedback from surveys", "Lower server costs", "Launch-day crashes"],
+      proof: 1,
+      why: "Survey notes identified the missing offline feature."
     }
   ],
 
@@ -241,7 +326,11 @@ window.GAME_DATA = {
     ["A2", "Opinion paragraph", "Do students learn better in groups or individually? State your view and give two reasons."],
     ["B1", "Public spaces", "Argue for improving one public space in your town or city with concrete suggestions."],
     ["B2", "Argument & counterargument", "Should cities prioritise public transport over road expansion? Write a balanced argument."],
-    ["C1", "Policy recommendation", "Recommend a policy for responsible AI use in schools, including safeguards."]
+    ["C1", "Policy recommendation", "Recommend a policy for responsible AI use in schools, including safeguards."],
+    ["A2", "Weekend review", "Review a film, book, or café you tried recently in 5–6 sentences with one recommendation."],
+    ["B1", "Problem & solution", "Traffic congestion near schools is rising. Outline two practical fixes and their trade-offs."],
+    ["B2", "Trend summary", "Compare short daily study habits with weekend cramming; explain which yields better retention."],
+    ["C1", "Executive memo", "Write a concise memo proposing a hybrid exam-prep schedule without sacrificing grading fairness."]
   ],
 
   // 7. Survival Trip
@@ -253,7 +342,11 @@ window.GAME_DATA = {
     { prompt: "Clerk: “How will you be paying?”", answer: "By credit card, please.", options: ["By credit card, please.", "With money, of course.", "For three nights."], why: "Use 'by' for payment method." },
     { prompt: "You need a taxi. What do you say?", answer: "Could you call me a cab, please?", options: ["Could you call me a cab, please?", "Get me a cab.", "Could you call me Cab, please?"], why: "Polite request with the article 'a'." },
     { prompt: "Waiter: “Are you ready to order?”", answer: "Could I have a few more minutes?", options: ["Could I have a few more minutes?", "Can't you see I'm reading?", "Yes, I am order."], why: "Buy time politely." },
-    { prompt: "You spill juice on the carpet. What do you say?", answer: "I'm so sorry. Can I help clean it?", options: ["I'm so sorry. Can I help clean it?", "That carpet was ugly anyway.", "I'm sorry for your carpet's loss."], why: "Apologise and offer practical help." }
+    { prompt: "You spill juice on the carpet. What do you say?", answer: "I'm so sorry. Can I help clean it?", options: ["I'm so sorry. Can I help clean it?", "That carpet was ugly anyway.", "I'm sorry for your carpet's loss."], why: "Apologise and offer practical help." },
+    { prompt: "Pharmacist: “Any allergies to medicine?”", answer: "No, none that I know of.", options: ["No, none that I know of.", "I am allergy.", "Maybe next week."], why: "Clear, natural medical response." },
+    { prompt: "Station staff: “Does this train stop at Central?”", answer: "Excuse me, does this train go to Central?", options: ["Excuse me, does this train go to Central?", "Central train now?", "You stop Central?"], why: "Polite, grammatical question." },
+    { prompt: "Hotel: “Your room key stopped working.”", answer: "Could you reactivate it for me, please?", options: ["Could you reactivate it for me, please?", "Fix door.", "I am locked."], why: "Polite request for a quick fix." },
+    { prompt: "Shop: “Would you like a receipt?”", answer: "Yes, a digital copy if possible.", options: ["Yes, a digital copy if possible.", "No receipt is never.", "Receipt me."], why: "Natural preference phrasing." }
   ],
 
   // 8. Form Lab
@@ -266,6 +359,9 @@ window.GAME_DATA = {
     { prompt: "This is HARD work.", sub: "Is 'hard' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It describes 'work'." },
     { prompt: "He works HARD.", sub: "Is 'hard' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It describes how he works." },
     { prompt: "The soup smells GOOD.", sub: "Is 'good' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It follows a linking verb and describes the soup." },
-    { prompt: "The bus runs DAILY.", sub: "Is 'daily' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It says how often the bus runs." }
+    { prompt: "The bus runs DAILY.", sub: "Is 'daily' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It says how often the bus runs." },
+    { prompt: "They held a WEEKLY meeting.", sub: "Is 'weekly' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "It modifies the noun 'meeting'." },
+    { prompt: "The new policy sounds FAIR.", sub: "Is 'fair' an Adjective or an Adverb here?", answer: "Adjective", options: ["Adjective", "Adverb"], why: "Linking verb 'sounds' takes an adjective." },
+    { prompt: "Please speak CLEARLY.", sub: "Is 'clearly' an Adjective or an Adverb here?", answer: "Adverb", options: ["Adjective", "Adverb"], why: "It modifies the verb 'speak'." }
   ]
 };
