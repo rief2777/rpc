@@ -90,7 +90,7 @@ function sfx(kind) {
 
 /* ----- Learning Passport ----- */
 const PASS_KEY = "riefcourse-passport";
-let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0 };
+let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
 try {
   const saved = JSON.parse(localStorage.getItem(PASS_KEY));
   if (saved && saved.games) {
@@ -99,7 +99,8 @@ try {
       games: saved.games || {},
       bests: saved.bests || {},
       streak: saved.streak || 0,
-      bestStreak: saved.bestStreak || 0
+      bestStreak: saved.bestStreak || 0,
+      vault: saved.vault || {}
     };
   }
 } catch (e) {}
@@ -127,13 +128,47 @@ function awardXP(amount = xpGain()) {
   passport.xp += total;
   passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
   savePassport();
-  $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP` : `+${amount} XP`;
+  $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP (${passport.streak}x)` : `+${amount} XP (${passport.streak}x)`;
   sfx("good");
 }
 function breakStreak() {
   passport.streak = 0;
   savePassport();
 }
+
+const vaultKey = q => `${activeGameId || "misc"}::${q.prompt}`;
+function addToVault(q) {
+  if (!q || !q.prompt) return;
+  passport.vault = passport.vault || {};
+  passport.vault[vaultKey(q)] = { item: q, clean: 0 };
+  savePassport();
+}
+function markVaultClean(q) {
+  if (!q || !q.prompt || !passport.vault) return;
+  const k = vaultKey(q);
+  const entry = passport.vault[k];
+  if (!entry) return;
+  entry.clean = (entry.clean || 0) + 1;
+  if (entry.clean >= 2) delete passport.vault[k];
+  savePassport();
+}
+function getVaultItems() {
+  if (!passport.vault) return [];
+  return Object.values(passport.vault).map(v => v.item).filter(Boolean);
+}
+async function copyText(text, buttonEl) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (buttonEl) {
+      const orig = buttonEl.textContent;
+      buttonEl.textContent = "Copied!";
+      setTimeout(() => { buttonEl.textContent = orig; }, 1600);
+    }
+  } catch (e) {
+    if (buttonEl) buttonEl.textContent = "Copy failed";
+  }
+}
+
 function recordBest(key, score) {
   passport.bests = passport.bests || {};
   const prev = passport.bests[key] || 0;
@@ -160,7 +195,7 @@ function renderPassport() {
   card.innerHTML =
     `<strong>Your learning passport</strong><br>` +
     `<span class="muted">Earn 50 XP in a game to stamp that stop.</span><br>` +
-    `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · ${stamps} of 8 stamps` +
+    `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 8 stamps` +
     `<progress max="100" value="${passport.xp % 100}"></progress>` +
     badges.map(([label, ok]) =>
       `<span style="display:inline-block;margin:4px 10px 0 0;opacity:${ok ? 1 : 0.4}">${label}${ok ? "" : " (locked)"}</span>`
@@ -168,7 +203,7 @@ function renderPassport() {
     `<div style="margin-top:10px;font-size:0.85rem" class="muted">Saved in this browser. <button type="button" id="resetPass" style="padding:3px 8px;font-size:0.82rem">Reset</button></div>`;
   $("resetPass").onclick = () => {
     if (card.dataset.sure) {
-      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0 };
+      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
       delete card.dataset.sure;
       savePassport();
       renderPassport();
@@ -252,6 +287,13 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     if (missed.length) {
       btn(`Retry missed (${missed.length})`, () => runQuiz({ items: missed, heartsStart: heartsForDiff(), label: label + " · Review", isRetry: true }), "primary", stage);
     }
+    const shareText = [
+      `Riefcourse Proficiency Corner — ${label}`,
+      `Mode: ${activeMode === "attack" ? "Time Attack" : "Standard"} (${activeDiff})`,
+      `Score: ${score}${isAttack ? " pts" : " / " + list.length} · Best: ${bestVal} · Time: ${fmtTime(elapsedSecs)}`,
+      `Passport: Lv.${Math.floor(passport.xp / 100) + 1} (${passport.xp} XP · 🔥${passport.bestStreak || 0})`
+    ].join("\n");
+    const copyBtn = btn("Copy score", () => copyText(shareText, copyBtn), "", stage);
     btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
   };
 
@@ -263,7 +305,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       if (left <= 0) {
         hearts--;
         breakStreak();
-        if (list[idx]) missed.push(list[idx]);
+        if (list[idx]) { missed.push(list[idx]); addToVault(list[idx]); }
         sfx("bad");
         if (hearts <= 0) finish("Out of hearts!");
         else { idx++; step(); }
@@ -296,15 +338,15 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       btn(opt, () => {
         const ok = opt === q.answer;
         if (isAttack) {
-          if (ok) { score++; awardXP(); }
-          else { hearts--; breakStreak(); missed.push(q); sfx("bad"); }
+          if (ok) { score++; markVaultClean(q); awardXP(); }
+          else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
           idx++;
           step();
           return;
         }
         stage.innerHTML = "";
-        if (ok) { score++; awardXP(); }
-        else { hearts--; breakStreak(); missed.push(q); sfx("bad"); }
+        if (ok) { score++; markVaultClean(q); awardXP(); }
+        else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
         el("p", ok ? "Correct!" : "Not quite.", "big", stage);
         if (!ok) el("p", `Answer: ${q.answer}`, "", stage);
         if (q.why) el("p", q.why, "muted", stage);
@@ -496,6 +538,27 @@ const GAMES = [
 function renderHomeList() {
   const list = $("gameList");
   list.innerHTML = "";
+  const vaultItems = getVaultItems();
+  if (vaultItems.length) {
+    const li = el("li", "", "", list);
+    const b = el("button", "", "", li);
+    b.type = "button";
+    b.innerHTML = `<strong>🧩 Fix My Weak Spots</strong><span>Drill missed items until you clear each one twice.</span><em>${vaultItems.length} queued</em>`;
+    b.onclick = () => {
+      clearTimers();
+      activeGameId = "weak-spots";
+      activeMode = "standard";
+      activeDiff = "normal";
+      $("activeTitle").textContent = "Weak-Spot Vault";
+      $("xpToast").textContent = "";
+      $("homeView").hidden = true;
+      $("floatControls").hidden = true;
+      $("playView").hidden = false;
+      $("difficultyView").hidden = true;
+      $("stage").hidden = false;
+      runQuiz({ items: vaultItems, heartsStart: heartsForDiff(), label: "Weak-Spot Vault", isRetry: true });
+    };
+  }
   GAMES.forEach(g => {
     const li = el("li", "", "", list);
     const b = el("button", "", "", li);
