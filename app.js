@@ -1,0 +1,516 @@
+const $ = id => document.getElementById(id);
+const D = window.GAME_DATA || {};
+const shuf = arr => {
+  const b = [...arr];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+const el = (tag, text = "", cls = "", parent = null) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  if (parent) parent.append(node);
+  return node;
+};
+const btn = (text, fn, cls = "", parent = $("stage")) => {
+  const b = el("button", text, cls, parent);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+};
+
+/* ----- Theme: Cream (Light) vs Blackout (Dark) ----- */
+const THEME_KEY = "riefcourse-theme";
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const label = t === "dark" ? "☀️ Cream" : "🌑 Blackout";
+  $("homeThemeBtn").textContent = label;
+  $("barThemeBtn").textContent = label;
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+const toggleTheme = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+$("homeThemeBtn").onclick = toggleTheme;
+$("barThemeBtn").onclick = toggleTheme;
+try { applyTheme(localStorage.getItem(THEME_KEY) || "light"); } catch (e) { applyTheme("light"); }
+
+/* ----- Background Music (bgm.mp3) ----- */
+const bgm = $("bgm");
+let musicOn = false;
+bgm.volume = 0.4;
+$("musicBtn").onclick = async () => {
+  if (!musicOn) {
+    try {
+      await bgm.play();
+      musicOn = true;
+      $("musicBtn").textContent = "🔊 Music On";
+      $("musicBtn").setAttribute("aria-pressed", "true");
+    } catch {
+      $("musicBtn").textContent = "⚠️ Audio unavailable";
+    }
+  } else {
+    bgm.pause();
+    musicOn = false;
+    $("musicBtn").textContent = "🔇 Music Off";
+    $("musicBtn").setAttribute("aria-pressed", "false");
+  }
+};
+
+/* ----- Sound Effects ----- */
+let sfxMuted = false, audioCtx;
+try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
+const updateSfxLabel = () => { $("sfxBtn").textContent = sfxMuted ? "🔕 SFX Off" : "🔔 SFX On"; };
+$("sfxBtn").onclick = () => {
+  sfxMuted = !sfxMuted;
+  try { localStorage.setItem("riefcourse-mute", sfxMuted ? "1" : "0"); } catch (e) {}
+  updateSfxLabel();
+};
+updateSfxLabel();
+
+function sfx(kind) {
+  if (sfxMuted) return;
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    audioCtx.resume();
+    const tone = (f, start, len, type) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + start;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t); o.stop(t + len);
+    };
+    if (kind === "good") { tone(660, 0, 0.12, "sine"); tone(990, 0.09, 0.18, "sine"); }
+    else if (kind === "bad") { tone(170, 0, 0.25, "sawtooth"); }
+    else { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, "triangle")); }
+  } catch (e) {}
+}
+
+/* ----- Learning Passport ----- */
+const PASS_KEY = "riefcourse-passport";
+let passport = { xp: 0, games: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(PASS_KEY));
+  if (saved && saved.games) passport = saved;
+} catch (e) {}
+const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
+
+let activeGameId = null, activeDiff = "normal", activeMode = "standard";
+let sessionTimer = null, elapsedTimer = null, elapsedSecs = 0;
+
+function clearTimers() {
+  clearInterval(sessionTimer); sessionTimer = null;
+  clearInterval(elapsedTimer); elapsedTimer = null;
+}
+const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+const xpGain = () => ({ easy: 8, normal: 10, hard: 15 }[activeDiff] || 10);
+const heartsForDiff = () => ({ easy: 6, normal: 4, hard: 3 }[activeDiff] || 4);
+const attackSecondsForDiff = () => ({ easy: 20, normal: 15, hard: 10 }[activeDiff] || 15);
+
+function awardXP(amount = xpGain()) {
+  if (!activeGameId || amount <= 0) return;
+  passport.xp += amount;
+  passport.games[activeGameId] = (passport.games[activeGameId] || 0) + amount;
+  savePassport();
+  $("xpToast").textContent = "+" + amount + " XP";
+  sfx("good");
+}
+
+function renderPassport() {
+  const vals = Object.values(passport.games);
+  const stamps = vals.filter(x => x >= 50).length;
+  const level = Math.floor(passport.xp / 100) + 1;
+  const badges = [
+    ["🎫 First steps", passport.xp > 0],
+    ["🧭 Explorer: 3 games", vals.length >= 3],
+    ["🌏 World traveller: 8 stamps", stamps >= 8],
+    ["🏅 500 XP", passport.xp >= 500],
+    ["🏆 1500 XP", passport.xp >= 1500]
+  ];
+  const card = $("passportCard");
+  card.innerHTML =
+    `<strong>Your learning passport</strong><br>` +
+    `<span class="muted">Earn 50 XP in a game to stamp that stop.</span><br>` +
+    `Level ${level} · ${passport.xp} XP · ${stamps} of 8 stamps` +
+    `<progress max="100" value="${passport.xp % 100}"></progress>` +
+    badges.map(([label, ok]) =>
+      `<span style="display:inline-block;margin:4px 10px 0 0;opacity:${ok ? 1 : 0.4}">${label}${ok ? "" : " (locked)"}</span>`
+    ).join("") +
+    `<div style="margin-top:10px;font-size:0.85rem" class="muted">Saved in this browser. <button type="button" id="resetPass" style="padding:3px 8px;font-size:0.82rem">Reset</button></div>`;
+  $("resetPass").onclick = () => {
+    if (card.dataset.sure) {
+      passport = { xp: 0, games: {} };
+      delete card.dataset.sure;
+      savePassport();
+      renderPassport();
+      renderHomeList();
+    } else {
+      card.dataset.sure = "1";
+      $("resetPass").textContent = "Tap again to erase";
+    }
+  };
+}
+
+/* ----- Build Quiz Pool for Any Game (including Time Attack) ----- */
+function poolForGame(id) {
+  if (id === "word-twins") {
+    const pairs = D.wordTwins || [];
+    const allTwins = pairs.map(p => p[1]);
+    return pairs.map(([hard, twin, why]) => ({
+      prompt: hard,
+      sub: "Pick the everyday phrasal verb twin.",
+      answer: twin,
+      options: [twin, ...shuf(allTwins.filter(t => t !== twin)).slice(0, 3)],
+      why: `${hard} = ${twin}. ${why}`
+    }));
+  }
+  if (id === "sentence-rescue") return D.sentenceRescue || [];
+  if (id === "grammar-drill") return D.grammarDrill || [];
+  if (id === "survival-trip") return D.survivalTrip || [];
+  if (id === "form-lab") return D.formLab || [];
+  if (id === "paragraph-desk") {
+    return (D.paragraphDesk || []).map(t => ({
+      prompt: t.task,
+      sub: "Which sentence is OFF TOPIC (does not belong)?",
+      answer: t.extra,
+      options: [t.extra, ...t.order],
+      why: t.why
+    }));
+  }
+  if (id === "evidence-hunter") {
+    return (D.evidenceHunter || []).map(c => ({
+      prompt: c.q,
+      sub: c.lines.join(" "),
+      answer: c.ans,
+      options: c.opts,
+      why: `${c.why} Evidence: "${c.lines[c.proof]}"`
+    }));
+  }
+  if (id === "writing-studio") {
+    const prompts = D.writingStudio || [];
+    return prompts.map(([lvl, title, task]) => {
+      const choices = shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`);
+      const right = `${lvl}: ${title}`;
+      return {
+        prompt: task,
+        sub: "Which unit matches this writing prompt?",
+        answer: right,
+        options: [right, ...choices],
+        why: `This belongs to ${right}.`
+      };
+    });
+  }
+  return [];
+}
+
+/* ----- Shared Quiz Engine (Standard Timer + Time Attack) ----- */
+function runQuiz({ items, heartsStart, label }) {
+  clearTimers();
+  const stage = $("stage");
+  const isAttack = activeMode === "attack";
+  let list = shuf(items), idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff();
+  elapsedSecs = 0;
+
+  const finish = reason => {
+    clearTimers();
+    sfx("stamp");
+    stage.innerHTML = "";
+    el("p", reason, "big", stage);
+    el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
+    btn("Play again", () => runQuiz({ items, heartsStart, label }), "primary", stage);
+  };
+
+  if (isAttack) {
+    sessionTimer = setInterval(() => {
+      left--;
+      const tEl = stage.querySelector("[data-timer]");
+      if (tEl) tEl.textContent = fmtTime(Math.max(0, left));
+      if (left <= 0) {
+        hearts--;
+        sfx("bad");
+        if (hearts <= 0) finish("Out of hearts!");
+        else { idx++; step(); }
+      }
+    }, 1000);
+  } else {
+    elapsedTimer = setInterval(() => {
+      elapsedSecs++;
+      const tEl = stage.querySelector("[data-timer]");
+      if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+    }, 1000);
+  }
+
+  const step = () => {
+    stage.innerHTML = "";
+    if (!isAttack && (hearts <= 0 || idx >= list.length)) {
+      return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
+    }
+    if (isAttack && hearts <= 0) return finish("Out of hearts!");
+    if (isAttack && idx >= list.length) { list = shuf(items); idx = 0; }
+
+    if (isAttack) left = attackSecondsForDiff();
+    const q = list[idx];
+    const stat = el("div", "", "stat", stage);
+    stat.innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score}`;
+    el("p", q.prompt, "big", stage);
+    if (q.sub) el("p", q.sub, "muted", stage);
+    const grid = el("div", "", "opt-grid", stage);
+    shuf(q.options).forEach(opt => {
+      btn(opt, () => {
+        const ok = opt === q.answer;
+        if (isAttack) {
+          if (ok) { score++; awardXP(); }
+          else { hearts--; sfx("bad"); }
+          idx++;
+          step();
+          return;
+        }
+        stage.innerHTML = "";
+        if (ok) { score++; awardXP(); }
+        else { hearts--; sfx("bad"); }
+        el("p", ok ? "Correct!" : "Not quite.", "big", stage);
+        if (!ok) el("p", `Answer: ${q.answer}`, "", stage);
+        if (q.why) el("p", q.why, "muted", stage);
+        btn(idx + 1 < list.length && hearts > 0 ? "Next" : "See results", () => { idx++; step(); }, "primary", stage);
+      }, "", grid);
+    });
+  };
+  step();
+}
+
+/* ----- Games ----- */
+const runWordTwins = () => runQuiz({ items: poolForGame("word-twins"), heartsStart: heartsForDiff(), label: "Word Twins" });
+const runSentenceRescue = () => runQuiz({ items: poolForGame("sentence-rescue"), heartsStart: heartsForDiff(), label: "Sentence Rescue" });
+const runGrammarDrill = () => runQuiz({ items: poolForGame("grammar-drill"), heartsStart: heartsForDiff(), label: "Grammar Drill" });
+const runSurvivalTrip = () => runQuiz({ items: poolForGame("survival-trip"), heartsStart: heartsForDiff(), label: "Survival Trip" });
+const runFormLab = () => runQuiz({ items: poolForGame("form-lab"), heartsStart: heartsForDiff(), label: "Form Lab" });
+
+function runParagraphDesk() {
+  if (activeMode === "attack") {
+    return runQuiz({ items: poolForGame("paragraph-desk"), heartsStart: heartsForDiff(), label: "Paragraph Desk · Time Attack" });
+  }
+  clearTimers();
+  elapsedSecs = 0;
+  elapsedTimer = setInterval(() => {
+    elapsedSecs++;
+    const tEl = $("stage").querySelector("[data-timer]");
+    if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+  }, 1000);
+  const tasks = D.paragraphDesk || [];
+  let idx = 0, pick = [], pool = [];
+  const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
+  const draw = (msg = "") => {
+    const stage = $("stage");
+    stage.innerHTML = "";
+    if (idx >= tasks.length) {
+      clearTimers();
+      sfx("stamp");
+      el("p", "All messages sent!", "big", stage);
+      el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+      btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage);
+      return;
+    }
+    const t = tasks[idx];
+    const stat = el("div", "", "stat", stage);
+    stat.innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("p", t.task, "big", stage);
+    el("p", "Tap 3 sentences in order. Leave out the off-topic one.", "muted", stage);
+    ["1. Opening", "2. Support", "3. Closing"].forEach((lbl, i) => {
+      const slot = el("div", "", "slot", stage);
+      el("small", lbl, "muted", slot);
+      if (pick[i]) btn(pick[i], () => { pick.splice(i, 1); draw(); }, "", slot);
+    });
+    const grid = el("div", "", "opt-grid", stage);
+    pool.filter(s => !pick.includes(s)).forEach(s => btn(s, () => { if (pick.length < 3) { pick.push(s); draw(); } }, "", grid));
+    if (msg) el("p", msg, "bad", stage);
+    if (pick.length === 3) {
+      btn("📨 Send", () => {
+        if (pick.every((s, i) => s === t.order[i])) {
+          awardXP(15);
+          stage.innerHTML = "";
+          el("p", "Sent!", "big", stage);
+          el("p", t.order.join(" "), "", stage);
+          el("p", t.why, "muted", stage);
+          btn("Next", () => { idx++; load(); }, "primary", stage);
+        } else {
+          sfx("bad");
+          draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order.");
+        }
+      }, "primary", stage);
+    }
+  };
+  load();
+}
+
+function runEvidenceHunter() {
+  if (activeMode === "attack") {
+    return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
+  }
+  clearTimers();
+  elapsedSecs = 0;
+  elapsedTimer = setInterval(() => {
+    elapsedSecs++;
+    const tEl = $("stage").querySelector("[data-timer]");
+    if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+  }, 1000);
+  const cases = D.evidenceHunter || [];
+  let idx = 0, step = 0;
+  const draw = (msg = "") => {
+    const stage = $("stage");
+    stage.innerHTML = "";
+    if (idx >= cases.length) {
+      clearTimers();
+      sfx("stamp");
+      el("p", "Cases closed!", "big", stage);
+      el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+      btn("Play again", () => { idx = 0; step = 0; runEvidenceHunter(); }, "primary", stage);
+      return;
+    }
+    const c = cases[idx];
+    const stat = el("div", "", "stat", stage);
+    stat.innerHTML = `Evidence Hunter · Case ${idx + 1}/${cases.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("p", c.lines.join(" "), "", stage);
+    el("p", c.q, "big", stage);
+    if (msg) el("p", msg, "bad", stage);
+    const grid = el("div", "", "opt-grid", stage);
+    if (step === 0) {
+      shuf(c.opts).forEach(o => btn(o, () => {
+        if (o === c.ans) { step = 1; draw(); }
+        else { sfx("bad"); draw("Look again at the message."); }
+      }, "", grid));
+    } else {
+      el("p", "Now tap the sentence that proves it:", "muted", stage);
+      c.lines.forEach((line, i) => btn(line, () => {
+        if (i === c.proof) {
+          awardXP(15);
+          stage.innerHTML = "";
+          el("p", "Case solved!", "big", stage);
+          el("p", `Evidence: "${c.lines[c.proof]}"`, "", stage);
+          el("p", c.why, "muted", stage);
+          btn("Next case", () => { idx++; step = 0; draw(); }, "primary", stage);
+        } else {
+          sfx("bad");
+          draw("That sentence doesn't prove it.");
+        }
+      }, "", grid));
+    }
+  };
+  draw();
+}
+
+function runWritingStudio() {
+  if (activeMode === "attack") {
+    return runQuiz({ items: poolForGame("writing-studio"), heartsStart: heartsForDiff(), label: "Writing Studio · Time Attack" });
+  }
+  clearTimers();
+  elapsedSecs = 0;
+  elapsedTimer = setInterval(() => {
+    elapsedSecs++;
+    const tEl = $("stage").querySelector("[data-timer]");
+    if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+  }, 1000);
+  const prompts = D.writingStudio || [];
+  const wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
+  const pickUnit = () => {
+    const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)];
+    const stage = $("stage");
+    stage.innerHTML = "";
+    const stat = el("div", "", "stat", stage);
+    stat.innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("h2", title, "", stage);
+    el("p", task, "", stage);
+    const ta = el("textarea", "", "", stage);
+    ta.placeholder = "Start writing your draft here...";
+    const goal = el("p", `Target: about ${wordGoal} words (0 written)`, "muted", stage);
+    const fb = el("p", "", "", stage);
+    ta.oninput = () => {
+      const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+      goal.textContent = `Target: about ${wordGoal} words (${n} written)`;
+    };
+    const row = el("div", "", "row", stage);
+    btn("Check my draft", () => {
+      const v = ta.value.trim();
+      const words = v ? v.split(/\s+/).length : 0;
+      if (!v) { fb.textContent = "Write a first draft before checking it."; fb.className = "bad"; return; }
+      fb.className = "";
+      fb.textContent = `Your draft has ${words} words.` + (words < wordGoal ? ` Aim for about ${wordGoal}.` : " Great length!");
+      if (words >= wordGoal && !ta.dataset.awarded) { ta.dataset.awarded = "1"; awardXP(30); }
+      $("checklist")?.remove();
+      const box = el("div", "", "slot", stage);
+      box.id = "checklist";
+      box.innerHTML = "<strong>Revision checklist</strong><ul><li>Does your opening clearly answer the task?</li><li>Does every sentence support the main point?</li><li>Are examples specific?</li><li>Have you checked spelling and punctuation?</li></ul>";
+    }, "primary", row);
+    btn("Another prompt", pickUnit, "", row);
+  };
+  pickUnit();
+}
+
+const GAMES = [
+  { id: "word-twins", title: "Word Twins", blurb: "Match hard IELTS words to everyday phrasal verbs.", run: runWordTwins },
+  { id: "sentence-rescue", title: "Sentence Rescue", blurb: "Join ideas, pick continuations, and choose linking words.", run: runSentenceRescue },
+  { id: "grammar-drill", title: "Grammar Drill", blurb: "TOEFL ITP Structure style multiple-choice and error spotting.", run: runGrammarDrill },
+  { id: "paragraph-desk", title: "Paragraph Desk", blurb: "Order sentences logically and drop the off-topic one.", run: runParagraphDesk },
+  { id: "evidence-hunter", title: "Evidence Hunter", blurb: "Answer the question, then pick the sentence that proves it.", run: runEvidenceHunter },
+  { id: "writing-studio", title: "Writing Studio", blurb: "Guided A1–C1 writing prompts with word targets and checklists.", run: runWritingStudio },
+  { id: "survival-trip", title: "Survival Trip", blurb: "Handle airport, hotel, and dinner conversations politely.", run: runSurvivalTrip },
+  { id: "form-lab", title: "Form Lab", blurb: "Decide whether a word acts as an adjective or an adverb.", run: runFormLab }
+];
+
+function renderHomeList() {
+  const list = $("gameList");
+  list.innerHTML = "";
+  GAMES.forEach(g => {
+    const li = el("li", "", "", list);
+    const b = el("button", "", "", li);
+    b.type = "button";
+    const xp = passport.games[g.id] || 0;
+    b.innerHTML = `<strong>${g.title}</strong><span>${g.blurb}</span><em>${xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp"}</em>`;
+    b.onclick = () => {
+      clearTimers();
+      activeGameId = g.id;
+      activeMode = "standard";
+      $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
+      $("activeTitle").textContent = g.title;
+      $("xpToast").textContent = "";
+      $("homeView").hidden = true;
+      $("floatControls").hidden = true;
+      $("playView").hidden = false;
+      $("difficultyView").hidden = false;
+      $("stage").hidden = true;
+    };
+  });
+}
+
+$("backHome").onclick = () => {
+  clearTimers();
+  activeGameId = null;
+  $("playView").hidden = true;
+  $("homeView").hidden = false;
+  $("floatControls").hidden = false;
+  renderPassport();
+  renderHomeList();
+};
+
+$("modePicker").addEventListener("click", e => {
+  const m = e.target.closest("[data-mode]");
+  if (!m) return;
+  activeMode = m.dataset.mode;
+  $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m));
+});
+
+$("difficultyView").addEventListener("click", e => {
+  const b = e.target.closest("[data-diff]");
+  if (!b) return;
+  activeDiff = b.dataset.diff;
+  const g = GAMES.find(x => x.id === activeGameId);
+  if (!g) return;
+  $("difficultyView").hidden = true;
+  $("stage").hidden = false;
+  g.run();
+});
+
+renderPassport();
+renderHomeList();
