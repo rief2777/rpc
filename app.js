@@ -89,6 +89,47 @@ function sfx(kind) {
 }
 
 
+/* ----- Just-in-Time Remediation (window.LESSON_BANK) ----- */
+const L = window.LESSON_BANK || {};
+
+function lessonCodeFor(q) {
+  if (q && q.lesson && L[q.lesson]) return q.lesson;
+  const text = `${q?.prompt || ""} ${q?.sub || ""} ${q?.why || ""}`.toLowerCase();
+  if (text.includes("sfl ideational") || text.includes("transitivity") || text.includes("process")) return "SFL-ID-01";
+  if (text.includes("sfl interpersonal") || text.includes("modality") || text.includes("mood")) return "SFL-IP-01";
+  if (text.includes("sfl textual") || text.includes("theme")) return "SFL-TX-01";
+  if (activeGameId === "survival-trip") return text.includes("mind") || text.includes("reactivate") ? "PRAG-02" : "PRAG-01";
+  if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("linking") ? "F-01" : "F-02";
+  if (text.includes("future perfect") || text.includes("will have")) return "T-02";
+  if (text.includes("past perfect progressive") || text.includes("had been")) return "T-04";
+  if (text.includes("past perfect") || text.includes("had left") || text.includes("had sold")) return "T-01";
+  if (text.includes("present perfect")) return "T-03";
+  if (text.includes("by the time") && text.includes("will")) return "T-06";
+  if (text.includes("number of")) return "A-02";
+  if (text.includes("head noun") || text.includes("along with") || text.includes("list of") || text.includes("each")) return "A-01";
+  if (text.includes("subjunctive") || text.includes("essential that") || text.includes("demanded that")) return "M-01";
+  if (text.includes("inversion") || text.includes("rarely") || text.includes("not only") || text.includes("scarcely") || text.includes("no sooner") || text.includes("hardly")) return "I-01";
+  if (text.includes("conditional") || text.includes("had i ") || text.includes("were i ")) return "C-01";
+  return null;
+}
+
+function renderLessonCard(q, parent, compact = false) {
+  const code = lessonCodeFor(q);
+  const entry = code ? L[code] : null;
+  if (!entry) return;
+  const box = el("div", "", "slot", parent);
+  const cues = Array.isArray(entry.payAttentionTo) ? entry.payAttentionTo.map(c => `<li>${c}</li>`).join("") : "";
+  const exTrap = entry.example?.trap ? `<br><span class="bad">Trap:</span> ${entry.example.trap}` : "";
+  const exFix = entry.example?.fix ? `<br><span class="muted">Fix:</span> ${entry.example.fix}` : "";
+  box.innerHTML =
+    `<strong>Micro-lesson · ${entry.code} · ${entry.title}</strong>` +
+    `<div class="muted" style="font-size:0.86rem">${entry.area || "Practice"}</div>` +
+    `<p style="margin:6px 0">${entry.rule}</p>` +
+    (compact ? "" : `<div class="muted" style="font-size:0.92rem">${entry.mistakeCue || ""}</div>`) +
+    (!compact && cues ? `<ul style="margin:6px 0 0 18px;padding:0">${cues}</ul>` : "") +
+    (exTrap || exFix ? `<div style="margin-top:6px;font-size:0.92rem">${exTrap}${exFix}</div>` : "");
+}
+
 function showGrammarRecords() {
   clearTimers();
   const stage = $("stage");
@@ -367,6 +408,14 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     el("p", reason, "big", stage);
     el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
     if (missed.length) {
+      const seenCodes = new Set();
+      const uniqueMissed = missed.filter(m => {
+        const c = lessonCodeFor(m) || m.prompt;
+        if (seenCodes.has(c)) return false;
+        seenCodes.add(c);
+        return true;
+      }).slice(0, 3);
+      uniqueMissed.forEach(m => renderLessonCard(m, stage, true));
       btn(`Retry missed (${missed.length})`, () => runQuiz({ items: missed, heartsStart: heartsForDiff(), label: label + " · Review", isRetry: true }), "primary", stage);
     }
     const shareText = [
@@ -435,6 +484,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
         el("p", ok ? "Correct!" : "Not quite.", "big", stage);
         if (!ok) el("p", `Answer: ${q.answer}`, "", stage);
         if (q.why) el("p", q.why, "muted", stage);
+        if (!ok) renderLessonCard(q, stage, false);
         btn(idx + 1 < list.length && hearts > 0 ? "Next" : "See results", () => { idx++; step(); }, "primary", stage);
       }, "", grid);
     });
@@ -646,6 +696,8 @@ function renderHomeList() {
       $("difficultyView").hidden = true;
       $("stage").hidden = false;
       runQuiz({ items: vaultItems, heartsStart: heartsForDiff(), label: "Weak-Spot Vault", isRetry: true });
+      const hintWrap = el("div", "", "", $("stage"));
+      vaultItems.slice(0, 2).forEach(item => renderLessonCard(item, hintWrap, true));
     };
   }
   GAMES.forEach(g => {
