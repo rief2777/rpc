@@ -90,10 +90,18 @@ function sfx(kind) {
 
 /* ----- Learning Passport ----- */
 const PASS_KEY = "riefcourse-passport";
-let passport = { xp: 0, games: {} };
+let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0 };
 try {
   const saved = JSON.parse(localStorage.getItem(PASS_KEY));
-  if (saved && saved.games) passport = saved;
+  if (saved && saved.games) {
+    passport = {
+      xp: saved.xp || 0,
+      games: saved.games || {},
+      bests: saved.bests || {},
+      streak: saved.streak || 0,
+      bestStreak: saved.bestStreak || 0
+    };
+  }
 } catch (e) {}
 const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
 
@@ -112,11 +120,29 @@ const attackSecondsForDiff = () => ({ easy: 20, normal: 15, hard: 10 }[activeDif
 
 function awardXP(amount = xpGain()) {
   if (!activeGameId || amount <= 0) return;
-  passport.xp += amount;
-  passport.games[activeGameId] = (passport.games[activeGameId] || 0) + amount;
+  passport.streak = (passport.streak || 0) + 1;
+  if (passport.streak > (passport.bestStreak || 0)) passport.bestStreak = passport.streak;
+  const bonus = passport.streak >= 5 ? Math.round(amount * 0.25) : 0;
+  const total = amount + bonus;
+  passport.xp += total;
+  passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
   savePassport();
-  $("xpToast").textContent = "+" + amount + " XP";
+  $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP` : `+${amount} XP`;
   sfx("good");
+}
+function breakStreak() {
+  passport.streak = 0;
+  savePassport();
+}
+function recordBest(key, score) {
+  passport.bests = passport.bests || {};
+  const prev = passport.bests[key] || 0;
+  if (score > prev) {
+    passport.bests[key] = score;
+    savePassport();
+    return true;
+  }
+  return false;
 }
 
 function renderPassport() {
@@ -134,7 +160,7 @@ function renderPassport() {
   card.innerHTML =
     `<strong>Your learning passport</strong><br>` +
     `<span class="muted">Earn 50 XP in a game to stamp that stop.</span><br>` +
-    `Level ${level} · ${passport.xp} XP · ${stamps} of 8 stamps` +
+    `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · ${stamps} of 8 stamps` +
     `<progress max="100" value="${passport.xp % 100}"></progress>` +
     badges.map(([label, ok]) =>
       `<span style="display:inline-block;margin:4px 10px 0 0;opacity:${ok ? 1 : 0.4}">${label}${ok ? "" : " (locked)"}</span>`
@@ -142,7 +168,7 @@ function renderPassport() {
     `<div style="margin-top:10px;font-size:0.85rem" class="muted">Saved in this browser. <button type="button" id="resetPass" style="padding:3px 8px;font-size:0.82rem">Reset</button></div>`;
   $("resetPass").onclick = () => {
     if (card.dataset.sure) {
-      passport = { xp: 0, games: {} };
+      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0 };
       delete card.dataset.sure;
       savePassport();
       renderPassport();
@@ -207,20 +233,26 @@ function poolForGame(id) {
 }
 
 /* ----- Shared Quiz Engine (Standard Timer + Time Attack) ----- */
-function runQuiz({ items, heartsStart, label }) {
+function runQuiz({ items, heartsStart, label, isRetry = false }) {
   clearTimers();
   const stage = $("stage");
   const isAttack = activeMode === "attack";
-  let list = shuf(items), idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff();
+  let list = isRetry ? [...items] : shuf(items), idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
   elapsedSecs = 0;
 
   const finish = reason => {
     clearTimers();
     sfx("stamp");
+    const bestKey = `${activeGameId}:${activeMode}:${activeDiff}`;
+    const isNewBest = !isRetry && recordBest(bestKey, score);
+    const bestVal = (passport.bests && passport.bests[bestKey]) || score;
     stage.innerHTML = "";
     el("p", reason, "big", stage);
-    el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
-    btn("Play again", () => runQuiz({ items, heartsStart, label }), "primary", stage);
+    el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
+    if (missed.length) {
+      btn(`Retry missed (${missed.length})`, () => runQuiz({ items: missed, heartsStart: heartsForDiff(), label: label + " · Review", isRetry: true }), "primary", stage);
+    }
+    btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
   };
 
   if (isAttack) {
@@ -230,6 +262,8 @@ function runQuiz({ items, heartsStart, label }) {
       if (tEl) tEl.textContent = fmtTime(Math.max(0, left));
       if (left <= 0) {
         hearts--;
+        breakStreak();
+        if (list[idx]) missed.push(list[idx]);
         sfx("bad");
         if (hearts <= 0) finish("Out of hearts!");
         else { idx++; step(); }
@@ -263,14 +297,14 @@ function runQuiz({ items, heartsStart, label }) {
         const ok = opt === q.answer;
         if (isAttack) {
           if (ok) { score++; awardXP(); }
-          else { hearts--; sfx("bad"); }
+          else { hearts--; breakStreak(); missed.push(q); sfx("bad"); }
           idx++;
           step();
           return;
         }
         stage.innerHTML = "";
         if (ok) { score++; awardXP(); }
-        else { hearts--; sfx("bad"); }
+        else { hearts--; breakStreak(); missed.push(q); sfx("bad"); }
         el("p", ok ? "Correct!" : "Not quite.", "big", stage);
         if (!ok) el("p", `Answer: ${q.answer}`, "", stage);
         if (q.why) el("p", q.why, "muted", stage);
@@ -467,7 +501,10 @@ function renderHomeList() {
     const b = el("button", "", "", li);
     b.type = "button";
     const xp = passport.games[g.id] || 0;
-    b.innerHTML = `<strong>${g.title}</strong><span>${g.blurb}</span><em>${xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp"}</em>`;
+const bestStd = (passport.bests && passport.bests[`${g.id}:standard:${activeDiff}`]) || 0;
+    const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
+    const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
+    b.innerHTML = `<strong>${g.title}</strong><span>${g.blurb}</span><em>${xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp"}${bestTag}</em>`;
     b.onclick = () => {
       clearTimers();
       activeGameId = g.id;
