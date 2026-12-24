@@ -494,3 +494,84 @@ window.GAME_DATA = {
     { prompt: "By next term, he ___ at the institute for five years.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been teaching", options: ["will have been teaching", "teaches", "taught", "will teach"], why: "Cumulative duration measured up to a future milestone." }
   ]
 };
+/* Baseline SFL Metafunction question banks (appended to window.GAME_DATA) */
+Object.assign(window.GAME_DATA, {
+  sflTransitivity: [
+    {
+      prompt: "The committee ___ the revised rubric before noon.",
+      sub: "SFL Ideational · Material Process (Actor + Process)",
+      lesson: "SFL-ID-01",
+      answer: "circulated",
+      options: ["circulated", "seemed", "belonged", "existed"],
+      why: "Circulating a document construes an outward action/event (material process)."
+    },
+    {
+      prompt: "Those findings ___ consistent with the pilot cohort.",
+      sub: "SFL Ideational · Relational Attributive Process",
+      lesson: "SFL-ID-01",
+      answer: "appear",
+      options: ["appear", "kicked", "shouted", "built"],
+      why: "Linking a Carrier to an Attribute uses a relational process such as 'appear'."
+    },
+    {
+      prompt: "Participants ___ two distinct interpretations in the transcript.",
+      sub: "SFL Ideational · Mental Process",
+      lesson: "SFL-ID-01",
+      answer: "noticed",
+      options: ["noticed", "painted", "carried", "demolished"],
+      why: "'Noticed' construes perception/cognition (mental process)."
+    },
+    {
+      prompt: "There ___ a clear gap between draft one and draft two.",
+      sub: "SFL Ideational · Existential Process",
+      lesson: "SFL-ID-01",
+      answer: "remains",
+      options: ["remains", "argues", "compiles", "pushes"],
+      why: "Existential clauses with 'there' introduce states of being/presence."
+    }
+  ],
+  sflMoodModality: [
+    {
+      prompt: "Declining a supervisor's extra task while preserving rapport:",
+      sub: "SFL Interpersonal · Modulated / Hedged Refusal",
+      lesson: "SFL-IP-01",
+      answer: "I'm at capacity with the audit today—could we review priorities for tomorrow?",
+      options: [
+        "I'm at capacity with the audit today—could we review priorities for tomorrow?",
+        "No, I won't do that right now.",
+        "Your timing is terrible."
+      ],
+      why: "Combines acknowledgment, constraint, and a collaborative negotiation move."
+    },
+    {
+      prompt: "Requesting a clarification without sounding accusatory:",
+      sub: "SFL Interpersonal · Polar / Modalized Question",
+      lesson: "SFL-IP-01",
+      answer: "Could you walk me through how the weighting was calculated?",
+      options: [
+        "Could you walk me through how the weighting was calculated?",
+        "Why didn't you explain this earlier?",
+        "You forgot the formula."
+      ],
+      why: "Modal interrogation invites explanation while lowering interpersonal threat."
+    }
+  ],
+  sflTheme: [
+    {
+      prompt: "___, the lab results contradicted the initial hypothesis.",
+      sub: "SFL Textual · Marked Circumstantial Theme",
+      lesson: "SFL-TX-01",
+      answer: "Contrary to expectations",
+      options: ["Contrary to expectations", "Blue ink", "On Tuesday morning's coffee"],
+      why: "Fronting 'Contrary to expectations' sets up an explicit textual contrast."
+    },
+    {
+      prompt: "___, every participant completed the post-test within ten minutes.",
+      sub: "SFL Textual · Textual + Topical Continuity",
+      lesson: "SFL-TX-01",
+      answer: "More importantly",
+      options: ["More importantly", "A cracked mug", "Elevator music"],
+      why: "Elevates the clause's salience while keeping cohesive flow."
+    }
+  ]
+});
