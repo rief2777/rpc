@@ -39,6 +39,7 @@ const UNLOCK_KEY = "riefcourse-teacher-unlocked";
 const CLEAR_MODES_REQUIRED = 2;
 const CLEAR_PCT = 0.8;
 const LEVELS = ["All", "A1-A2", "B1-B2", "C1-C2"];
+const LEVEL_ORDER = { "A1-A2": 1, "B1-B2": 2, "C1-C2": 3 };
 let activeLevel = "All";
 let teacherUnlocked = false;
 try {
@@ -64,6 +65,12 @@ function isLevelUnlocked(level) {
   return false;
 }
 
+function maxUnlockedOrder() {
+  if (teacherUnlocked || isLevelUnlocked("C1-C2")) return 3;
+  if (isLevelUnlocked("B1-B2")) return 2;
+  return 1;
+}
+
 function recordLevelPerformance(level, gameId, score, total) {
   if (!level || level === "All" || level === "mixed" || !total) return;
   const pct = score / total;
@@ -79,12 +86,14 @@ function recordLevelPerformance(level, gameId, score, total) {
         savePassport();
         sfx("stamp");
         if ($("xpToast")) $("xpToast").textContent = "🎉 B1–B2 unlocked!";
+        renderLevelFilter();
       }
       if (level === "B1-B2" && clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED && !(passport.unlockedNotice || []).includes("C1-C2")) {
         passport.unlockedNotice = [...(passport.unlockedNotice || []), "C1-C2"];
         savePassport();
         sfx("stamp");
         if ($("xpToast")) $("xpToast").textContent = "🎉 C1–C2 unlocked!";
+        renderLevelFilter();
       }
     }
   }
@@ -105,7 +114,7 @@ function renderLevelFilter() {
   wrap.innerHTML = "";
   LEVELS.forEach(level => {
     const unlocked = isLevelUnlocked(level);
-    const label = level === "All" ? "All levels" : (unlocked ? level : `🔒 ${level}`);
+    const label = level === "All" ? "All unlocked" : (unlocked ? level : `🔒 ${level}`);
     const b = btn(label, () => {
       if (!unlocked) {
         const need = level === "B1-B2"
@@ -128,7 +137,7 @@ function renderLevelFilter() {
   });
 }
 
-/* Secret code #1: type "september" (keyboard / desktop / Bomb Party input) */
+/* Secret code #1: type "september" */
 let secretBuffer = "";
 document.addEventListener("keydown", e => {
   if (e.key.length !== 1) return;
@@ -139,7 +148,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* Secret code #2: tap the home title 5 times quickly (touch / phone) */
+/* Secret code #2: tap the home title 5 times quickly */
 let titleTapCount = 0, titleTapTimer = null;
 function bindTitleSecret() {
   const h1 = document.querySelector("#homeView h1");
@@ -578,11 +587,35 @@ function tagPool(items) {
 }
 
 /* ===== LEVEL-AWARE POOL BUILDER ===== */
+function levelOrderOf(q) {
+  if (!q || !q.level || q.level === "mixed" || q.level === "All") return 0;
+  return LEVEL_ORDER[q.level] || 0;
+}
+
 function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
-  if (activeLevel === "All") return arr;
-  const f = arr.filter(q => q && q.level === activeLevel);
-  return f.length ? f : arr;
+  const ceiling = maxUnlockedOrder();
+
+  if (activeLevel === "All") {
+    // Cap to unlocked bands only; keep "mixed" legacy items
+    const allowed = arr.filter(q => {
+      const ord = levelOrderOf(q);
+      return ord === 0 || ord <= ceiling;
+    });
+    return allowed.length ? allowed : arr;
+  }
+
+  // Specific level selected
+  const levelOrd = LEVEL_ORDER[activeLevel] || 1;
+  const exact = arr.filter(q => q && q.level === activeLevel);
+  if (exact.length) return exact;
+
+  // Fallback: only up to the selected level's order (never above)
+  const capped = arr.filter(q => {
+    const ord = levelOrderOf(q);
+    return ord === 0 || ord <= Math.min(levelOrd, ceiling);
+  });
+  return capped.length ? capped : arr;
 }
 
 function poolForGame(id) {
