@@ -709,43 +709,160 @@ function runWritingStudio() {
  const tEl = $("stage").querySelector("[data-timer]");
  if (tEl) tEl.textContent = fmtTime(elapsedSecs);
  }, 1000);
+
+ const units = D.fixBuild || [];
  const prompts = D.writingStudio || [];
  const wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
+
  const pickUnit = () => {
- const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)];
  const stage = $("stage");
  stage.innerHTML = "";
- const stat = el("div", "", "stat", stage);
- stat.innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+
+ if (!units.length) {
+ const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)] || ["A2", "Draft", "Write a short paragraph."];
+ el("div", "", "stat", stage).innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
  el("h2", title, "", stage);
  el("p", task, "", stage);
  const ta = el("textarea", "", "", stage);
  ta.placeholder = "Start writing your draft here...";
- const goal = el("p", `Target: about ${wordGoal} words (0 written)`, "muted", stage);
- const fb = el("p", "", "", stage);
+ btn("Another prompt", pickUnit, "", stage);
+ return;
+ }
+
+ const u = units[Math.floor(Math.random() * units.length)];
+ let fixIdx = 0, fixedCount = 0, extraCleared = false, modelShown = false, showDiff = true;
+ const fixedLog = [];
+
+ const appendSentenceDiff = (parent, before, weak, after, better, compact = false) => {
+ const row = el("div", "", "diff-row", parent);
+ if (before) el("span", before, "", row);
+ if (showDiff) {
+ el("span", weak, "diff-old", row);
+ el("span", better, "diff-new", row);
+ } else {
+ el("span", better, "ref-fix", row);
+ }
+ if (after) el("span", after, "", row);
+ if (compact) el("small", "", "muted", parent);
+ };
+
+ const render = (msg = "", msgCls = "bad") => {
+ stage.innerHTML = "";
+ const stat = el("div", "", "stat", stage);
+ stat.innerHTML = `${u.level} · Fix & Build · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span> · Fixes ${fixedCount}/${u.fixes.length}`;
+ el("h2", u.title, "", stage);
+
+ const s1 = el("div", "", "slot", stage);
+ const s1Head = el("div", "", "ref-meta", s1);
+ el("strong", "Step 1: Fix the weak spots", "", s1Head);
+ const diffBtn = btn(showDiff ? "Hide diff" : "Before / After", () => {
+ showDiff = !showDiff;
+ render(msg, msgCls);
+ }, "", s1Head);
+ diffBtn.style.padding = "4px 10px";
+ diffBtn.style.fontSize = "0.82rem";
+
+ if (fixedLog.length) {
+ const doneBox = el("div", "", "ref-pair", s1);
+ fixedLog.forEach(([before, weak, after, better]) => {
+ appendSentenceDiff(doneBox, "✓ " + before, weak, after, better);
+ });
+ }
+
+ if (fixIdx < u.fixes.length) {
+ const [before, weak, after, better, wrong, why] = u.fixes[fixIdx];
+ const curBox = el("div", "", "ref-pair", s1);
+ appendSentenceDiff(curBox, before, weak, after, better);
+ el("p", "Pick the cleaner replacement:", "muted", s1);
+ const grid = el("div", "", "opt-grid", s1);
+ shuf([better, wrong]).forEach(choice => {
+ btn(choice, () => {
+ if (choice === better) {
+ fixedLog.push([before, weak, after, better]);
+ fixedCount++;
+ fixIdx++;
+ render(`Fixed! ${why}`, "ref-fix");
+ } else {
+ sfx("bad");
+ render(`Not quite — ${why}`, "bad");
+ }
+ }, "", grid);
+ });
+ } else {
+ el("p", "All 3 weak spots fixed.", "ref-fix", s1);
+ }
+
+ const s2 = el("div", "", "slot", stage);
+ el("strong", "Step 2: Spot the off-topic sentence", "", s2);
+ if (!extraCleared) {
+ el("p", "Which sentence does NOT belong in the model paragraph?", "muted", s2);
+ const grid = el("div", "", "opt-grid", s2);
+ shuf([...u.para, u.extra]).forEach(line => {
+ btn(line, () => {
+ if (line === u.extra) {
+ extraCleared = true;
+ awardXP(15);
+ render("Removed the off-topic sentence. Here is the clean paragraph.", "ref-fix");
+ } else {
+ sfx("bad");
+ render("That sentence actually supports the paragraph.", "bad");
+ }
+ }, "", grid);
+ });
+ } else {
+ el("p", u.para.join(" "), "", s2);
+ el("p", `Removed intruder: "${u.extra}"`, "muted", s2);
+ }
+
+ const s3 = el("div", "", "slot", stage);
+ el("strong", "Step 3: Build your version", "", s3);
+ el("p", u.ask, "", s3);
+ const ta = el("textarea", "", "", s3);
+ ta.placeholder = `Try adding a sentence like: "${u.model}"`;
+ const goal = el("p", `Target: about ${wordGoal} words (0 written)`, "muted", s3);
+ const fb = el("p", "", "", s3);
  ta.oninput = () => {
  const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
  goal.textContent = `Target: about ${wordGoal} words (${n} written)`;
  };
- const row = el("div", "", "row", stage);
- btn("Check my draft", () => {
+
+ const row = el("div", "", "row", s3);
+ btn("Check draft", () => {
  const v = ta.value.trim();
  const words = v ? v.split(/\s+/).length : 0;
- if (!v) { fb.textContent = "Write a first draft before checking it."; fb.className = "bad"; return; }
+ if (!v) { fb.textContent = "Write a draft first so we can check it."; fb.className = "bad"; return; }
+ const checksHit = [
+ /[.!?]$/.test(v),
+ /\b(for example|for instance|however|therefore|moreover|in addition|although)\b/i.test(v),
+ words >= Math.min(25, Math.round(wordGoal * 0.4))
+ ].filter(Boolean).length;
  fb.className = "";
- fb.textContent = `Your draft has ${words} words.` + (words < wordGoal ? ` Aim for about ${wordGoal}.` : " Great length!");
+ fb.textContent = `${words} words · ${checksHit}/3 structure signals detected` + (words < wordGoal ? ` (aim for ~${wordGoal}).` : " · Goal met!");
  if (words >= wordGoal && !ta.dataset.awarded) { ta.dataset.awarded = "1"; awardXP(30); }
- $("checklist")?.remove();
- const box = el("div", "", "slot", stage);
- box.id = "checklist";
- el("strong", "Revision checklist", "", box);
- ["Does your opening answer the task?","Does every sentence support the main point?","Are your examples specific?","Have you checked spelling and punctuation?"].forEach(x => el("p", "• " + x, "", box));
  }, "primary", row);
- btn("Another prompt", pickUnit, "", row);
+
+ const modelBtn = btn(modelShown ? "Hide model answer" : "Show model answer", () => {
+ modelShown = !modelShown;
+ render(msg, msgCls);
+ }, "", row);
+ modelBtn.type = "button";
+
+ btn("Another topic", pickUnit, "", row);
+
+ if (modelShown) {
+ const box = el("div", "", "ref-pair", s3);
+ el("span", `Model sentence to add: ${u.model}`, "ref-fix", box);
+ el("span", `Full model paragraph: ${u.para.join(" ")}`, "muted", box);
+ u.checks.forEach(c => el("small", `• ${c}`, "muted", box));
+ }
+
+ if (msg) el("p", msg, msgCls, stage);
+ };
+
+ render();
  };
  pickUnit();
 }
-
 const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
 const GAMES = [
  { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Formal to phrasal.", run: runWordTwins },
