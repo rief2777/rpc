@@ -105,18 +105,7 @@ function lessonCodeFor(q) {
  if (text.includes("passive") || text.includes("participle") || text.includes("build") || text.includes("wrote") || text.includes("boring")) return "V-01";
  if (text.includes("whose") || text.includes("where") || text.includes("who she") || text.includes("non-defining")) return "R-01";
  if (text.includes("embedded") || text.includes("reported") || text.includes("was i") || text.includes("statement order")) return "Q-01";
- if (text.includes("future perfect") || text.includes("will have")) return "T-02";
- if (text.includes("past perfect progressive") || text.includes("had been")) return "T-04";
- if (text.includes("past perfect") || text.includes("had left") || text.includes("had sold")) return "T-01";
- if (text.includes("present perfect")) return "T-03";
- if (text.includes("by the time") && text.includes("will")) return "T-06";
- if (text.includes("news") || text.includes("each") || text.includes("although") || text.includes("uncountable")) return "A-03";
- if (text.includes("number of")) return "A-02";
- if (text.includes("head noun") || text.includes("along with") || text.includes("list of") || text.includes("each")) return "A-01";
- if (text.includes("subjunctive") || text.includes("essential that") || text.includes("demanded that")) return "M-01";
- if (text.includes("inversion") || text.includes("rarely") || text.includes("not only") || text.includes("scarcely") || text.includes("no sooner") || text.includes("hardly")) return "I-01";
- if (text.includes("conditional") || text.includes("had i ") || text.includes("were i ")) return "C-01";
- return null;
+ // ... plus A-03 before A-02
 }
 
 function renderLessonCard(q, parent, compact = false) {
