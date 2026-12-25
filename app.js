@@ -1,974 +1,750 @@
 const $ = id => document.getElementById(id);
 const D = window.GAME_DATA || {};
 const shuf = arr => {
- const b = [...arr];
- for (let i = b.length - 1; i > 0; i--) {
- const j = Math.floor(Math.random() * (i + 1));
- [b[i], b[j]] = [b[j], b[i]];
- }
- return b;
+  const b = [...arr];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
 };
 const norm = s => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 const el = (tag, text = "", cls = "", parent = null) => {
- const node = document.createElement(tag);
- if (text) node.textContent = text;
- if (cls) node.className = cls;
- if (parent) parent.append(node);
- return node;
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  if (parent) parent.append(node);
+  return node;
 };
 const btn = (text, fn, cls = "", parent = $("stage")) => {
- const b = el("button", text, cls, parent);
- b.type = "button";
- b.onclick = fn;
- return b;
+  const b = el("button", text, cls, parent);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
 };
 
-/* ----- Theme: Cream (Light) vs Blackout (Dark) ----- */
+/* ----- Theme ----- */
 const THEME_KEY = "riefcourse-theme";
 function applyTheme(t) {
- document.documentElement.setAttribute("data-theme", t);
- const label = t === "dark" ? "☀️ Cream" : "🌑 Blackout";
- $("homeThemeBtn").textContent = label;
- $("barThemeBtn").textContent = label;
- try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  document.documentElement.setAttribute("data-theme", t);
+  const label = t === "dark" ? "☀️ Cream" : "🌑 Blackout";
+  $("homeThemeBtn").textContent = label;
+  $("barThemeBtn").textContent = label;
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
 }
 const toggleTheme = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 $("homeThemeBtn").onclick = toggleTheme;
 $("barThemeBtn").onclick = toggleTheme;
 try { applyTheme(localStorage.getItem(THEME_KEY) || "light"); } catch (e) { applyTheme("light"); }
 
-/* ----- Background Music (bgm.mp3) ----- */
+/* ----- Background Music & SFX ----- */
 const bgm = $("bgm");
 let musicOn = false;
 bgm.volume = 0.4;
 $("musicBtn").onclick = async () => {
- if (!musicOn) {
- try {
- await bgm.play();
- musicOn = true;
- $("musicBtn").textContent = "🔊 Music On";
- $("musicBtn").setAttribute("aria-pressed", "true");
- } catch {
- $("musicBtn").textContent = "⚠️ Audio unavailable";
- }
- } else {
- bgm.pause();
- musicOn = false;
- $("musicBtn").textContent = "🔇 Music Off";
- $("musicBtn").setAttribute("aria-pressed", "false");
- }
+  if (!musicOn) {
+    try {
+      await bgm.play();
+      musicOn = true;
+      $("musicBtn").textContent = "🔊 Music On";
+      $("musicBtn").setAttribute("aria-pressed", "true");
+    } catch {
+      $("musicBtn").textContent = "⚠️ Audio unavailable";
+    }
+  } else {
+    bgm.pause();
+    musicOn = false;
+    $("musicBtn").textContent = "🔇 Music Off";
+    $("musicBtn").setAttribute("aria-pressed", "false");
+  }
 };
 
-/* ----- Sound Effects ----- */
 let sfxMuted = false, audioCtx;
 try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
 const updateSfxLabel = () => { $("sfxBtn").textContent = sfxMuted ? "🔕 SFX Off" : "🔔 SFX On"; };
 $("sfxBtn").onclick = () => {
- sfxMuted = !sfxMuted;
- try { localStorage.setItem("riefcourse-mute", sfxMuted ? "1" : "0"); } catch (e) {}
- updateSfxLabel();
+  sfxMuted = !sfxMuted;
+  try { localStorage.setItem("riefcourse-mute", sfxMuted ? "1" : "0"); } catch (e) {}
+  updateSfxLabel();
 };
 updateSfxLabel();
 
 function sfx(kind) {
- if (sfxMuted) return;
- try {
- audioCtx = audioCtx || new AudioContext();
- audioCtx.resume();
- const tone = (f, start, len, type) => {
- const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + start;
- o.type = type; o.frequency.value = f;
- g.gain.setValueAtTime(0.1, t);
- g.gain.exponentialRampToValueAtTime(0.001, t + len);
- o.connect(g).connect(audioCtx.destination);
- o.start(t); o.stop(t + len);
- };
- if (kind === "good") { tone(660, 0, 0.12, "sine"); tone(990, 0.09, 0.18, "sine"); }
- else if (kind === "bad") { tone(170, 0, 0.25, "sawtooth"); }
- else { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, "triangle")); }
- } catch (e) {}
+  if (sfxMuted) return;
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    audioCtx.resume();
+    const tone = (f, start, len, type) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + start;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t); o.stop(t + len);
+    };
+    if (kind === "good") { tone(660, 0, 0.12, "sine"); tone(990, 0.09, 0.18, "sine"); }
+    else if (kind === "bad") { tone(170, 0, 0.25, "sawtooth"); }
+    else { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, "triangle")); }
+  } catch (e) {}
 }
 
-/* ----- Just-in-Time Remediation (window.LESSON_BANK) ----- */
+/* ----- Just-in-Time Remediation ----- */
 const L = window.LESSON_BANK || {};
+let activeGameId = null, activeDiff = "normal", activeMode = "standard";
 
 function lessonCodeFor(q) {
- if (q && q.lesson && L[q.lesson]) return q.lesson;
- const text = `${q?.prompt || ""} ${q?.sub || ""} ${q?.why || ""}`.toLowerCase();
- if (text.includes("sfl ideational") || text.includes("transitivity") || text.includes("process")) return "SFL-ID-01";
- if (text.includes("sfl interpersonal") || text.includes("modality") || text.includes("mood")) return "SFL-IP-01";
- if (text.includes("sfl textual") || text.includes("theme")) return "SFL-TX-01";
- if (text.includes("pay by card") || text.includes("say that again") || text.includes("call a doctor")) return "PRAG-03";
- if (activeGameId === "survival-trip") return text.includes("mind") || text.includes("reactivate") ? "PRAG-02" : "PRAG-01";
- if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("taste") || text.includes("linking") ? "F-01" : "F-02";
- if (text.includes("parallel") || text.includes("list of") || text.includes("not only") || text.includes("to paint") || text.includes("improving")) return "P-01";
- if (text.includes("passive") || text.includes("participle") || text.includes("build") || text.includes("wrote") || text.includes("boring")) return "V-01";
- if (text.includes("whose") || text.includes("where") || text.includes("who she") || text.includes("non-defining")) return "R-01";
- if (text.includes("embedded") || text.includes("reported") || text.includes("was i") || text.includes("statement order")) return "Q-01";
- // ... plus A-03 before A-02
+  if (q && q.lesson && L[q.lesson]) return q.lesson;
+  const text = `${q?.prompt || ""} ${q?.sub || ""} ${q?.why || ""}`.toLowerCase();
+  if (text.includes("sfl ideational") || text.includes("transitivity") || text.includes("process")) return "SFL-ID-01";
+  if (text.includes("sfl interpersonal") || text.includes("modality") || text.includes("mood")) return "SFL-IP-01";
+  if (text.includes("sfl textual") || text.includes("theme")) return "SFL-TX-01";
+  if (text.includes("pay by card") || text.includes("say that again") || text.includes("call a doctor")) return "PRAG-03";
+  if (activeGameId === "survival-trip") return text.includes("mind") || text.includes("reactivate") ? "PRAG-02" : "PRAG-01";
+  if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("taste") || text.includes("linking") ? "F-01" : "F-02";
+  if (text.includes("parallel") || text.includes("list of") || text.includes("not only") || text.includes("to paint") || text.includes("improving")) return "P-01";
+  if (text.includes("passive") || text.includes("participle") || text.includes("build") || text.includes("wrote") || text.includes("boring")) return "V-01";
+  if (text.includes("whose") || text.includes("where") || text.includes("who she") || text.includes("non-defining")) return "R-01";
+  if (text.includes("embedded") || text.includes("reported") || text.includes("was i") || text.includes("statement order")) return "Q-01";
+  if (text.includes("although") && text.includes("but") || text.includes("news") || text.includes("each")) return "A-03";
+  if (text.includes("number of")) return "A-02";
+  if (text.includes("head noun") || text.includes("along with") || text.includes("list of")) return "A-01";
+  if (text.includes("subjunctive") || text.includes("essential that") || text.includes("demanded that")) return "M-01";
+  if (text.includes("inversion") || text.includes("rarely") || text.includes("not only") || text.includes("scarcely") || text.includes("no sooner") || text.includes("hardly")) return "I-01";
+  if (text.includes("conditional") || text.includes("had i ") || text.includes("were i ")) return "C-01";
+  if (text.includes("future perfect") || text.includes("will have")) return "T-02";
+  if (text.includes("past perfect progressive") || text.includes("had been")) return "T-04";
+  if (text.includes("past perfect") || text.includes("had left") || text.includes("had sold")) return "T-01";
+  if (text.includes("present perfect")) return "T-03";
+  if (text.includes("by the time") && text.includes("will")) return "T-06";
+  return null;
 }
 
 function renderLessonCard(q, parent, compact = false) {
- const code = lessonCodeFor(q);
- const entry = code ? L[code] : null;
- if (!entry) return;
- const box = el("div", "", "slot", parent);
- el("strong", `${entry.code} · ${entry.title}`, "", box);
- el("p", entry.rule, "", box);
- if (entry.example) {
- el("p", `${entry.example.trap}  →  ${entry.example.fix}`, "muted", box);
- }
- if (!compact && entry.payAttentionTo?.length) {
- el("p", "Check: " + entry.payAttentionTo[0], "muted", box);
- }
+  const code = lessonCodeFor(q);
+  const entry = code ? L[code] : null;
+  if (!entry) return;
+  const box = el("div", "", "slot", parent);
+  el("strong", `${entry.code} · ${entry.title}`, "", box);
+  el("p", entry.rule, "", box);
+  if (entry.example) el("p", `${entry.example.trap}  →  ${entry.example.fix}`, "muted", box);
+  if (!compact && entry.payAttentionTo?.length) el("p", "Check: " + entry.payAttentionTo[0], "muted", box);
 }
 
 function showGrammarRecords() {
- clearTimers();
- const stage = $("stage");
- stage.innerHTML = "";
+  clearTimers();
+  const stage = $("stage");
+  stage.innerHTML = "";
+  el("h2", "📘 Grammar Records & Quick Examples", "", stage);
+  el("p", "Browse clear-cut Trap vs. Fix examples before you play. Filter by topic or search a keyword.", "muted", stage);
 
- el("h2", "📘 Grammar Records & Quick Examples", "", stage);
- el("p", "Browse clear-cut Trap vs. Fix examples before you play. Filter by topic or search a keyword.", "muted", stage);
+  const bankEntries = Object.values(window.LESSON_BANK || {});
+  const areas = ["All", ...new Set(bankEntries.map(e => e.area || "General"))];
+  let activeArea = "All", query = "";
 
- const bankEntries = Object.values(window.LESSON_BANK || {});
- const areas = ["All", ...new Set(bankEntries.map(e => e.area || "General"))];
- let activeArea = "All";
- let query = "";
+  const ctrl = el("div", "", "ref-controls", stage);
+  const searchInput = el("input", "", "", ctrl);
+  searchInput.type = "text";
+  searchInput.placeholder = "Search rule, trap, or keyword (e.g. passive, news, whose)…";
+  searchInput.setAttribute("aria-label", "Search grammar records");
 
- const ctrl = el("div", "", "ref-controls", stage);
- const searchInput = el("input", "", "", ctrl);
- searchInput.type = "text";
- searchInput.placeholder = "Search rule, trap, or keyword (e.g. passive, news, whose)…";
- searchInput.setAttribute("aria-label", "Search grammar records");
+  const pills = el("div", "", "ref-pills", stage);
+  const listWrap = el("div", "", "", stage);
 
- const pills = el("div", "", "ref-pills", stage);
- const listWrap = el("div", "", "", stage);
+  const renderList = () => {
+    listWrap.innerHTML = "";
+    const q = norm(query);
+    const filtered = bankEntries.filter(entry => {
+      const matchArea = activeArea === "All" || (entry.area || "General") === activeArea;
+      const hay = norm(`${entry.code} ${entry.area} ${entry.title} ${entry.rule} ${entry.example?.trap || ""} ${entry.example?.fix || ""}`);
+      return matchArea && (!q || hay.includes(q));
+    });
+    if (!filtered.length) return el("p", "No matching lessons found. Try another keyword or tap 'All'.", "muted", listWrap);
+    filtered.forEach(entry => {
+      const card = el("div", "", "ref-card", listWrap);
+      const meta = el("div", "", "ref-meta", card);
+      el("strong", `${entry.code} · ${entry.title}`, "", meta);
+      el("small", entry.area || "General", "lane-pill", meta);
+      el("p", entry.rule, "", card);
+      if (entry.example) {
+        const pair = el("div", "", "ref-pair", card);
+        el("span", entry.example.trap, "ref-trap", pair);
+        el("span", entry.example.fix, "ref-fix", pair);
+      }
+      if (entry.payAttentionTo?.length) el("p", "Watch for: " + entry.payAttentionTo.join(" · "), "muted", card);
+    });
+  };
 
- const renderList = () => {
- listWrap.innerHTML = "";
- const q = norm(query);
- const filtered = bankEntries.filter(entry => {
- const matchArea = activeArea === "All" || (entry.area || "General") === activeArea;
- const hay = norm(`${entry.code} ${entry.area} ${entry.title} ${entry.rule} ${entry.example?.trap || ""} ${entry.example?.fix || ""}`);
- const matchQ = !q || hay.includes(q);
- return matchArea && matchQ;
- });
+  areas.forEach(area => {
+    const b = btn(area, () => {
+      activeArea = area;
+      pills.querySelectorAll("button").forEach(x => x.classList.toggle("primary", x === b));
+      renderList();
+    }, area === "All" ? "primary" : "", pills);
+  });
+  searchInput.oninput = () => { query = searchInput.value; renderList(); };
+  renderList();
 
- if (!filtered.length) {
- el("p", "No matching lessons found. Try another keyword or tap 'All'.", "muted", listWrap);
- return;
- }
-
- filtered.forEach(entry => {
- const card = el("div", "", "ref-card", listWrap);
- const meta = el("div", "", "ref-meta", card);
- el("strong", `${entry.code} · ${entry.title}`, "", meta);
- el("small", entry.area || "General", "lane-pill", meta);
-
- el("p", entry.rule, "", card);
-
- if (entry.example) {
- const pair = el("div", "", "ref-pair", card);
- el("span", entry.example.trap, "ref-trap", pair);
- el("span", entry.example.fix, "ref-fix", pair);
- }
-
- if (entry.payAttentionTo?.length) {
- el("p", "Watch for: " + entry.payAttentionTo.join(" · "), "muted", card);
- }
- });
- };
-
- areas.forEach(area => {
- const b = btn(area, () => {
- activeArea = area;
- pills.querySelectorAll("button").forEach(x => x.classList.toggle("primary", x === b));
- renderList();
- }, area === "All" ? "primary" : "", pills);
- });
-
- searchInput.oninput = () => {
- query = searchInput.value;
- renderList();
- };
-
- renderList();
-
- const row = el("div", "", "row", stage);
- btn("Back to game", () => {
- const g = GAMES.find(x => x.id === activeGameId);
- if (g) {
- $("difficultyView").hidden = true;
- stage.hidden = false;
- g.run();
- } else {
- $("backHome").click();
- }
- }, "primary", row);
- btn("← All games", () => $("backHome").click(), "", row);
+  const row = el("div", "", "row", stage);
+  btn("Back to game", () => {
+    const g = GAMES.find(x => x.id === activeGameId);
+    if (g) { $("difficultyView").hidden = true; stage.hidden = false; g.run(); }
+    else $("backHome").click();
+  }, "primary", row);
+  btn("← All games", () => $("backHome").click(), "", row);
 }
 
-/* ----- Learning Passport ----- */
+/* ----- Learning Passport & Vault ----- */
 const PASS_KEY = "riefcourse-passport";
+function vaultKeyFor(gameId, q) { return `${gameId || "misc"}::${q.prompt}::${q.answer}`; }
+const vaultKey = q => vaultKeyFor(activeGameId, q);
+
 let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
 try {
- const saved = JSON.parse(localStorage.getItem(PASS_KEY));
- if (saved && saved.games) {
- const migratedVault = {};
- Object.entries(saved.vault || {}).forEach(([k, v]) => {
- if (v && v.item) {
- const gid = k.split("::")[0];
- migratedVault[vaultKeyFor(gid, v.item)] = v;
- } else {
- migratedVault[k] = v;
- }
- });
- passport = {
- xp: saved.xp || 0,
- games: saved.games || {},
- bests: saved.bests || {},
- streak: saved.streak || 0,
- bestStreak: saved.bestStreak || 0,
- vault: migratedVault
- };
- }
+  const saved = JSON.parse(localStorage.getItem(PASS_KEY));
+  if (saved && saved.games) {
+    const migratedVault = {};
+    Object.entries(saved.vault || {}).forEach(([k, v]) => {
+      if (v && v.item) migratedVault[vaultKeyFor(k.split("::")[0], v.item)] = v;
+      else migratedVault[k] = v;
+    });
+    passport = {
+      xp: saved.xp || 0,
+      games: saved.games || {},
+      bests: saved.bests || {},
+      streak: saved.streak || 0,
+      bestStreak: saved.bestStreak || 0,
+      vault: migratedVault
+    };
+  }
 } catch (e) {}
 const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
 
-let activeGameId = null, activeDiff = "normal", activeMode = "standard";
 let sessionTimer = null, elapsedTimer = null, elapsedSecs = 0;
-
-function clearTimers() {
- clearInterval(sessionTimer); sessionTimer = null;
- clearInterval(elapsedTimer); elapsedTimer = null;
-}
+function clearTimers() { clearInterval(sessionTimer); sessionTimer = null; clearInterval(elapsedTimer); elapsedTimer = null; }
 const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
 const xpGain = () => ({ easy: 8, normal: 10, hard: 15 }[activeDiff] || 10);
 const heartsForDiff = () => ({ easy: 6, normal: 4, hard: 3 }[activeDiff] || 4);
 const attackSecondsForDiff = () => ({ easy: 20, normal: 15, hard: 10 }[activeDiff] || 15);
 
 function awardXP(amount = xpGain()) {
- if (!activeGameId || amount <= 0) return;
- passport.streak = (passport.streak || 0) + 1;
- if (passport.streak > (passport.bestStreak || 0)) passport.bestStreak = passport.streak;
- const bonus = passport.streak >= 5 ? Math.round(amount * 0.25) : 0;
- const total = amount + bonus;
- passport.xp += total;
- passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
- savePassport();
- $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP (${passport.streak}x)` : `+${amount} XP (${passport.streak}x)`;
- sfx("good");
+  if (!activeGameId || amount <= 0) return;
+  passport.streak = (passport.streak || 0) + 1;
+  if (passport.streak > (passport.bestStreak || 0)) passport.bestStreak = passport.streak;
+  const bonus = passport.streak >= 5 ? Math.round(amount * 0.25) : 0;
+  const total = amount + bonus;
+  passport.xp += total;
+  passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
+  savePassport();
+  $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP (${passport.streak}x)` : `+${amount} XP (${passport.streak}x)`;
+  sfx("good");
 }
-function breakStreak() {
- passport.streak = 0;
- savePassport();
-}
+function breakStreak() { passport.streak = 0; savePassport(); }
 
-/* Vault keys include the answer so identical prompts from different games never collide. */
-function vaultKeyFor(gameId, q) {
- return `${gameId || "misc"}::${q.prompt}::${q.answer}`;
-}
-const vaultKey = q => vaultKeyFor(activeGameId, q);
 function addToVault(q) {
- if (!q || !q.prompt) return;
- passport.vault = passport.vault || {};
- passport.vault[vaultKey(q)] = { item: q, clean: 0 };
- savePassport();
+  if (!q || !q.prompt) return;
+  passport.vault = passport.vault || {};
+  passport.vault[vaultKey(q)] = { item: q, clean: 0 };
+  savePassport();
 }
 function markVaultClean(q) {
- if (!q || !q.prompt || !passport.vault) return;
- const k = vaultKey(q);
- const entry = passport.vault[k];
- if (!entry) return;
- entry.clean = (entry.clean || 0) + 1;
- if (entry.clean >= 2) delete passport.vault[k];
- savePassport();
+  if (!q || !q.prompt || !passport.vault) return;
+  const k = vaultKey(q);
+  const entry = passport.vault[k];
+  if (!entry) return;
+  entry.clean = (entry.clean || 0) + 1;
+  if (entry.clean >= 2) delete passport.vault[k];
+  savePassport();
 }
-function getVaultItems() {
- if (!passport.vault) return [];
- return Object.values(passport.vault).map(v => v.item).filter(Boolean);
-}
+const getVaultItems = () => Object.values(passport.vault || {}).map(v => v.item).filter(Boolean);
+
 async function copyText(text, buttonEl) {
- try {
- await navigator.clipboard.writeText(text);
- if (buttonEl) {
- const orig = buttonEl.textContent;
- buttonEl.textContent = "Copied!";
- setTimeout(() => { buttonEl.textContent = orig; }, 1600);
- }
- } catch (e) {
- if (buttonEl) buttonEl.textContent = "Copy failed";
- }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (buttonEl) {
+      const orig = buttonEl.textContent;
+      buttonEl.textContent = "Copied!";
+      setTimeout(() => { buttonEl.textContent = orig; }, 1600);
+    }
+  } catch (e) { if (buttonEl) buttonEl.textContent = "Copy failed"; }
 }
-
 function recordBest(key, score) {
- passport.bests = passport.bests || {};
- const prev = passport.bests[key] || 0;
- if (score > prev) {
- passport.bests[key] = score;
- savePassport();
- return true;
- }
- return false;
+  passport.bests = passport.bests || {};
+  const prev = passport.bests[key] || 0;
+  if (score > prev) { passport.bests[key] = score; savePassport(); return true; }
+  return false;
 }
-
-/* Merge two {key: number} maps, keeping the higher value per key. */
 function maxMerge(a, b) {
- const out = { ...(a || {}) };
- Object.entries(b || {}).forEach(([k, v]) => {
- out[k] = Math.max(out[k] || 0, Number(v) || 0);
- });
- return out;
+  const out = { ...(a || {}) };
+  Object.entries(b || {}).forEach(([k, v]) => { out[k] = Math.max(out[k] || 0, Number(v) || 0); });
+  return out;
 }
 
 function renderPassport() {
- const vals = Object.values(passport.games);
- const stamps = vals.filter(x => x >= 50).length;
- const level = Math.floor(passport.xp / 100) + 1;
- const badges = [
- ["🎫 First steps", passport.xp > 0],
- ["🧭 Explorer: 3 games", vals.length >= 3],
- ["🌏 World traveller: 8 stamps", stamps >= 8],
- ["🏅 500 XP", passport.xp >= 500],
- ["🏆 1500 XP", passport.xp >= 1500]
- ];
- const card = $("passportCard");
- card.innerHTML = "";
- el("h2", "Your learning passport", "", card);
- el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
- el("p", badges.map(([label, ok]) => ok ? label : label + " (locked)").join("  ·  "), "muted", card);
- const row = el("div", "", "row", card);
- [["exportPass","Export"],["importPass","Import"],["recordsHomeBtn","📘 Grammar records"],["resetPass","Reset passport"]].forEach(([id,t]) => { btn(t, null, "", row).id = id; });
- $("exportPass").onclick = () => {
- const payload = JSON.stringify(passport);
- copyText(payload, $("exportPass"));
- };
- $("importPass").onclick = () => {
- const raw = prompt("Paste your exported Learning Passport JSON:");
- if (!raw) return;
- try {
- const parsed = JSON.parse(raw);
- if (parsed && typeof parsed === "object" && parsed.games) {
- passport = {
- xp: Math.max(Number(parsed.xp) || 0, passport.xp || 0),
- games: maxMerge(passport.games, parsed.games),
- bests: maxMerge(passport.bests, parsed.bests),
- streak: Number(parsed.streak) || 0,
- bestStreak: Math.max(Number(parsed.bestStreak) || 0, passport.bestStreak || 0),
- vault: { ...(passport.vault || {}), ...(parsed.vault || {}) }
- };
- savePassport();
- renderPassport();
- renderHomeList();
- }
- } catch (e) {}
- };
- $("recordsHomeBtn").onclick = () => {
- clearTimers();
- activeGameId = "grammar-drill";
- $("activeTitle").textContent = "Grammar Records";
- $("xpToast").textContent = "";
- $("homeView").hidden = true;
- $("floatControls").hidden = true;
- $("playView").hidden = false;
- $("difficultyView").hidden = true;
- $("stage").hidden = false;
- showGrammarRecords();
- };
- $("resetPass").onclick = () => {
- if (card.dataset.sure) {
- passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
- delete card.dataset.sure;
- savePassport();
- renderPassport();
- renderHomeList();
- } else {
- card.dataset.sure = "1";
- $("resetPass").textContent = "Tap again to erase";
- const disarm = e => {
- if (e.target.closest("#resetPass")) return;
- delete card.dataset.sure;
- $("resetPass").textContent = "Reset passport";
- card.removeEventListener("click", disarm);
- };
- card.addEventListener("click", disarm);
- }
- };
+  const vals = Object.values(passport.games);
+  const stamps = vals.filter(x => x >= 50).length;
+  const level = Math.floor(passport.xp / 100) + 1;
+  const badges = [
+    ["🎫 First steps", passport.xp > 0],
+    ["🧭 Explorer: 3 games", vals.length >= 3],
+    ["🌏 World traveller: 8 stamps", stamps >= 8],
+    ["🏅 500 XP", passport.xp >= 500],
+    ["🏆 1500 XP", passport.xp >= 1500]
+  ];
+  const card = $("passportCard");
+  card.innerHTML = "";
+  el("h2", "Your learning passport", "", card);
+  el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
+  el("p", badges.map(([label, ok]) => ok ? label : label + " (locked)").join("  ·  "), "muted", card);
+  const row = el("div", "", "row", card);
+  [["exportPass","Export"],["importPass","Import"],["recordsHomeBtn","📘 Grammar records"],["resetPass","Reset passport"]].forEach(([id,t]) => { btn(t, null, "", row).id = id; });
+
+  $("exportPass").onclick = () => copyText(JSON.stringify(passport), $("exportPass"));
+  $("importPass").onclick = () => {
+    const raw = prompt("Paste your exported Learning Passport JSON:");
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.games) {
+        passport = {
+          xp: Math.max(Number(parsed.xp) || 0, passport.xp || 0),
+          games: maxMerge(passport.games, parsed.games),
+          bests: maxMerge(passport.bests, parsed.bests),
+          streak: Number(parsed.streak) || 0,
+          bestStreak: Math.max(Number(parsed.bestStreak) || 0, passport.bestStreak || 0),
+          vault: { ...(passport.vault || {}), ...(parsed.vault || {}) }
+        };
+        savePassport(); renderPassport(); renderHomeList();
+      }
+    } catch (e) {}
+  };
+  $("recordsHomeBtn").onclick = () => {
+    clearTimers(); activeGameId = "grammar-drill";
+    $("activeTitle").textContent = "Grammar Records"; $("xpToast").textContent = "";
+    $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
+    $("difficultyView").hidden = true; $("stage").hidden = false;
+    showGrammarRecords();
+  };
+  $("resetPass").onclick = () => {
+    if (card.dataset.sure) {
+      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
+      delete card.dataset.sure; savePassport(); renderPassport(); renderHomeList();
+    } else {
+      card.dataset.sure = "1"; $("resetPass").textContent = "Tap again to erase";
+      const disarm = e => {
+        if (e.target.closest("#resetPass")) return;
+        delete card.dataset.sure; $("resetPass").textContent = "Reset passport";
+        card.removeEventListener("click", disarm);
+      };
+      card.addEventListener("click", disarm);
+    }
+  };
 }
 
-/* ----- Build Quiz Pool for Any Game (including Time Attack) ----- */
+/* ----- Pools & Quiz Engine ----- */
 function poolForGame(id) {
- if (id === "word-twins") {
- const pairs = D.wordTwins || [];
- const allTwins = pairs.map(p => p[1]);
- return pairs.map(([hard, twin, why]) => ({
- prompt: hard,
- sub: "Pick the everyday phrasal verb twin.",
- answer: twin,
- options: [twin, ...shuf(allTwins.filter(t => t !== twin)).slice(0, 3)],
- why: `${hard} = ${twin}. ${why}`
- }));
- }
- if (id === "sentence-rescue") return D.sentenceRescue || [];
- if (id === "grammar-drill") return D.grammarDrill || [];
- if (id === "survival-trip") return D.survivalTrip || [];
- if (id === "form-lab") return D.formLab || [];
- if (id === "tense-lab") {
- const items = D.tenseLab || [];
- const allTenses = [...new Set(items.map(x => x.tense).filter(Boolean))];
- const idDrills = items.filter(x => x.tense).map(x => ({
- prompt: x.prompt.replace("___", `[${x.answer}]`),
- sub: "Which Azar tense label matches this sentence?",
- answer: x.tense,
- options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)],
- why: x.why
- }));
- return [...items, ...idDrills];
- }
- if (id === "paragraph-desk") {
- return (D.paragraphDesk || []).map(t => ({
- prompt: t.task,
- sub: "Which sentence is OFF TOPIC (does not belong)?",
- answer: t.extra,
- options: [t.extra, ...t.order],
- why: t.why
- }));
- }
- if (id === "evidence-hunter") {
- return (D.evidenceHunter || []).map(c => ({
- prompt: c.q,
- sub: c.lines.join(" "),
- answer: c.ans,
- options: c.opts,
- why: `${c.why} Evidence: "${c.lines[c.proof]}"`
- }));
- }
- if (id === "writing-studio") {
- const prompts = D.writingStudio || [];
- return prompts.map(([lvl, title, task]) => {
- const choices = shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`);
- const right = `${lvl}: ${title}`;
- return {
- prompt: task,
- sub: "Which unit matches this writing prompt?",
- answer: right,
- options: [right, ...choices],
- why: `This belongs to ${right}.`
- };
- });
- }
- return [];
+  if (id === "word-twins") {
+    const pairs = D.wordTwins || [], allTwins = pairs.map(p => p[1]);
+    return pairs.map(([hard, twin, why]) => ({
+      prompt: hard, sub: "Pick the everyday phrasal verb twin.", answer: twin,
+      options: [twin, ...shuf(allTwins.filter(t => t !== twin)).slice(0, 3)],
+      why: `${hard} = ${twin}. ${why}`
+    }));
+  }
+  if (id === "sentence-rescue") return D.sentenceRescue || [];
+  if (id === "grammar-drill") return D.grammarDrill || [];
+  if (id === "survival-trip") return D.survivalTrip || [];
+  if (id === "form-lab") return D.formLab || [];
+  if (id === "tense-lab") {
+    const items = D.tenseLab || [], allTenses = [...new Set(items.map(x => x.tense).filter(Boolean))];
+    const idDrills = items.filter(x => x.tense).map(x => ({
+      prompt: x.prompt.replace("___", `[${x.answer}]`), sub: "Which Azar tense label matches this sentence?", answer: x.tense,
+      options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)], why: x.why
+    }));
+    return [...items, ...idDrills];
+  }
+  if (id === "paragraph-desk") return (D.paragraphDesk || []).map(t => ({ prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?", answer: t.extra, options: [t.extra, ...t.order], why: t.why }));
+  if (id === "evidence-hunter") return (D.evidenceHunter || []).map(c => ({ prompt: c.q, sub: c.lines.join(" "), answer: c.ans, options: c.opts, why: `${c.why} Evidence: "${c.lines[c.proof]}"` }));
+  if (id === "writing-studio") {
+    const prompts = D.writingStudio || [];
+    return prompts.map(([lvl, title, task]) => {
+      const right = `${lvl}: ${title}`;
+      return { prompt: task, sub: "Which unit matches this writing prompt?", answer: right, options: [right, ...shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`)], why: `This belongs to ${right}.` };
+    });
+  }
+  return [];
 }
 
-/* ----- Shared Quiz Engine (Standard Timer + Time Attack + Type It) ----- */
 function runQuiz({ items, heartsStart, label, isRetry = false }) {
- clearTimers();
- const stage = $("stage");
- const isAttack = activeMode === "attack";
- const isType = activeMode === "typeit";
- let list = isRetry ? [...items] : shuf(items), idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
- elapsedSecs = 0;
+  clearTimers();
+  const stage = $("stage"), isAttack = activeMode === "attack", isType = activeMode === "typeit";
+  let list = isRetry ? [...items] : shuf(items), idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
+  elapsedSecs = 0;
 
- const finish = reason => {
- clearTimers();
- sfx("stamp");
- const bestKey = `${activeGameId}:${activeMode}:${activeDiff}`;
- const isNewBest = !isRetry && recordBest(bestKey, score);
- const bestVal = (passport.bests && passport.bests[bestKey]) || score;
- stage.innerHTML = "";
- el("p", reason, "big", stage);
- el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
- if (missed.length) {
- const seenCodes = new Set();
- const uniqueMissed = missed.filter(m => {
- const c = lessonCodeFor(m) || m.prompt;
- if (seenCodes.has(c)) return false;
- seenCodes.add(c);
- return true;
- }).slice(0, 3);
- uniqueMissed.forEach(m => renderLessonCard(m, stage, true));
- btn(`Retry missed (${missed.length})`, () => runQuiz({ items: missed, heartsStart: heartsForDiff(), label: label + " · Review", isRetry: true }), "primary", stage);
- }
- const shareText = [
- `Riefcourse Proficiency Corner — ${label}`,
- `Mode: ${isAttack ? "Time Attack" : isType ? "Type It" : "Standard"} (${activeDiff})`,
- `Score: ${score}${isAttack ? " pts" : " / " + list.length} · Best: ${bestVal} · Time: ${fmtTime(elapsedSecs)}`,
- `Passport: Lv.${Math.floor(passport.xp / 100) + 1} (${passport.xp} XP · 🔥${passport.bestStreak || 0})`
- ].join("\n");
- const copyBtn = btn("Copy score", () => copyText(shareText, copyBtn), "", stage);
- if (activeGameId === "grammar-drill" || activeGameId === "tense-lab") {
- btn("📘 Grammar records", showGrammarRecords, "", stage);
- }
- btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
- };
+  const finish = reason => {
+    clearTimers(); sfx("stamp");
+    const bestKey = `${activeGameId}:${activeMode}:${activeDiff}`;
+    const isNewBest = !isRetry && recordBest(bestKey, score);
+    const bestVal = (passport.bests && passport.bests[bestKey]) || score;
+    stage.innerHTML = "";
+    el("p", reason, "big", stage);
+    el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
+    if (missed.length) {
+      const seen = new Set();
+      missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seen.has(c)) return false; seen.add(c); return true; })
+        .slice(0, 3).forEach(m => renderLessonCard(m, stage, true));
+      btn(`Retry missed (${missed.length})`, () => runQuiz({ items: missed, heartsStart: heartsForDiff(), label: label + " · Review", isRetry: true }), "primary", stage);
+    }
+    const shareText = [
+      `Riefcourse Proficiency Corner — ${label}`,
+      `Mode: ${isAttack ? "Time Attack" : isType ? "Type It" : "Standard"} (${activeDiff})`,
+      `Score: ${score}${isAttack ? " pts" : " / " + list.length} · Best: ${bestVal} · Time: ${fmtTime(elapsedSecs)}`,
+      `Passport: Lv.${Math.floor(passport.xp / 100) + 1} (${passport.xp} XP · 🔥${passport.bestStreak || 0})`
+    ].join("\n");
+    const copyBtn = btn("Copy score", () => copyText(shareText, copyBtn), "", stage);
+    if (activeGameId === "grammar-drill" || activeGameId === "tense-lab") btn("📘 Grammar records", showGrammarRecords, "", stage);
+    btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
+  };
 
- if (isAttack) {
- sessionTimer = setInterval(() => {
- left--;
- const tEl = stage.querySelector("[data-timer]");
- if (tEl) tEl.textContent = fmtTime(Math.max(0, left));
- if (left <= 0) {
- hearts--;
- breakStreak();
- if (list[idx]) { missed.push(list[idx]); addToVault(list[idx]); }
- sfx("bad");
- if (hearts <= 0) finish("Out of hearts!");
- else { idx++; step(); }
- }
- }, 1000);
- } else {
- elapsedTimer = setInterval(() => {
- elapsedSecs++;
- const tEl = stage.querySelector("[data-timer]");
- if (tEl) tEl.textContent = fmtTime(elapsedSecs);
- }, 1000);
- }
+  if (isAttack) {
+    sessionTimer = setInterval(() => {
+      left--;
+      const tEl = stage.querySelector("[data-timer]");
+      if (tEl) tEl.textContent = fmtTime(Math.max(0, left));
+      if (left <= 0) {
+        hearts--; breakStreak();
+        if (list[idx]) { missed.push(list[idx]); addToVault(list[idx]); }
+        sfx("bad");
+        if (hearts <= 0) finish("Out of hearts!"); else { idx++; step(); }
+      }
+    }, 1000);
+  } else {
+    elapsedTimer = setInterval(() => {
+      elapsedSecs++;
+      const tEl = stage.querySelector("[data-timer]");
+      if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+    }, 1000);
+  }
 
- const step = () => {
- stage.innerHTML = "";
- if (!isAttack && (hearts <= 0 || idx >= list.length)) {
- return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
- }
- if (isAttack && hearts <= 0) return finish("Out of hearts!");
- if (isAttack && idx >= list.length) { list = shuf(items); idx = 0; }
-
- if (isAttack) left = attackSecondsForDiff();
- const q = list[idx];
- const stat = el("div", "", "stat", stage);
- stat.innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · ${idx + 1}/${list.length}`;
- const prog = el("progress", "", "", stage);
- prog.max = list.length || 1;
- prog.value = idx;
- el("p", q.prompt, "big", stage);
- if (q.sub) el("p", q.sub, "muted", stage);
- const grid = el("div", "", "opt-grid", stage);
- const resolve = raw => {
- const ok = norm(raw) === norm(q.answer);
- if (isAttack) {
- if (ok) { score++; markVaultClean(q); awardXP(); }
- else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
- idx++;
- step();
- return;
- }
- stage.innerHTML = "";
- if (ok) { score++; markVaultClean(q); awardXP(); }
- else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
- el("p", ok ? "Correct!" : `Not quite — answer: ${q.answer}`, "big", stage);
- if (q.why) el("p", q.why, "muted", stage);
- if (!ok) renderLessonCard(q, stage, false);
- btn(idx + 1 < list.length && hearts > 0 ? "Next" : "See results", () => { idx++; step(); }, "primary", stage);
- };
- if (isType) {
- const input = el("input", "", "", stage);
- input.type = "text";
- input.placeholder = "Type the answer, then press Enter…";
- input.setAttribute("aria-label", "Your answer");
- input.autocomplete = "off";
- input.spellcheck = false;
- const submit = btn("Check", () => { if (input.value.trim()) resolve(input.value); }, "primary", stage);
- input.addEventListener("keydown", e => { if (e.key === "Enter") submit.click(); });
- setTimeout(() => input.focus(), 50);
- } else {
- shuf(q.options).forEach(opt => btn(opt, () => resolve(opt), "", grid));
- }
- };
- step();
+  const step = () => {
+    stage.innerHTML = "";
+    if (!isAttack && (hearts <= 0 || idx >= list.length)) return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
+    if (isAttack && hearts <= 0) return finish("Out of hearts!");
+    if (isAttack && idx >= list.length) { list = shuf(items); idx = 0; }
+    if (isAttack) left = attackSecondsForDiff();
+    const q = list[idx];
+    el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · ${idx + 1}/${list.length}`;
+    const prog = el("progress", "", "", stage); prog.max = list.length || 1; prog.value = idx;
+    el("p", q.prompt, "big", stage);
+    if (q.sub) el("p", q.sub, "muted", stage);
+    const grid = el("div", "", "opt-grid", stage);
+    const resolve = raw => {
+      const ok = norm(raw) === norm(q.answer);
+      if (isAttack) {
+        if (ok) { score++; markVaultClean(q); awardXP(); } else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
+        idx++; step(); return;
+      }
+      stage.innerHTML = "";
+      if (ok) { score++; markVaultClean(q); awardXP(); } else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
+      el("p", ok ? "Correct!" : `Not quite — answer: ${q.answer}`, "big", stage);
+      if (q.why) el("p", q.why, "muted", stage);
+      if (!ok) renderLessonCard(q, stage, false);
+      btn(idx + 1 < list.length && hearts > 0 ? "Next" : "See results", () => { idx++; step(); }, "primary", stage);
+    };
+    if (isType) {
+      const input = el("input", "", "", stage);
+      input.type = "text"; input.placeholder = "Type the answer, then press Enter…";
+      input.setAttribute("aria-label", "Your answer"); input.autocomplete = "off"; input.spellcheck = false;
+      const submit = btn("Check", () => { if (input.value.trim()) resolve(input.value); }, "primary", stage);
+      input.addEventListener("keydown", e => { if (e.key === "Enter") submit.click(); });
+      setTimeout(() => input.focus(), 50);
+    } else {
+      shuf(q.options).forEach(opt => btn(opt, () => resolve(opt), "", grid));
+    }
+  };
+  step();
 }
 
-/* ----- Games ----- */
+/* ----- Adaptive CAT Evidence Hunter (A1–C1) ----- */
+const ehCefr = v => v < 1.0 ? "A1" : v < 1.4 ? "A2" : v < 1.8 ? "B1" : v < 2.2 ? "B2" : "C1";
+const ehExpected = (theta, b) => 1 / (1 + Math.exp(-(theta - b) * 1.4));
+const ehUpdateTheta = (theta, b, score, k = 0.55) => Math.max(0.5, Math.min(2.7, theta + k * (score - ehExpected(theta, b))));
+function ehPickNext(bank, seenIds, theta) {
+  const pool = bank.filter(c => !seenIds.includes(c.id));
+  return pool.length ? pool.reduce((best, item) => Math.abs(item.difficulty - theta) < Math.abs(best.difficulty - theta) ? item : best) : null;
+}
+
+function runEvidenceHunter() {
+  if (activeMode === "attack") return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
+  const catBank = Array.isArray(D.evidenceHunterCAT) && D.evidenceHunterCAT.length ? D.evidenceHunterCAT : null;
+  if (!catBank) return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter" });
+
+  clearTimers(); elapsedSecs = 0;
+  elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
+  const targetCount = Math.min({ easy: 6, normal: 8, hard: 10 }[activeDiff] || 8, catBank.length);
+  let theta = { easy: 1.0, normal: 1.4, hard: 1.8 }[activeDiff] || 1.4;
+  const seenIds = [], history = [];
+  let activeCase = ehPickNext(catBank, seenIds, theta), step1Correct = false;
+
+  const finishDebrief = () => {
+    clearTimers(); sfx("stamp");
+    const stage = $("stage"); stage.innerHTML = "";
+    const fullCount = history.filter(h => h.score === 1).length;
+    const partialCount = history.filter(h => h.score > 0 && h.score < 1).length;
+    recordBest(`evidence-hunter:cat:${activeDiff}`, fullCount);
+    el("p", `CAT Debrief · Estimated ${ehCefr(theta)} (θ ${theta.toFixed(2)})`, "big", stage);
+    el("p", `Full proofs: ${fullCount}/${history.length} · Partial: ${partialCount} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+    history.forEach((h, i) => {
+      const row = el("div", "", "slot", stage);
+      row.innerHTML = `<strong>#${i + 1} ${h.id}</strong> · ${ehCefr(h.difficulty)} · ${h.topic} — <span class="muted">${h.score} pts</span>`;
+    });
+    btn("Play again", runEvidenceHunter, "primary", stage);
+  };
+
+  const drawStep2 = () => {
+    const stage = $("stage"); stage.innerHTML = "";
+    el("div", "", "stat", stage).innerHTML = `Evidence Hunter CAT · ${history.length + 1}/${targetCount} · ${ehCefr(theta)} (θ ${theta.toFixed(2)}) · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("p", activeCase.sentences.join(" "), "", stage);
+    el("p", step1Correct ? "Step 1 ✓ — Now tap the sentence that proves it:" : "Step 1 missed — still tap the sentence that proves it:", "big", stage);
+    const grid = el("div", "", "opt-grid", stage);
+    activeCase.sentences.forEach((line, sIdx) => {
+      btn(line, () => {
+        const step2Correct = sIdx === activeCase.proofIndex;
+        let score = 0, verdict = "Missed both steps";
+        if (step1Correct && step2Correct) { score = 1.0; verdict = "Full Proof (+1.0)"; awardXP(15); }
+        else if (step1Correct) { score = 0.5; verdict = "Partial Credit (+0.5)"; awardXP(8); }
+        else if (step2Correct) { score = 0.25; verdict = "Good eye on proof (+0.25)"; breakStreak(); sfx("bad"); }
+        else { breakStreak(); sfx("bad"); addToVault({ prompt: activeCase.prompt, answer: activeCase.options[activeCase.correctOptionIndex], why: activeCase.receipt }); }
+
+        const prevTheta = theta;
+        theta = ehUpdateTheta(theta, activeCase.difficulty, score);
+        const delta = theta - prevTheta;
+        seenIds.push(activeCase.id);
+        history.push({ id: activeCase.id, topic: activeCase.topic, difficulty: activeCase.difficulty, score });
+
+        stage.innerHTML = "";
+        el("p", verdict, "big", stage);
+        el("p", `θ ${delta >= 0 ? "+" : ""}${delta.toFixed(2)} → ${theta.toFixed(2)} (${ehCefr(theta)})`, "stat", stage);
+        el("p", activeCase.receipt, "", stage);
+        if (activeCase.languageNote) el("p", `Language Profile: ${activeCase.languageNote}`, "muted", stage);
+        btn(history.length >= targetCount ? "View CAT Debrief" : "Next Case →", () => {
+          if (history.length >= targetCount) return finishDebrief();
+          activeCase = ehPickNext(catBank, seenIds, theta) || catBank[history.length % catBank.length];
+          step1Correct = false;
+          drawStep1();
+        }, "primary", stage);
+      }, "", grid);
+    });
+  };
+
+  const drawStep1 = () => {
+    const stage = $("stage"); stage.innerHTML = "";
+    if (!activeCase) return finishDebrief();
+    el("div", "", "stat", stage).innerHTML = `Evidence Hunter CAT · ${activeCase.id} (${ehCefr(activeCase.difficulty)} · b ${activeCase.difficulty.toFixed(2)}) · ${history.length + 1}/${targetCount} · ${ehCefr(theta)} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("p", activeCase.sentences.join(" "), "", stage);
+    el("p", activeCase.prompt, "big", stage);
+    const grid = el("div", "", "opt-grid", stage);
+    activeCase.options.forEach((opt, idx) => btn(opt, () => { step1Correct = idx === activeCase.correctOptionIndex; drawStep2(); }, "", grid));
+  };
+  drawStep1();
+}
+
 const runWordTwins = () => runQuiz({ items: poolForGame("word-twins"), heartsStart: heartsForDiff(), label: activeMode === "typeit" ? "Word Twins · Type It" : "Word Twins" });
 const runSentenceRescue = () => runQuiz({ items: poolForGame("sentence-rescue"), heartsStart: heartsForDiff(), label: "Sentence Rescue" });
 const runGrammarDrill = () => runQuiz({ items: poolForGame("grammar-drill"), heartsStart: heartsForDiff(), label: "Grammar Drill" });
 const runSurvivalTrip = () => runQuiz({ items: poolForGame("survival-trip"), heartsStart: heartsForDiff(), label: "Survival Trip" });
 const runFormLab = () => runQuiz({ items: poolForGame("form-lab"), heartsStart: heartsForDiff(), label: "Form Lab" });
+const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
 
 function runParagraphDesk() {
- if (activeMode === "attack") {
- return runQuiz({ items: poolForGame("paragraph-desk"), heartsStart: heartsForDiff(), label: "Paragraph Desk · Time Attack" });
- }
- clearTimers();
- elapsedSecs = 0;
- elapsedTimer = setInterval(() => {
- elapsedSecs++;
- const tEl = $("stage").querySelector("[data-timer]");
- if (tEl) tEl.textContent = fmtTime(elapsedSecs);
- }, 1000);
- const tasks = D.paragraphDesk || [];
- let idx = 0, pick = [], pool = [];
- const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
- const draw = (msg = "") => {
- const stage = $("stage");
- stage.innerHTML = "";
- if (idx >= tasks.length) {
- clearTimers();
- sfx("stamp");
- el("p", "All messages sent!", "big", stage);
- el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
- btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage);
- return;
- }
- const t = tasks[idx];
- const stat = el("div", "", "stat", stage);
- stat.innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
- el("p", t.task, "big", stage);
- el("p", "Tap 3 sentences in order. Leave out the off-topic one.", "muted", stage);
- ["1. Opening", "2. Support", "3. Closing"].forEach((lbl, i) => {
- const slot = el("div", "", "slot", stage);
- el("small", lbl, "muted", slot);
- if (pick[i]) btn(pick[i], () => { pick.splice(i, 1); draw(); }, "", slot);
- });
- const grid = el("div", "", "opt-grid", stage);
- pool.filter(s => !pick.includes(s)).forEach(s => btn(s, () => { if (pick.length < 3) { pick.push(s); draw(); } }, "", grid));
- if (msg) el("p", msg, "bad", stage);
- if (pick.length === 3) {
- btn("📨 Send", () => {
- if (pick.every((s, i) => s === t.order[i])) {
- awardXP(15);
- stage.innerHTML = "";
- el("p", "Sent!", "big", stage);
- el("p", t.order.join(" "), "", stage);
- el("p", t.why, "muted", stage);
- btn("Next", () => { idx++; load(); }, "primary", stage);
- } else {
- sfx("bad");
- draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order.");
- }
- }, "primary", stage);
- }
- };
- load();
-}
-
-function runEvidenceHunter() {
- if (activeMode === "attack") {
- return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
- }
- clearTimers();
- elapsedSecs = 0;
- elapsedTimer = setInterval(() => {
- elapsedSecs++;
- const tEl = $("stage").querySelector("[data-timer]");
- if (tEl) tEl.textContent = fmtTime(elapsedSecs);
- }, 1000);
- const cases = D.evidenceHunter || [];
- let idx = 0, step = 0;
- const draw = (msg = "") => {
- const stage = $("stage");
- stage.innerHTML = "";
- if (idx >= cases.length) {
- clearTimers();
- sfx("stamp");
- el("p", "Cases closed!", "big", stage);
- el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
- btn("Play again", () => { idx = 0; step = 0; runEvidenceHunter(); }, "primary", stage);
- return;
- }
- const c = cases[idx];
- const stat = el("div", "", "stat", stage);
- stat.innerHTML = `Evidence Hunter · Case ${idx + 1}/${cases.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
- el("p", c.lines.join(" "), "", stage);
- el("p", c.q, "big", stage);
- if (msg) el("p", msg, "bad", stage);
- const grid = el("div", "", "opt-grid", stage);
- if (step === 0) {
- shuf(c.opts).forEach(o => btn(o, () => {
- if (o === c.ans) { step = 1; draw(); }
- else { sfx("bad"); draw("Look again at the message."); }
- }, "", grid));
- } else {
- el("p", "Now tap the sentence that proves it:", "muted", stage);
- c.lines.forEach((line, i) => btn(line, () => {
- if (i === c.proof) {
- awardXP(15);
- stage.innerHTML = "";
- el("p", "Case solved!", "big", stage);
- el("p", `Evidence: "${c.lines[c.proof]}"`, "", stage);
- el("p", c.why, "muted", stage);
- btn("Next case", () => { idx++; step = 0; draw(); }, "primary", stage);
- } else {
- sfx("bad");
- draw("That sentence doesn't prove it.");
- }
- }, "", grid));
- }
- };
- draw();
+  if (activeMode === "attack") return runQuiz({ items: poolForGame("paragraph-desk"), heartsStart: heartsForDiff(), label: "Paragraph Desk · Time Attack" });
+  clearTimers(); elapsedSecs = 0;
+  elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
+  const tasks = D.paragraphDesk || [];
+  let idx = 0, pick = [], pool = [];
+  const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
+  const draw = (msg = "") => {
+    const stage = $("stage"); stage.innerHTML = "";
+    if (idx >= tasks.length) { clearTimers(); sfx("stamp"); el("p", "All messages sent!", "big", stage); el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage); btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage); return; }
+    const t = tasks[idx];
+    el("div", "", "stat", stage).innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("p", t.task, "big", stage);
+    el("p", "Tap 3 sentences in order. Leave out the off-topic one.", "muted", stage);
+    ["1. Opening", "2. Support", "3. Closing"].forEach((lbl, i) => { const slot = el("div", "", "slot", stage); el("small", lbl, "muted", slot); if (pick[i]) btn(pick[i], () => { pick.splice(i, 1); draw(); }, "", slot); });
+    const grid = el("div", "", "opt-grid", stage);
+    pool.filter(s => !pick.includes(s)).forEach(s => btn(s, () => { if (pick.length < 3) { pick.push(s); draw(); } }, "", grid));
+    if (msg) el("p", msg, "bad", stage);
+    if (pick.length === 3) {
+      btn("📨 Send", () => {
+        if (pick.every((s, i) => s === t.order[i])) { awardXP(15); stage.innerHTML = ""; el("p", "Sent!", "big", stage); el("p", t.order.join(" "), "", stage); el("p", t.why, "muted", stage); btn("Next", () => { idx++; load(); }, "primary", stage); }
+        else { sfx("bad"); draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order."); }
+      }, "primary", stage);
+    }
+  };
+  load();
 }
 
 function runWritingStudio() {
- if (activeMode === "attack") {
- return runQuiz({ items: poolForGame("writing-studio"), heartsStart: heartsForDiff(), label: "Writing Studio · Time Attack" });
- }
- clearTimers();
- elapsedSecs = 0;
- elapsedTimer = setInterval(() => {
- elapsedSecs++;
- const tEl = $("stage").querySelector("[data-timer]");
- if (tEl) tEl.textContent = fmtTime(elapsedSecs);
- }, 1000);
+  if (activeMode === "attack") return runQuiz({ items: poolForGame("writing-studio"), heartsStart: heartsForDiff(), label: "Writing Studio · Time Attack" });
+  clearTimers(); elapsedSecs = 0;
+  elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
+  const units = D.fixBuild || [], prompts = D.writingStudio || [], wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
 
- const units = D.fixBuild || [];
- const prompts = D.writingStudio || [];
- const wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
+  const pickUnit = () => {
+    const stage = $("stage"); stage.innerHTML = "";
+    if (!units.length) {
+      const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)] || ["A2", "Draft", "Write a short paragraph."];
+      el("div", "", "stat", stage).innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+      el("h2", title, "", stage); el("p", task, "", stage); el("textarea", "", "", stage).placeholder = "Start writing your draft here...";
+      btn("Another prompt", pickUnit, "", stage); return;
+    }
+    const u = units[Math.floor(Math.random() * units.length)];
+    let fixIdx = 0, fixedCount = 0, extraCleared = false, modelShown = false, showDiff = true;
+    const fixedLog = [];
 
- const pickUnit = () => {
- const stage = $("stage");
- stage.innerHTML = "";
+    const appendSentenceDiff = (parent, before, weak, after, better) => {
+      const row = el("div", "", "diff-row", parent);
+      if (before) el("span", before, "", row);
+      if (showDiff) { el("span", weak, "diff-old", row); el("span", better, "diff-new", row); }
+      else el("span", better, "ref-fix", row);
+      if (after) el("span", after, "", row);
+    };
 
- if (!units.length) {
- const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)] || ["A2", "Draft", "Write a short paragraph."];
- el("div", "", "stat", stage).innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
- el("h2", title, "", stage);
- el("p", task, "", stage);
- const ta = el("textarea", "", "", stage);
- ta.placeholder = "Start writing your draft here...";
- btn("Another prompt", pickUnit, "", stage);
- return;
- }
+    const render = (msg = "", msgCls = "bad") => {
+      stage.innerHTML = "";
+      el("div", "", "stat", stage).innerHTML = `${u.level} · Fix & Build · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span> · Fixes ${fixedCount}/${u.fixes.length}`;
+      el("h2", u.title, "", stage);
 
- const u = units[Math.floor(Math.random() * units.length)];
- let fixIdx = 0, fixedCount = 0, extraCleared = false, modelShown = false, showDiff = true;
- const fixedLog = [];
+      const s1 = el("div", "", "slot", stage);
+      const s1Head = el("div", "", "ref-meta", s1);
+      el("strong", "Step 1: Fix the weak spots", "", s1Head);
+      const diffBtn = btn(showDiff ? "Hide diff" : "Before / After", () => { showDiff = !showDiff; render(msg, msgCls); }, "", s1Head);
+      diffBtn.style.padding = "4px 10px"; diffBtn.style.fontSize = "0.82rem";
 
- const appendSentenceDiff = (parent, before, weak, after, better, compact = false) => {
- const row = el("div", "", "diff-row", parent);
- if (before) el("span", before, "", row);
- if (showDiff) {
- el("span", weak, "diff-old", row);
- el("span", better, "diff-new", row);
- } else {
- el("span", better, "ref-fix", row);
- }
- if (after) el("span", after, "", row);
- if (compact) el("small", "", "muted", parent);
- };
+      if (fixedLog.length) {
+        const doneBox = el("div", "", "ref-pair", s1);
+        fixedLog.forEach(([before, weak, after, better]) => appendSentenceDiff(doneBox, "✓ " + before, weak, after, better));
+      }
+      if (fixIdx < u.fixes.length) {
+        const [before, weak, after, better, wrong, why] = u.fixes[fixIdx];
+        const curBox = el("div", "", "ref-pair", s1);
+        appendSentenceDiff(curBox, before, weak, after, better);
+        el("p", "Pick the cleaner replacement:", "muted", s1);
+        const grid = el("div", "", "opt-grid", s1);
+        shuf([better, wrong]).forEach(choice => btn(choice, () => {
+          if (choice === better) { fixedLog.push([before, weak, after, better]); fixedCount++; fixIdx++; render(`Fixed! ${why}`, "ref-fix"); }
+          else { sfx("bad"); render(`Not quite — ${why}`, "bad"); }
+        }, "", grid));
+      } else el("p", "All 3 weak spots fixed.", "ref-fix", s1);
 
- const render = (msg = "", msgCls = "bad") => {
- stage.innerHTML = "";
- const stat = el("div", "", "stat", stage);
- stat.innerHTML = `${u.level} · Fix & Build · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span> · Fixes ${fixedCount}/${u.fixes.length}`;
- el("h2", u.title, "", stage);
+      const s2 = el("div", "", "slot", stage);
+      el("strong", "Step 2: Spot the off-topic sentence", "", s2);
+      if (!extraCleared) {
+        el("p", "Which sentence does NOT belong in the model paragraph?", "muted", s2);
+        const grid = el("div", "", "opt-grid", s2);
+        shuf([...u.para, u.extra]).forEach(line => btn(line, () => {
+          if (line === u.extra) { extraCleared = true; awardXP(15); render("Removed the off-topic sentence. Here is the clean paragraph.", "ref-fix"); }
+          else { sfx("bad"); render("That sentence actually supports the paragraph.", "bad"); }
+        }, "", grid));
+      } else {
+        el("p", u.para.join(" "), "", s2);
+        el("p", `Removed intruder: "${u.extra}"`, "muted", s2);
+      }
 
- const s1 = el("div", "", "slot", stage);
- const s1Head = el("div", "", "ref-meta", s1);
- el("strong", "Step 1: Fix the weak spots", "", s1Head);
- const diffBtn = btn(showDiff ? "Hide diff" : "Before / After", () => {
- showDiff = !showDiff;
- render(msg, msgCls);
- }, "", s1Head);
- diffBtn.style.padding = "4px 10px";
- diffBtn.style.fontSize = "0.82rem";
+      const s3 = el("div", "", "slot", stage);
+      el("strong", "Step 3: Build your version", "", s3);
+      el("p", u.ask, "", s3);
+      const ta = el("textarea", "", "", s3);
+      ta.placeholder = `Try adding a sentence like: "${u.model}"`;
+      const goal = el("p", `Target: about ${wordGoal} words (0 written)`, "muted", s3);
+      const fb = el("p", "", "", s3);
+      ta.oninput = () => { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; goal.textContent = `Target: about ${wordGoal} words (${n} written)`; };
 
- if (fixedLog.length) {
- const doneBox = el("div", "", "ref-pair", s1);
- fixedLog.forEach(([before, weak, after, better]) => {
- appendSentenceDiff(doneBox, "✓ " + before, weak, after, better);
- });
- }
+      const row = el("div", "", "row", s3);
+      btn("Check draft", () => {
+        const v = ta.value.trim(), words = v ? v.split(/\s+/).length : 0;
+        if (!v) { fb.textContent = "Write a draft first so we can check it."; fb.className = "bad"; return; }
+        const checksHit = [/[.!?]$/.test(v), /\b(for example|for instance|however|therefore|moreover|in addition|although)\b/i.test(v), words >= Math.min(25, Math.round(wordGoal * 0.4))].filter(Boolean).length;
+        fb.className = "";
+        fb.textContent = `${words} words · ${checksHit}/3 structure signals detected` + (words < wordGoal ? ` (aim for ~${wordGoal}).` : " · Goal met!");
+        if (words >= wordGoal && !ta.dataset.awarded) { ta.dataset.awarded = "1"; awardXP(30); }
+      }, "primary", row);
+      btn(modelShown ? "Hide model answer" : "Show model answer", () => { modelShown = !modelShown; render(msg, msgCls); }, "", row);
+      btn("Another topic", pickUnit, "", row);
 
- if (fixIdx < u.fixes.length) {
- const [before, weak, after, better, wrong, why] = u.fixes[fixIdx];
- const curBox = el("div", "", "ref-pair", s1);
- appendSentenceDiff(curBox, before, weak, after, better);
- el("p", "Pick the cleaner replacement:", "muted", s1);
- const grid = el("div", "", "opt-grid", s1);
- shuf([better, wrong]).forEach(choice => {
- btn(choice, () => {
- if (choice === better) {
- fixedLog.push([before, weak, after, better]);
- fixedCount++;
- fixIdx++;
- render(`Fixed! ${why}`, "ref-fix");
- } else {
- sfx("bad");
- render(`Not quite — ${why}`, "bad");
- }
- }, "", grid);
- });
- } else {
- el("p", "All 3 weak spots fixed.", "ref-fix", s1);
- }
-
- const s2 = el("div", "", "slot", stage);
- el("strong", "Step 2: Spot the off-topic sentence", "", s2);
- if (!extraCleared) {
- el("p", "Which sentence does NOT belong in the model paragraph?", "muted", s2);
- const grid = el("div", "", "opt-grid", s2);
- shuf([...u.para, u.extra]).forEach(line => {
- btn(line, () => {
- if (line === u.extra) {
- extraCleared = true;
- awardXP(15);
- render("Removed the off-topic sentence. Here is the clean paragraph.", "ref-fix");
- } else {
- sfx("bad");
- render("That sentence actually supports the paragraph.", "bad");
- }
- }, "", grid);
- });
- } else {
- el("p", u.para.join(" "), "", s2);
- el("p", `Removed intruder: "${u.extra}"`, "muted", s2);
- }
-
- const s3 = el("div", "", "slot", stage);
- el("strong", "Step 3: Build your version", "", s3);
- el("p", u.ask, "", s3);
- const ta = el("textarea", "", "", s3);
- ta.placeholder = `Try adding a sentence like: "${u.model}"`;
- const goal = el("p", `Target: about ${wordGoal} words (0 written)`, "muted", s3);
- const fb = el("p", "", "", s3);
- ta.oninput = () => {
- const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
- goal.textContent = `Target: about ${wordGoal} words (${n} written)`;
- };
-
- const row = el("div", "", "row", s3);
- btn("Check draft", () => {
- const v = ta.value.trim();
- const words = v ? v.split(/\s+/).length : 0;
- if (!v) { fb.textContent = "Write a draft first so we can check it."; fb.className = "bad"; return; }
- const checksHit = [
- /[.!?]$/.test(v),
- /\b(for example|for instance|however|therefore|moreover|in addition|although)\b/i.test(v),
- words >= Math.min(25, Math.round(wordGoal * 0.4))
- ].filter(Boolean).length;
- fb.className = "";
- fb.textContent = `${words} words · ${checksHit}/3 structure signals detected` + (words < wordGoal ? ` (aim for ~${wordGoal}).` : " · Goal met!");
- if (words >= wordGoal && !ta.dataset.awarded) { ta.dataset.awarded = "1"; awardXP(30); }
- }, "primary", row);
-
- const modelBtn = btn(modelShown ? "Hide model answer" : "Show model answer", () => {
- modelShown = !modelShown;
- render(msg, msgCls);
- }, "", row);
- modelBtn.type = "button";
-
- btn("Another topic", pickUnit, "", row);
-
- if (modelShown) {
- const box = el("div", "", "ref-pair", s3);
- el("span", `Model sentence to add: ${u.model}`, "ref-fix", box);
- el("span", `Full model paragraph: ${u.para.join(" ")}`, "muted", box);
- u.checks.forEach(c => el("small", `• ${c}`, "muted", box));
- }
-
- if (msg) el("p", msg, msgCls, stage);
- };
-
- render();
- };
- pickUnit();
+      if (modelShown) {
+        const box = el("div", "", "ref-pair", s3);
+        el("span", `Model sentence to add: ${u.model}`, "ref-fix", box);
+        el("span", `Full model paragraph: ${u.para.join(" ")}`, "muted", box);
+        u.checks.forEach(c => el("small", `• ${c}`, "muted", box));
+      }
+      if (msg) el("p", msg, msgCls, stage);
+    };
+    render();
+  };
+  pickUnit();
 }
-const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
+
 const GAMES = [
- { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Formal to phrasal.", run: runWordTwins },
- { id: "sentence-rescue", title: "Sentence Rescue", lane: "lexis", laneLabel: "Flow", blurb: "Linkers and flow.", run: runSentenceRescue },
- { id: "grammar-drill", title: "Grammar Drill", lane: "grammar", laneLabel: "Grammar", blurb: "TOEFL structure drills.", run: runGrammarDrill },
- { id: "paragraph-desk", title: "Paragraph Desk", lane: "discourse", laneLabel: "Structure", blurb: "Order and trim.", run: runParagraphDesk },
- { id: "evidence-hunter", title: "Evidence Hunter", lane: "discourse", laneLabel: "Reading", blurb: "Spot the proof.", run: runEvidenceHunter },
- { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "A1–C1 drafts.", run: runWritingStudio },
- { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Travel replies.", run: runSurvivalTrip },
- { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Word families.", run: runFormLab },
- { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "12 Azar tenses.", run: runTenseLab }
+  { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Formal to phrasal.", run: runWordTwins },
+  { id: "sentence-rescue", title: "Sentence Rescue", lane: "lexis", laneLabel: "Flow", blurb: "Linkers and flow.", run: runSentenceRescue },
+  { id: "grammar-drill", title: "Grammar Drill", lane: "grammar", laneLabel: "Grammar", blurb: "TOEFL structure drills.", run: runGrammarDrill },
+  { id: "paragraph-desk", title: "Paragraph Desk", lane: "discourse", laneLabel: "Structure", blurb: "Order and trim.", run: runParagraphDesk },
+  { id: "evidence-hunter", title: "Evidence Hunter", lane: "discourse", laneLabel: "Reading", blurb: "Spot the proof.", run: runEvidenceHunter },
+  { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "A1–C1 drafts.", run: runWritingStudio },
+  { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Travel replies.", run: runSurvivalTrip },
+  { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Word families.", run: runFormLab },
+  { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "12 Azar tenses.", run: runTenseLab }
 ];
 
 function renderHomeList() {
- const list = $("gameList");
- list.innerHTML = "";
- const vaultItems = getVaultItems();
- if (vaultItems.length) {
- const li = el("li", "", "", list);
- li.dataset.lane = "vault";
- const b = el("button", "", "", li);
- b.type = "button";
- el("strong", "🧩 Fix My Weak Spots", "", b); el("span", "Clear misses twice.", "", b); el("em", vaultItems.length + " queued", "", b);
- b.onclick = () => {
- clearTimers();
- activeGameId = "weak-spots";
- activeMode = "standard";
- activeDiff = "normal";
- $("activeTitle").textContent = "Weak-Spot Vault";
- $("xpToast").textContent = "";
- $("homeView").hidden = true;
- $("floatControls").hidden = true;
- $("playView").hidden = false;
- $("difficultyView").hidden = true;
- $("stage").hidden = false;
- runQuiz({ items: vaultItems, heartsStart: heartsForDiff(), label: "Weak-Spot Vault", isRetry: true });
- const hintWrap = el("div", "", "", $("stage"));
- vaultItems.slice(0, 2).forEach(item => renderLessonCard(item, hintWrap, true));
- };
- }
- GAMES.forEach(g => {
- const li = el("li", "", "", list);
- li.dataset.lane = g.lane || "grammar";
- const b = el("button", "", "", li);
- b.type = "button";
- const xp = passport.games[g.id] || 0;
- const bestStd = (passport.bests && passport.bests[`${g.id}:standard:${activeDiff}`]) || 0;
- const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
- const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
- const top = el("div", "", "", b);
- el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
- el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
- b.onclick = () => {
- clearTimers();
- activeGameId = g.id;
- activeMode = "standard";
- $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
- const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
- if (typeBtn) typeBtn.style.display = g.id === "word-twins" ? "" : "none";
- $("activeTitle").textContent = g.title;
- $("xpToast").textContent = "";
- $("homeView").hidden = true;
- $("floatControls").hidden = true;
- $("playView").hidden = false;
- $("difficultyView").hidden = false;
- $("stage").hidden = true;
- };
- });
+  const list = $("gameList"); list.innerHTML = "";
+  const vaultItems = getVaultItems();
+  if (vaultItems.length) {
+    const li = el("li", "", "", list); li.dataset.lane = "vault";
+    const b = el("button", "", "", li); b.type = "button";
+    el("strong", "🧩 Fix My Weak Spots", "", b); el("span", "Clear misses twice.", "", b); el("em", vaultItems.length + " queued", "", b);
+    b.onclick = () => {
+      clearTimers(); activeGameId = "weak-spots"; activeMode = "standard"; activeDiff = "normal";
+      $("activeTitle").textContent = "Weak-Spot Vault"; $("xpToast").textContent = "";
+      $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
+      $("difficultyView").hidden = true; $("stage").hidden = false;
+      runQuiz({ items: vaultItems, heartsStart: heartsForDiff(), label: "Weak-Spot Vault", isRetry: true });
+      const hintWrap = el("div", "", "", $("stage"));
+      vaultItems.slice(0, 2).forEach(item => renderLessonCard(item, hintWrap, true));
+    };
+  }
+  GAMES.forEach(g => {
+    const li = el("li", "", "", list); li.dataset.lane = g.lane || "grammar";
+    const b = el("button", "", "", li); b.type = "button";
+    const xp = passport.games[g.id] || 0;
+    const bestStd = (passport.bests && passport.bests[`${g.id}:standard:${activeDiff}`]) || 0;
+    const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
+    const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
+    const top = el("div", "", "", b);
+    el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
+    el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
+    b.onclick = () => {
+      clearTimers(); activeGameId = g.id; activeMode = "standard";
+      $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
+      const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
+      if (typeBtn) typeBtn.style.display = g.id === "word-twins" ? "" : "none";
+      $("activeTitle").textContent = g.title; $("xpToast").textContent = "";
+      $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
+      $("difficultyView").hidden = false; $("stage").hidden = true;
+    };
+  });
 }
 
-$("backHome").onclick = () => {
- clearTimers();
- activeGameId = null;
- $("playView").hidden = true;
- $("homeView").hidden = false;
- $("floatControls").hidden = false;
- renderPassport();
- renderHomeList();
-};
-
-$("modePicker").addEventListener("click", e => {
- const m = e.target.closest("[data-mode]");
- if (!m) return;
- activeMode = m.dataset.mode;
- $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m));
-});
-
+$("backHome").onclick = () => { clearTimers(); activeGameId = null; $("playView").hidden = true; $("homeView").hidden = false; $("floatControls").hidden = false; renderPassport(); renderHomeList(); };
+$("modePicker").addEventListener("click", e => { const m = e.target.closest("[data-mode]"); if (!m) return; activeMode = m.dataset.mode; $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m)); });
 $("difficultyView").addEventListener("click", e => {
- const b = e.target.closest("[data-diff]");
- if (!b) return;
- activeDiff = b.dataset.diff;
- if (activeMode === "typeit" && activeGameId !== "word-twins") activeMode = "standard";
- const g = GAMES.find(x => x.id === activeGameId);
- if (!g) return;
- $("difficultyView").hidden = true;
- $("stage").hidden = false;
- g.run();
+  const b = e.target.closest("[data-diff]"); if (!b) return;
+  activeDiff = b.dataset.diff;
+  if (activeMode === "typeit" && activeGameId !== "word-twins") activeMode = "standard";
+  const g = GAMES.find(x => x.id === activeGameId); if (!g) return;
+  $("difficultyView").hidden = true; $("stage").hidden = false; g.run();
 });
-
-if ($("diffRecordsBtn")) {
- $("diffRecordsBtn").onclick = () => {
- $("difficultyView").hidden = true;
- $("stage").hidden = false;
- showGrammarRecords();
- };
-}
+if ($("diffRecordsBtn")) $("diffRecordsBtn").onclick = () => { $("difficultyView").hidden = true; $("stage").hidden = false; showGrammarRecords(); };
 
 renderPassport();
 renderHomeList();
