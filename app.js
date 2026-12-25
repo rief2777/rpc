@@ -23,6 +23,21 @@ const btn = (text, fn, cls = "", parent = $("stage")) => {
   return b;
 };
 
+/* ===== SESSION CAPS (A.2) ===== */
+const SESSION_CAPS = {
+  "word-twins": 10,
+  "sentence-rescue": 10,
+  "grammar-drill": 10,
+  "form-lab": 10,
+  "survival-trip": 10,
+  "tense-lab": 10,
+  "evidence-hunter": 6,
+  "paragraph-desk": 6,
+  "writing-studio": 2
+};
+const DEFAULT_CAP = 10;
+const getSessionCap = id => SESSION_CAPS[id] || DEFAULT_CAP;
+
 /* ----- Theme ----- */
 const THEME_KEY = "riefcourse-theme";
 function applyTheme(t) {
@@ -377,7 +392,13 @@ function poolForGame(id) {
 function runQuiz({ items, heartsStart, label, isRetry = false }) {
   clearTimers();
   const stage = $("stage"), isAttack = activeMode === "attack", isType = activeMode === "typeit";
-  let list = isRetry ? [...items] : shuf(items), idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
+  
+  // Apply session cap (A.2 / D.12) & shuffle (C.8)
+  const cap = getSessionCap(activeGameId);
+  const cappedItems = items.length > cap ? items.slice(0, cap) : [...items];
+  let list = isRetry ? [...cappedItems] : shuf(cappedItems);
+  
+  let idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
   elapsedSecs = 0;
 
   const finish = reason => {
@@ -386,25 +407,31 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     const isNewBest = !isRetry && recordBest(bestKey, score);
     const bestVal = (passport.bests && passport.bests[bestKey]) || score;
     stage.innerHTML = "";
+    
+    // B.5 Session Summary
     el("p", reason, "big", stage);
     el("p", `Score: ${score}${isAttack ? " points" : " / " + list.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
+    
     if (missed.length) {
       const seen = new Set();
       missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seen.has(c)) return false; seen.add(c); return true; })
         .slice(0, 3).forEach(m => renderLessonCard(m, stage, true));
       btn(`Retry missed (${missed.length})`, () => runQuiz({ items: missed, heartsStart: heartsForDiff(), label: label + " · Review", isRetry: true }), "primary", stage);
     }
+    
     const shareText = [
       `Riefcourse Proficiency Corner — ${label}`,
       `Mode: ${isAttack ? "Time Attack" : isType ? "Type It" : "Standard"} (${activeDiff})`,
       `Score: ${score}${isAttack ? " pts" : " / " + list.length} · Best: ${bestVal} · Time: ${fmtTime(elapsedSecs)}`,
       `Passport: Lv.${Math.floor(passport.xp / 100) + 1} (${passport.xp} XP · 🔥${passport.bestStreak || 0})`
     ].join("\n");
+    
     const copyBtn = btn("Copy score", () => copyText(shareText, copyBtn), "", stage);
     if (activeGameId === "grammar-drill" || activeGameId === "tense-lab") btn("📘 Grammar records", showGrammarRecords, "", stage);
     btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
   };
 
+  // ... (Rest of runQuiz unchanged, except list is already capped)
   if (isAttack) {
     sessionTimer = setInterval(() => {
       left--;
@@ -429,7 +456,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     stage.innerHTML = "";
     if (!isAttack && (hearts <= 0 || idx >= list.length)) return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
     if (isAttack && hearts <= 0) return finish("Out of hearts!");
-    if (isAttack && idx >= list.length) { list = shuf(items); idx = 0; }
+    if (isAttack && idx >= list.length) { list = shuf(cappedItems); idx = 0; }
     if (isAttack) left = attackSecondsForDiff();
     const q = list[idx];
     el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · ${idx + 1}/${list.length}`;
@@ -480,7 +507,10 @@ function runEvidenceHunter() {
 
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
-  const targetCount = Math.min({ easy: 6, normal: 8, hard: 10 }[activeDiff] || 8, catBank.length);
+  
+  const cap = getSessionCap(activeGameId);
+  const targetCount = Math.min(cap, { easy: 4, normal: 6, hard: 8 }[activeDiff] || 6, catBank.length);
+  
   let theta = { easy: 1.0, normal: 1.4, hard: 1.8 }[activeDiff] || 1.4;
   const seenIds = [], history = [];
   let activeCase = ehPickNext(catBank, seenIds, theta), step1Correct = false;
@@ -559,12 +589,17 @@ function runParagraphDesk() {
   if (activeMode === "attack") return runQuiz({ items: poolForGame("paragraph-desk"), heartsStart: heartsForDiff(), label: "Paragraph Desk · Time Attack" });
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
-  const tasks = D.paragraphDesk || [];
+  
+  // Apply session cap (A.2 / C.8)
+  const cap = getSessionCap(activeGameId);
+  const allTasks = D.paragraphDesk || [];
+  const tasks = shuf([...allTasks]).slice(0, cap);
+  
   let idx = 0, pick = [], pool = [];
   const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
   const draw = (msg = "") => {
     const stage = $("stage"); stage.innerHTML = "";
-    if (idx >= tasks.length) { clearTimers(); sfx("stamp"); el("p", "All messages sent!", "big", stage); el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage); btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage); return; }
+    if (idx >= tasks.length) { clearTimers(); sfx("stamp"); el("p", "Session complete!", "big", stage); el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage); btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage); return; }
     const t = tasks[idx];
     el("div", "", "stat", stage).innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
     el("p", t.task, "big", stage);
@@ -575,7 +610,7 @@ function runParagraphDesk() {
     if (msg) el("p", msg, "bad", stage);
     if (pick.length === 3) {
       btn("📨 Send", () => {
-        if (pick.every((s, i) => s === t.order[i])) { awardXP(15); stage.innerHTML = ""; el("p", "Sent!", "big", stage); el("p", t.order.join(" "), "", stage); el("p", t.why, "muted", stage); btn("Next", () => { idx++; load(); }, "primary", stage); }
+        if (pick.every((s, i) => s === t.order[i])) { awardXP(15); stage.innerHTML = ""; el("p", "Sent!", "big", stage); el("p", t.order.join(" "), "", stage); el("p", t.why, "muted", stage); btn(idx + 1 < tasks.length ? "Next" : "See results", () => { idx++; idx < tasks.length ? load() : draw(); }, "primary", stage); }
         else { sfx("bad"); draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order."); }
       }, "primary", stage);
     }
@@ -588,14 +623,22 @@ function runWritingStudio() {
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
   const units = D.fixBuild || [], prompts = D.writingStudio || [], wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
+  let sessionCount = 0;
+  const cap = getSessionCap(activeGameId);
 
   const pickUnit = () => {
+    if (sessionCount >= cap) {
+      const stage = $("stage"); stage.innerHTML = "";
+      el("p", "Session complete!", "big", stage);
+      btn("Play again", () => { sessionCount = 0; pickUnit(); }, "primary", stage);
+      return;
+    }
     const stage = $("stage"); stage.innerHTML = "";
     if (!units.length) {
       const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)] || ["A2", "Draft", "Write a short paragraph."];
       el("div", "", "stat", stage).innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
       el("h2", title, "", stage); el("p", task, "", stage); el("textarea", "", "", stage).placeholder = "Start writing your draft here...";
-      btn("Another prompt", pickUnit, "", stage); return;
+      btn("Another prompt", () => { sessionCount++; pickUnit(); }, "", stage); return;
     }
     const u = units[Math.floor(Math.random() * units.length)];
     let fixIdx = 0, fixedCount = 0, extraCleared = false, modelShown = false, showDiff = true;
@@ -669,7 +712,7 @@ function runWritingStudio() {
         if (words >= wordGoal && !ta.dataset.awarded) { ta.dataset.awarded = "1"; awardXP(30); }
       }, "primary", row);
       btn(modelShown ? "Hide model answer" : "Show model answer", () => { modelShown = !modelShown; render(msg, msgCls); }, "", row);
-      btn("Another topic", pickUnit, "", row);
+      btn("Another topic", () => { sessionCount++; pickUnit(); }, "", row);
 
       if (modelShown) {
         const box = el("div", "", "ref-pair", s3);
