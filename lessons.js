@@ -15,8 +15,8 @@ window.LESSON_BANK = {
       "Ask: Which event finished first on a timeline?"
     ],
     example: {
-      trap: "After she finished the test, she had gone home.",
-      fix: "By the time she arrived, the train had left."
+      trap: "✗ After she finished the test, she had gone home.",
+      fix: "✓ By the time she arrived, the train had left."
     }
   },
   "T-02": {
@@ -30,8 +30,8 @@ window.LESSON_BANK = {
       "Check whether the focus is completion before that cutoff."
     ],
     example: {
-      trap: "By Friday, I finish the draft.",
-      fix: "By December, she will have finished all twelve tense modules."
+      trap: "✗ By Friday, I finish the draft.",
+      fix: "✓ By December, she will have finished all twelve tense modules."
     }
   },
   "T-03": {
@@ -45,8 +45,8 @@ window.LESSON_BANK = {
       "Open markers (so far, since April, ever) favor Present Perfect."
     ],
     example: {
-      trap: "I have seen that film last night.",
-      fix: "We published the rubric two days before the exam."
+      trap: "✗ I have seen that film last night.",
+      fix: "✓ We published the rubric two days before the exam."
     }
   },
   "T-04": {
@@ -60,8 +60,8 @@ window.LESSON_BANK = {
       "Contrast with Past Perfect when completion matters more than duration."
     ],
     example: {
-      trap: "She was tired because she studied all night.",
-      fix: "She had been revising for two hours before she took a break."
+      trap: "✗ She was tired because she studied all night.",
+      fix: "✓ She had been revising for two hours before she took a break."
     }
   },
   "T-05": {
@@ -75,8 +75,8 @@ window.LESSON_BANK = {
       "Remember 'think' is stative for opinions, active for deliberating."
     ],
     example: {
-      trap: "I am knowing the answer now.",
-      fix: "I know the answer now."
+      trap: "✗ I am knowing the answer now.",
+      fix: "✓ I know the answer now."
     }
   },
   "T-06": {
@@ -90,8 +90,8 @@ window.LESSON_BANK = {
       "Check whether the clause sets the boundary rather than the prediction."
     ],
     example: {
-      trap: "By the time the seminar will begin, we will be ready.",
-      fix: "By the time the seminar begins, the speakers will have finalised their slides."
+      trap: "✗ By the time the seminar will begin, we will be ready.",
+      fix: "✓ By the time the seminar begins, the speakers will have finalised their slides."
     }
   },
   "A-01": {
@@ -105,8 +105,8 @@ window.LESSON_BANK = {
       "Verify singular vs. plural on the true subject."
     ],
     example: {
-      trap: "The box of flashcards are missing.",
-      fix: "The dataset, along with the appendix charts, was verified twice."
+      trap: "✗ The box of flashcards are missing.",
+      fix: "✓ The dataset, along with the appendix charts, was verified twice."
     }
   },
   "A-02": {
@@ -120,8 +120,23 @@ window.LESSON_BANK = {
       "'The number of' means 'the count/rate' -> singular verb."
     ],
     example: {
-      trap: "The number of applicants are rising.",
-      fix: "The number of retakes has declined steadily over the term."
+      trap: "✗ The number of applicants are rising.",
+      fix: "✓ The number of retakes has declined steadily over the term."
+    }
+  },
+  "A-03": {
+    code: "A-03",
+    area: "Agreement & Determiners",
+    title: "Uncountables, 'Each', & Connectors",
+    rule: "Treat uncountable nouns ('news', 'information', 'advice') and 'each/every' distributive subjects as singular; never pair 'although' with 'but'.",
+    mistakeCue: "You matched the verb to a plural-looking noun ('news') or doubled up contrast markers.",
+    payAttentionTo: [
+      "Swap 'although' + 'but' into one contrast device.",
+      "Use 'much/little' for mass nouns; 'many/few' for countables."
+    ],
+    example: {
+      trap: "✗ Although he was tired, but he finished. / The news are surprising.",
+      fix: "✓ Although he was tired, he finished. / The news is surprising."
     }
   },
   "F-01": {
@@ -135,8 +150,8 @@ window.LESSON_BANK = {
       "Keep adverbs for how an action is performed (e.g., 'speak clearly')."
     ],
     example: {
-      trap: "The plan sounds differently now.",
-      fix: "The new policy sounds fair."
+      trap: "✗ The plan sounds differently now.",
+      fix: "✓ The new policy sounds fair."
     }
   },
   "F-02": {
@@ -150,8 +165,8 @@ window.LESSON_BANK = {
       "'To' or modals (will, must) usually point to a base verb."
     ],
     example: {
-      trap: "Lack of consistent slows down revision.",
-      fix: "Lack of consistency slows down revision."
+      trap: "✗ Lack of consistent slows down revision.",
+      fix: "✓ Lack of consistency slows down revision."
     }
   },
   "M-01": {
@@ -165,8 +180,8 @@ window.LESSON_BANK = {
       "Keep the verb uninflected regardless of subject number."
     ],
     example: {
-      trap: "The tutor insists he arrives early.",
-      fix: "It is essential that every candidate arrive on time."
+      trap: "✗ The tutor insists he arrives early.",
+      fix: "✓ It is essential that every candidate arrive on time."
     }
   },
   "I-01": {
@@ -180,8 +195,8 @@ window.LESSON_BANK = {
       "Use do-support (did/does) when there is no existing auxiliary."
     ],
     example: {
-      trap: "Never I have seen such a trick.",
-      fix: "Not only did she draft the essay, she also edited it twice."
+      trap: "✗ Never I have seen such a trick.",
+      fix: "✓ Not only did she draft the essay, she also edited it twice."
     }
   },
   "C-01": {
@@ -195,8 +210,68 @@ window.LESSON_BANK = {
       "Check whether the consequence is now ('would + V1') or earlier ('would have + V3')."
     ],
     example: {
-      trap: "If I studied harder, I would have passed.",
-      fix: "Had I seen the warning, I would have stayed home."
+      trap: "✗ If I studied harder, I would have passed.",
+      fix: "✓ Had I seen the warning, I would have stayed home."
+    }
+  },
+  "P-01": {
+    code: "P-01",
+    area: "Sentence Structure",
+    title: "Parallelism in Lists & Pairs",
+    rule: "Match grammatical forms across items joined by 'and', 'or', 'but', or correlative pairs ('not only... but also', 'both... and').",
+    mistakeCue: "You mixed a noun, a gerund (-ing), or an infinitive (to + verb) in the same list.",
+    payAttentionTo: [
+      "Check the word right after each connector.",
+      "Balance both sides of 'not only X, but also Y'."
+    ],
+    example: {
+      trap: "✗ He enjoys reading, writing, and to paint landscapes.",
+      fix: "✓ He enjoys reading, writing, and painting landscapes."
+    }
+  },
+  "V-01": {
+    code: "V-01",
+    area: "Voice & Participles",
+    title: "Active vs. Passive Participles",
+    rule: "Use '-ing' for what causes a feeling/action; use '-ed' / V3 for what receives it or in passive clauses.",
+    mistakeCue: "You wrote a base verb ('build', 'write') after 'was/were', or swapped '-ing' and '-ed' adjectives.",
+    payAttentionTo: [
+      "Ask: Does the subject do the action or receive it?",
+      "After modals ('must', 'should'), passive takes 'be + V3'."
+    ],
+    example: {
+      trap: "✗ The temple was build centuries ago. / The report was bored.",
+      fix: "✓ The temple was built centuries ago. / The report was boring."
+    }
+  },
+  "R-01": {
+    code: "R-01",
+    area: "Clauses",
+    title: "Relative Pronouns & Double Subjects",
+    rule: "Use 'whose' for possession, 'where' (or 'in which') for places, and never repeat the subject pronoun after 'who/which'.",
+    mistakeCue: "You added 'she/he/it' right after a relative pronoun, or used 'which' for a location.",
+    payAttentionTo: [
+      "Delete any extra pronoun before the main verb.",
+      "Use commas with non-defining clauses ('which', not 'that')."
+    ],
+    example: {
+      trap: "✗ Marie Curie, who she won two prizes, ... / The city which I was born...",
+      fix: "✓ Marie Curie, who won two prizes, ... / The city where I was born..."
+    }
+  },
+  "Q-01": {
+    code: "Q-01",
+    area: "Word Order",
+    title: "Embedded & Reported Questions",
+    rule: "Keep normal statement order (subject + verb) inside indirect questions; do not invert to 'do/did/was + subject'.",
+    mistakeCue: "You kept direct-question inversion after 'knows where', 'asked what', or 'can tell me'.",
+    payAttentionTo: [
+      "Spot lead-ins: 'No one knows...', 'She asked me...', 'Tell me...'.",
+      "Drop auxiliary 'do/does/did' unless emphatic."
+    ],
+    example: {
+      trap: "✗ She asked me what was I doing.",
+      fix: "✓ She asked me what I was doing."
     }
   },
   "PRAG-01": {
@@ -210,8 +285,8 @@ window.LESSON_BANK = {
       "Offer an alternative (async notes, another slot, or partial help)."
     ],
     example: {
-      trap: "Can't make it. Figure it out.",
-      fix: "I have a clash with client testing, so I cannot join live; I will leave notes in the doc."
+      trap: "✗ Can't make it. Figure it out.",
+      fix: "✓ I have a clash with client testing, so I cannot join live; I will leave notes in the doc."
     }
   },
   "PRAG-02": {
@@ -225,13 +300,25 @@ window.LESSON_BANK = {
       "State the exact issue and preferred fix in service or travel turns."
     ],
     example: {
-      trap: "Fix door. I am locked.",
-      fix: "Could you reactivate my room key for me, please?"
+      trap: "✗ Fix door. I am locked.",
+      fix: "✓ Could you reactivate my room key for me, please?"
     }
-  }
-};
-/* Baseline SFL Metafunction micro-lessons (appended to window.LESSON_BANK) */
-Object.assign(window.LESSON_BANK, {
+  },
+  "PRAG-03": {
+    code: "PRAG-03",
+    area: "Functional Grammar",
+    title: "Clear, Polite Requests & Clarifications",
+    rule: "Use 'Could you + base verb' or 'Would you mind + -ing' for requests, and state the concrete fix rather than a fragment.",
+    mistakeCue: "You stacked two prepositions ('with by'), used '-ing' after 'could you', or gave an abrupt command.",
+    payAttentionTo: [
+      "'Would you mind opening...?' -> 'Not at all' means yes, I will.",
+      "Pair a brief apology with one clear next step."
+    ],
+    example: {
+      trap: "✗ Can I pay with by card? / Could you calling a doctor?",
+      fix: "✓ Can I pay by card, please? / Could you call a doctor, please?"
+    }
+  },
   "SFL-ID-01": {
     code: "SFL-ID-01",
     area: "SFL · Ideational",
@@ -243,8 +330,8 @@ Object.assign(window.LESSON_BANK, {
       "Mental clauses involve sensing/cognition (know, prefer, notice); verbal clauses project speech."
     ],
     example: {
-      trap: "Treating 'The results seem clear' as a material action.",
-      fix: "Relational attributive: Carrier ('The results') + Process ('seem') + Attribute ('clear')."
+      trap: "✗ Treating 'The results seem clear' as a material action.",
+      fix: "✓ Relational attributive: Carrier ('The results') + Process ('seem') + Attribute ('clear')."
     }
   },
   "SFL-IP-01": {
@@ -258,8 +345,8 @@ Object.assign(window.LESSON_BANK, {
       "Soften directives with modalization/hedging when power distance is high."
     ],
     example: {
-      trap: "Send the revised deck now.",
-      fix: "Could you share the revised deck by noon if that works?"
+      trap: "✗ Send the revised deck now.",
+      fix: "✓ Could you share the revised deck by noon if that works?"
     }
   },
   "SFL-TX-01": {
@@ -273,8 +360,8 @@ Object.assign(window.LESSON_BANK, {
       "Textual Themes (however, moreover, by contrast) signal logical transitions."
     ],
     example: {
-      trap: "Drifting from transit emissions into a clock's accuracy mid-paragraph.",
-      fix: "Keep topical Themes anchored to the thesis or explicitly mark contrast/shift."
+      trap: "✗ Drifting from transit emissions into a clock's accuracy mid-paragraph.",
+      fix: "✓ Keep topical Themes anchored to the thesis or explicitly mark contrast/shift."
     }
   }
-});
+};
