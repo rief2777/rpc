@@ -33,21 +33,87 @@ const SESSION_CAPS = {
 const DEFAULT_CAP = 10;
 const getSessionCap = id => SESSION_CAPS[id] || DEFAULT_CAP;
 
-/* ===== CEFR LEVEL FILTER ===== */
+/* ===== CEFR LEVEL + PROGRESSION ===== */
 const LEVEL_KEY = "riefcourse-level";
+const UNLOCK_KEY = "riefcourse-teacher-unlocked";
+const CLEAR_MODES_REQUIRED = 2;
+const CLEAR_PCT = 0.8;
 const LEVELS = ["All", "A1-A2", "B1-B2", "C1-C2"];
 let activeLevel = "All";
+let teacherUnlocked = false;
 try {
   const saved = localStorage.getItem(LEVEL_KEY);
   if (saved && LEVELS.includes(saved)) activeLevel = saved;
+  teacherUnlocked = localStorage.getItem(UNLOCK_KEY) === "1";
 } catch (e) {}
+
+function clearCountForLevel(level) {
+  const map = passport.levelBests || {};
+  let count = 0;
+  Object.entries(map).forEach(([k, pct]) => {
+    const [lvl, mode] = k.split("::");
+    if (lvl === level && pct >= CLEAR_PCT && mode !== "quick-play") count++;
+  });
+  return count;
+}
+
+function isLevelUnlocked(level) {
+  if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
+  if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
+  if (level === "C1-C2") return clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
+  return false;
+}
+
+function recordLevelPerformance(level, gameId, score, total) {
+  if (!level || level === "All" || level === "mixed" || !total) return;
+  const pct = score / total;
+  passport.levelBests = passport.levelBests || {};
+  const key = `${level}::${gameId}`;
+  const prev = passport.levelBests[key] || 0;
+  if (pct > prev) {
+    passport.levelBests[key] = pct;
+    savePassport();
+    if (pct >= CLEAR_PCT && gameId !== "quick-play") {
+      if (level === "A1-A2" && clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED && !(passport.unlockedNotice || []).includes("B1-B2")) {
+        passport.unlockedNotice = [...(passport.unlockedNotice || []), "B1-B2"];
+        savePassport();
+        sfx("stamp");
+        if ($("xpToast")) $("xpToast").textContent = "🎉 B1–B2 unlocked!";
+      }
+      if (level === "B1-B2" && clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED && !(passport.unlockedNotice || []).includes("C1-C2")) {
+        passport.unlockedNotice = [...(passport.unlockedNotice || []), "C1-C2"];
+        savePassport();
+        sfx("stamp");
+        if ($("xpToast")) $("xpToast").textContent = "🎉 C1–C2 unlocked!";
+      }
+    }
+  }
+}
+
+function toggleTeacherUnlock() {
+  teacherUnlocked = !teacherUnlocked;
+  try { localStorage.setItem(UNLOCK_KEY, teacherUnlocked ? "1" : "0"); } catch (e) {}
+  renderLevelFilter();
+  renderHomeList();
+  if ($("xpToast")) $("xpToast").textContent = teacherUnlocked ? "🔓 Teacher unlock active — all levels open" : "🔒 Teacher unlock removed";
+  sfx("stamp");
+}
 
 function renderLevelFilter() {
   const wrap = $("levelFilter");
   if (!wrap) return;
   wrap.innerHTML = "";
   LEVELS.forEach(level => {
-    const b = btn(level === "All" ? "All levels" : level, () => {
+    const unlocked = isLevelUnlocked(level);
+    const label = level === "All" ? "All levels" : (unlocked ? level : `🔒 ${level}`);
+    const b = btn(label, () => {
+      if (!unlocked) {
+        const need = level === "B1-B2"
+          ? `Clear A1–A2 in ${CLEAR_MODES_REQUIRED} modes at 80%+ (${clearCountForLevel("A1-A2")}/${CLEAR_MODES_REQUIRED}) to unlock.`
+          : `Clear B1–B2 in ${CLEAR_MODES_REQUIRED} modes at 80%+ (${clearCountForLevel("B1-B2")}/${CLEAR_MODES_REQUIRED}) to unlock.`;
+        if ($("xpToast")) $("xpToast").textContent = "🔒 " + need;
+        return;
+      }
       activeLevel = level;
       try { localStorage.setItem(LEVEL_KEY, level); } catch (e) {}
       renderLevelFilter();
@@ -55,6 +121,39 @@ function renderLevelFilter() {
     }, level === activeLevel ? "primary" : "", wrap);
     b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", String(level === activeLevel));
+    if (!unlocked) {
+      b.style.opacity = "0.55";
+      b.title = "Locked — clear previous level first";
+    }
+  });
+}
+
+/* Secret code #1: type "september" (keyboard / desktop / Bomb Party input) */
+let secretBuffer = "";
+document.addEventListener("keydown", e => {
+  if (e.key.length !== 1) return;
+  secretBuffer = (secretBuffer + e.key.toLowerCase()).slice(-20);
+  if (secretBuffer.endsWith("september")) {
+    secretBuffer = "";
+    toggleTeacherUnlock();
+  }
+});
+
+/* Secret code #2: tap the home title 5 times quickly (touch / phone) */
+let titleTapCount = 0, titleTapTimer = null;
+function bindTitleSecret() {
+  const h1 = document.querySelector("#homeView h1");
+  if (!h1 || h1.dataset.secretBound) return;
+  h1.dataset.secretBound = "1";
+  h1.addEventListener("click", () => {
+    titleTapCount++;
+    clearTimeout(titleTapTimer);
+    if (titleTapCount >= 5) {
+      titleTapCount = 0;
+      toggleTeacherUnlock();
+      return;
+    }
+    titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2500);
   });
 }
 
@@ -281,7 +380,7 @@ const FIRST_RUN_KEY = "riefcourse-seen";
 function vaultKeyFor(gameId, q) { return `${gameId || "misc"}::${q.prompt}::${q.answer}`; }
 const vaultKey = q => vaultKeyFor(activeGameId, q);
 
-let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
+let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {}, levelBests: {}, unlockedNotice: [] };
 try {
   const saved = JSON.parse(localStorage.getItem(PASS_KEY));
   if (saved && saved.games) {
@@ -292,7 +391,8 @@ try {
     });
     passport = {
       xp: saved.xp || 0, games: saved.games || {}, bests: saved.bests || {},
-      streak: saved.streak || 0, bestStreak: saved.bestStreak || 0, vault: migratedVault
+      streak: saved.streak || 0, bestStreak: saved.bestStreak || 0, vault: migratedVault,
+      levelBests: saved.levelBests || {}, unlockedNotice: saved.unlockedNotice || []
     };
   }
 } catch (e) {}
@@ -393,7 +493,9 @@ function renderPassport() {
           bests: maxMerge(passport.bests, parsed.bests),
           streak: Number(parsed.streak) || 0,
           bestStreak: Math.max(Number(parsed.bestStreak) || 0, passport.bestStreak || 0),
-          vault: { ...(passport.vault || {}), ...(parsed.vault || {}) }
+          vault: { ...(passport.vault || {}), ...(parsed.vault || {}) },
+          levelBests: { ...(passport.levelBests || {}), ...(parsed.levelBests || {}) },
+          unlockedNotice: parsed.unlockedNotice || passport.unlockedNotice || []
         };
         savePassport(); renderPassport(); renderHomeList();
       }
@@ -408,7 +510,7 @@ function renderPassport() {
   };
   $("resetPass").onclick = () => {
     if (card.dataset.sure) {
-      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {} };
+      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {}, levelBests: {}, unlockedNotice: [] };
       delete card.dataset.sure; savePassport(); renderPassport(); renderHomeList();
     } else {
       card.dataset.sure = "1"; $("resetPass").textContent = "Tap again to erase";
@@ -562,6 +664,9 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     const bestKey = `${activeGameId}:${activeMode}:${activeDiff}`;
     const isNewBest = !isRetry && recordBest(bestKey, score);
     const bestVal = (passport.bests && passport.bests[bestKey]) || score;
+    if (activeLevel !== "All" && activeGameId !== "quick-play") {
+      recordLevelPerformance(activeLevel, activeGameId, score, pool.length);
+    }
     stage.innerHTML = "";
     el("p", reason, "big", stage);
     el("p", `Estimated level: ${ehCefr(theta)} · Score: ${score}${isAttack ? " pts" : " / " + pool.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
@@ -687,6 +792,7 @@ function runEvidenceHunter() {
     const fullCount = history.filter(h => h.score === 1).length;
     const partialCount = history.filter(h => h.score > 0 && h.score < 1).length;
     recordBest(`evidence-hunter:cat:${activeDiff}`, fullCount);
+    if (activeLevel !== "All") recordLevelPerformance(activeLevel, "evidence-hunter", fullCount, history.length);
     el("p", `Session complete · Estimated level: ${ehCefr(theta)}`, "big", stage);
     el("p", `Full proofs: ${fullCount}/${history.length} · Partial: ${partialCount} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
     if (missed.length) {
@@ -1236,3 +1342,4 @@ try {
 renderLevelFilter();
 renderPassport();
 renderHomeList();
+bindTitleSecret();
