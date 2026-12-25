@@ -98,13 +98,19 @@ function lessonCodeFor(q) {
  if (text.includes("sfl ideational") || text.includes("transitivity") || text.includes("process")) return "SFL-ID-01";
  if (text.includes("sfl interpersonal") || text.includes("modality") || text.includes("mood")) return "SFL-IP-01";
  if (text.includes("sfl textual") || text.includes("theme")) return "SFL-TX-01";
+ if (text.includes("pay by card") || text.includes("say that again") || text.includes("call a doctor")) return "PRAG-03";
  if (activeGameId === "survival-trip") return text.includes("mind") || text.includes("reactivate") ? "PRAG-02" : "PRAG-01";
- if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("linking") ? "F-01" : "F-02";
+ if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("taste") || text.includes("linking") ? "F-01" : "F-02";
+ if (text.includes("parallel") || text.includes("list of") || text.includes("not only") || text.includes("to paint") || text.includes("improving")) return "P-01";
+ if (text.includes("passive") || text.includes("participle") || text.includes("build") || text.includes("wrote") || text.includes("boring")) return "V-01";
+ if (text.includes("whose") || text.includes("where") || text.includes("who she") || text.includes("non-defining")) return "R-01";
+ if (text.includes("embedded") || text.includes("reported") || text.includes("was i") || text.includes("statement order")) return "Q-01";
  if (text.includes("future perfect") || text.includes("will have")) return "T-02";
  if (text.includes("past perfect progressive") || text.includes("had been")) return "T-04";
  if (text.includes("past perfect") || text.includes("had left") || text.includes("had sold")) return "T-01";
  if (text.includes("present perfect")) return "T-03";
  if (text.includes("by the time") && text.includes("will")) return "T-06";
+ if (text.includes("news") || text.includes("each") || text.includes("although") || text.includes("uncountable")) return "A-03";
  if (text.includes("number of")) return "A-02";
  if (text.includes("head noun") || text.includes("along with") || text.includes("list of") || text.includes("each")) return "A-01";
  if (text.includes("subjunctive") || text.includes("essential that") || text.includes("demanded that")) return "M-01";
@@ -118,24 +124,89 @@ function renderLessonCard(q, parent, compact = false) {
  const entry = code ? L[code] : null;
  if (!entry) return;
  const box = el("div", "", "slot", parent);
-  el("strong", entry.title, "", box); el("p", entry.rule, "", box);
+ el("strong", `${entry.code} · ${entry.title}`, "", box);
+ el("p", entry.rule, "", box);
+ if (entry.example) {
+ el("p", `${entry.example.trap}  →  ${entry.example.fix}`, "muted", box);
+ }
+ if (!compact && entry.payAttentionTo?.length) {
+ el("p", "Check: " + entry.payAttentionTo[0], "muted", box);
+ }
 }
 
 function showGrammarRecords() {
  clearTimers();
  const stage = $("stage");
  stage.innerHTML = "";
- const recs = D.grammarRecords || [];
- el("h2", "Grammar Records", "", stage);
- el("p", "Quick diagnostic codes for tenses, agreement, mood, and inversion.", "muted", stage);
- if (!recs.length) {
- el("p", "No grammar records loaded yet.", "muted", stage);
- } else {
- recs.forEach(([code, area, rule, trap, fix]) => {
- const box = el("div", "", "slot", stage);
- el("strong", `${code} · ${area}: ${rule}`, "", box); el("p", "Trap: " + trap, "", box); el("p", "Fix: " + fix, "", box);
-    });
+
+ el("h2", "📘 Grammar Records & Quick Examples", "", stage);
+ el("p", "Browse clear-cut Trap vs. Fix examples before you play. Filter by topic or search a keyword.", "muted", stage);
+
+ const bankEntries = Object.values(window.LESSON_BANK || {});
+ const areas = ["All", ...new Set(bankEntries.map(e => e.area || "General"))];
+ let activeArea = "All";
+ let query = "";
+
+ const ctrl = el("div", "", "ref-controls", stage);
+ const searchInput = el("input", "", "", ctrl);
+ searchInput.type = "text";
+ searchInput.placeholder = "Search rule, trap, or keyword (e.g. passive, news, whose)…";
+ searchInput.setAttribute("aria-label", "Search grammar records");
+
+ const pills = el("div", "", "ref-pills", stage);
+ const listWrap = el("div", "", "", stage);
+
+ const renderList = () => {
+ listWrap.innerHTML = "";
+ const q = norm(query);
+ const filtered = bankEntries.filter(entry => {
+ const matchArea = activeArea === "All" || (entry.area || "General") === activeArea;
+ const hay = norm(`${entry.code} ${entry.area} ${entry.title} ${entry.rule} ${entry.example?.trap || ""} ${entry.example?.fix || ""}`);
+ const matchQ = !q || hay.includes(q);
+ return matchArea && matchQ;
+ });
+
+ if (!filtered.length) {
+ el("p", "No matching lessons found. Try another keyword or tap 'All'.", "muted", listWrap);
+ return;
  }
+
+ filtered.forEach(entry => {
+ const card = el("div", "", "ref-card", listWrap);
+ const meta = el("div", "", "ref-meta", card);
+ el("strong", `${entry.code} · ${entry.title}`, "", meta);
+ el("small", entry.area || "General", "lane-pill", meta);
+
+ el("p", entry.rule, "", card);
+
+ if (entry.example) {
+ const pair = el("div", "", "ref-pair", card);
+ el("span", entry.example.trap, "ref-trap", pair);
+ el("span", entry.example.fix, "ref-fix", pair);
+ }
+
+ if (entry.payAttentionTo?.length) {
+ el("p", "Watch for: " + entry.payAttentionTo.join(" · "), "muted", card);
+ }
+ });
+ };
+
+ areas.forEach(area => {
+ const b = btn(area, () => {
+ activeArea = area;
+ pills.querySelectorAll("button").forEach(x => x.classList.toggle("primary", x === b));
+ renderList();
+ }, area === "All" ? "primary" : "", pills);
+ });
+
+ searchInput.oninput = () => {
+ query = searchInput.value;
+ renderList();
+ };
+
+ renderList();
+
+ const row = el("div", "", "row", stage);
  btn("Back to game", () => {
  const g = GAMES.find(x => x.id === activeGameId);
  if (g) {
@@ -145,7 +216,8 @@ function showGrammarRecords() {
  } else {
  $("backHome").click();
  }
- }, "primary", stage);
+ }, "primary", row);
+ btn("← All games", () => $("backHome").click(), "", row);
 }
 
 /* ----- Learning Passport ----- */
@@ -275,12 +347,12 @@ function renderPassport() {
  ];
  const card = $("passportCard");
  card.innerHTML = "";
-  el("h2", "Your learning passport", "", card);
-  el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
-  el("p", badges.map(([label, ok]) => ok ? label : label + " (locked)").join("  ·  "), "muted", card);
-  const row = el("div", "", "row", card);
-  [["exportPass","Export"],["importPass","Import"],["recordsHomeBtn","📘 Grammar records"],["resetPass","Reset passport"]].forEach(([id,t]) => { btn(t, null, "", row).id = id; });
-  $("exportPass").onclick = () => {
+ el("h2", "Your learning passport", "", card);
+ el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
+ el("p", badges.map(([label, ok]) => ok ? label : label + " (locked)").join("  ·  "), "muted", card);
+ const row = el("div", "", "row", card);
+ [["exportPass","Export"],["importPass","Import"],["recordsHomeBtn","📘 Grammar records"],["resetPass","Reset passport"]].forEach(([id,t]) => { btn(t, null, "", row).id = id; });
+ $("exportPass").onclick = () => {
  const payload = JSON.stringify(passport);
  copyText(payload, $("exportPass"));
  };
@@ -678,8 +750,8 @@ function runWritingStudio() {
  const box = el("div", "", "slot", stage);
  box.id = "checklist";
  el("strong", "Revision checklist", "", box);
-      ["Does your opening answer the task?","Does every sentence support the main point?","Are your examples specific?","Have you checked spelling and punctuation?"].forEach(x => el("p", "• " + x, "", box));
-    }, "primary", row);
+ ["Does your opening answer the task?","Does every sentence support the main point?","Are your examples specific?","Have you checked spelling and punctuation?"].forEach(x => el("p", "• " + x, "", box));
+ }, "primary", row);
  btn("Another prompt", pickUnit, "", row);
  };
  pickUnit();
@@ -708,7 +780,7 @@ function renderHomeList() {
  const b = el("button", "", "", li);
  b.type = "button";
  el("strong", "🧩 Fix My Weak Spots", "", b); el("span", "Clear misses twice.", "", b); el("em", vaultItems.length + " queued", "", b);
-    b.onclick = () => {
+ b.onclick = () => {
  clearTimers();
  activeGameId = "weak-spots";
  activeMode = "standard";
@@ -735,9 +807,9 @@ function renderHomeList() {
  const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
  const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
  const top = el("div", "", "", b);
-    el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
-    el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
-    b.onclick = () => {
+ el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
+ el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
+ b.onclick = () => {
  clearTimers();
  activeGameId = g.id;
  activeMode = "standard";
@@ -783,6 +855,14 @@ $("difficultyView").addEventListener("click", e => {
  $("stage").hidden = false;
  g.run();
 });
+
+if ($("diffRecordsBtn")) {
+ $("diffRecordsBtn").onclick = () => {
+ $("difficultyView").hidden = true;
+ $("stage").hidden = false;
+ showGrammarRecords();
+ };
+}
 
 renderPassport();
 renderHomeList();
