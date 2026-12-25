@@ -27,7 +27,7 @@ const btn = (text, fn, cls = "", parent = $("stage")) => {
 const SESSION_CAPS = {
   "word-twins": 10, "sentence-rescue": 10, "grammar-drill": 10,
   "form-lab": 10, "survival-trip": 10, "tense-lab": 10,
-  "evidence-hunter": 6, "paragraph-desk": 6, "writing-studio": 2
+  "evidence-hunter": 6, "paragraph-desk": 6, "writing-studio": 2,
   "bomb-party": 999
 };
 const DEFAULT_CAP = 10;
@@ -63,45 +63,50 @@ const THEME_KEY = "riefcourse-theme";
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   const label = t === "dark" ? "☀️ Light" : "🌑 Dark";
-  $("homeThemeBtn").textContent = label;
-  $("barThemeBtn").textContent = label;
+  if ($("homeThemeBtn")) $("homeThemeBtn").textContent = label;
+  if ($("barThemeBtn")) $("barThemeBtn").textContent = label;
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
 }
 const toggleTheme = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-$("homeThemeBtn").onclick = toggleTheme;
-$("barThemeBtn").onclick = toggleTheme;
+if ($("homeThemeBtn")) $("homeThemeBtn").onclick = toggleTheme;
+if ($("barThemeBtn")) $("barThemeBtn").onclick = toggleTheme;
 try { applyTheme(localStorage.getItem(THEME_KEY) || "light"); } catch (e) { applyTheme("light"); }
 
 /* ----- Background Music & SFX ----- */
 const bgm = $("bgm");
 let musicOn = false;
-bgm.volume = 0.4;
-$("musicBtn").onclick = async () => {
-  if (!musicOn) {
-    try {
-      await bgm.play();
-      musicOn = true;
-      $("musicBtn").textContent = "🔊 Music On";
-      $("musicBtn").setAttribute("aria-pressed", "true");
-    } catch {
-      $("musicBtn").textContent = "⚠️ Audio unavailable";
+if (bgm) bgm.volume = 0.4;
+if ($("musicBtn")) {
+  $("musicBtn").onclick = async () => {
+    if (!bgm) return;
+    if (!musicOn) {
+      try {
+        await bgm.play();
+        musicOn = true;
+        $("musicBtn").textContent = "🔊 Music On";
+        $("musicBtn").setAttribute("aria-pressed", "true");
+      } catch {
+        $("musicBtn").textContent = "⚠️ Audio unavailable";
+      }
+    } else {
+      bgm.pause();
+      musicOn = false;
+      $("musicBtn").textContent = "🔇 Music Off";
+      $("musicBtn").setAttribute("aria-pressed", "false");
     }
-  } else {
-    bgm.pause();
-    musicOn = false;
-    $("musicBtn").textContent = "🔇 Music Off";
-    $("musicBtn").setAttribute("aria-pressed", "false");
-  }
-};
+  };
+}
 
 let sfxMuted = false, audioCtx;
 try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
-const updateSfxLabel = () => { $("sfxBtn").textContent = sfxMuted ? "🔕 SFX Off" : "🔔 SFX On"; };
-$("sfxBtn").onclick = () => {
-  sfxMuted = !sfxMuted;
-  try { localStorage.setItem("riefcourse-mute", sfxMuted ? "1" : "0"); } catch (e) {}
-  updateSfxLabel();
-};
+const updateSfxLabel = () => { if ($("sfxBtn")) $("sfxBtn").textContent = sfxMuted ? "🔕 SFX Off" : "🔔 SFX On"; };
+if ($("sfxBtn")) {
+  $("sfxBtn").onclick = () => {
+    sfxMuted = !sfxMuted;
+    try { localStorage.setItem("riefcourse-mute", sfxMuted ? "1" : "0"); } catch (e) {}
+    updateSfxLabel();
+  };
+}
 updateSfxLabel();
 
 function sfx(kind) {
@@ -276,7 +281,7 @@ function awardXP(amount = xpGain()) {
   passport.xp += total;
   passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
   savePassport();
-  $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP (${passport.streak}x)` : `+${amount} XP (${passport.streak}x)`;
+  if ($("xpToast")) $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP (${passport.streak}x)` : `+${amount} XP (${passport.streak}x)`;
   sfx("good");
 }
 function breakStreak() { passport.streak = 0; savePassport(); }
@@ -337,7 +342,7 @@ function renderPassport() {
   ];
   card.innerHTML = "";
   el("h2", "Your learning passport", "", card);
-  el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
+  el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 10 stamps`, "", card);
   el("p", badges.map(([label, ok]) => ok ? label : label + " (locked)").join("  ·  "), "muted", card);
   const row = el("div", "", "row", card);
   [["exportPass","Export"],["importPass","Import"],["recordsHomeBtn","📘 Grammar records"],["resetPass","Reset passport"]].forEach(([id,t]) => { btn(t, null, "", row).id = id; });
@@ -910,6 +915,7 @@ function runWritingStudio() {
   pickUnit();
 }
 
+/* ===== BOMB PARTY ===== */
 let BOMB_WORDS = null, BOMB_WORDS_LOADING = false;
 
 async function loadBombWords() {
@@ -936,7 +942,6 @@ function runBombParty() {
   clearTimers(); elapsedSecs = 0;
   stage.innerHTML = "";
 
-  // Load words once
   if (!BOMB_WORDS) {
     el("p", "Loading word list…", "big", stage);
     loadBombWords().then(set => {
@@ -964,89 +969,6 @@ function runBombParty() {
   let hearts = heartsStart, score = 0, streak = 0, bestStreak = 0, used = new Set();
   let currentCombo = null, timeLeft = secondsForDiff, timer = null;
   let toast = "";
-
-  const draw = () => {
-    stage.innerHTML = "";
-    el("div", "", "stat", stage).innerHTML =
-      `💣 Bomb Party · ⏱️ <span data-bomb-timer>${fmtTime(timeLeft)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · 🔥 Streak ${streak}`;
-
-    if (!currentCombo) {
-      const pool = bank.filter(b => !used.has(b.combo));
-      currentCombo = (pool.length ? shuf(pool) : shuf(bank))[0];
-      if (!pool.length) used = new Set();
-      used.add(currentCombo.combo);
-      timeLeft = secondsForDiff;
-      startCountdown();
-    }
-
-    const comboEl = el("p", currentCombo.combo, "big", stage);
-    comboEl.style.fontSize = "3rem";
-    comboEl.style.letterSpacing = "0.15em";
-    comboEl.style.textAlign = "center";
-    comboEl.style.margin = "20px 0";
-
-    el("p", "Type ANY valid English word containing these letters in order.", "muted", stage);
-
-    const input = el("input", "", "", stage);
-    input.type = "text";
-    input.placeholder = "Type your word, then press Enter…";
-    input.autocomplete = "off"; input.spellcheck = false;
-    input.style.fontSize = "1.2rem";
-    input.style.textAlign = "center";
-    setTimeout(() => input.focus(), 50);
-
-    if (toast) {
-      el("p", toast, "bad", stage);
-      toast = "";
-    }
-
-    const submit = () => {
-      const val = input.value.trim().toLowerCase().replace(/[^a-z]/g, "");
-      if (!val) return;
-
-      const comboLower = currentCombo.combo.toLowerCase();
-      const comboLength = currentCombo.combo.length;
-
-      // Minimum word length: must contain the combo at least, so combo length + 1
-      if (val.length < comboLength + 1) {
-        toast = `Word must be at least ${comboLength + 1} letters long.`;
-        draw(); return;
-      }
-
-      if (!val.includes(comboLower)) {
-        toast = `"${val}" does not contain "${comboLower}".`;
-        draw(); return;
-      }
-
-      if (!BOMB_WORDS.has(val)) {
-        toast = `"${val}" is not in the word list.`;
-        draw(); return;
-      }
-
-      // Success!
-      score++;
-      streak++;
-      if (streak > bestStreak) bestStreak = streak;
-      awardXP(5);
-      sfx("good");
-      currentCombo = null;
-      clearTimers();
-      draw();
-    };
-
-    input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
-    btn("Check", submit, "primary", stage);
-    btn("Give up (lose a heart)", () => {
-      hearts--;
-      streak = 0;
-      breakStreak();
-      sfx("bad");
-      currentCombo = null;
-      clearTimers();
-      if (hearts <= 0) finishBomb();
-      else draw();
-    }, "", stage);
-  };
 
   const startCountdown = () => {
     clearInterval(timer);
@@ -1084,6 +1006,87 @@ function runBombParty() {
     btn("Back to games", () => $("backHome").click(), "", stage);
   };
 
+  const draw = () => {
+    stage.innerHTML = "";
+    el("div", "", "stat", stage).innerHTML =
+      `💣 Bomb Party · ⏱️ <span data-bomb-timer>${fmtTime(timeLeft)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · 🔥 Streak ${streak}`;
+
+    if (!currentCombo) {
+      const pool = bank.filter(b => !used.has(b.combo));
+      if (!pool.length) used = new Set();
+      currentCombo = (pool.length ? shuf(pool) : shuf(bank))[0];
+      used.add(currentCombo.combo);
+      timeLeft = secondsForDiff;
+      startCountdown();
+    }
+
+    const comboEl = el("p", currentCombo.combo, "big", stage);
+    comboEl.style.fontSize = "3rem";
+    comboEl.style.letterSpacing = "0.15em";
+    comboEl.style.textAlign = "center";
+    comboEl.style.margin = "20px 0";
+
+    el("p", "Type ANY valid English word containing these letters in order.", "muted", stage);
+
+    const input = el("input", "", "", stage);
+    input.type = "text";
+    input.placeholder = "Type your word, then press Enter…";
+    input.autocomplete = "off"; input.spellcheck = false;
+    input.style.fontSize = "1.2rem";
+    input.style.textAlign = "center";
+    setTimeout(() => input.focus(), 50);
+
+    if (toast) {
+      el("p", toast, "bad", stage);
+      toast = "";
+    }
+
+    const submit = () => {
+      const val = input.value.trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (!val) return;
+
+      const comboLower = currentCombo.combo.toLowerCase();
+      const comboLength = currentCombo.combo.length;
+
+      if (val.length < comboLength + 1) {
+        toast = `Word must be at least ${comboLength + 1} letters long.`;
+        draw(); return;
+      }
+
+      if (!val.includes(comboLower)) {
+        toast = `"${val}" does not contain "${comboLower}".`;
+        draw(); return;
+      }
+
+      if (!BOMB_WORDS.has(val)) {
+        toast = `"${val}" is not in the word list.`;
+        draw(); return;
+      }
+
+      score++;
+      streak++;
+      if (streak > bestStreak) bestStreak = streak;
+      awardXP(5);
+      sfx("good");
+      currentCombo = null;
+      clearInterval(timer);
+      draw();
+    };
+
+    input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+    btn("Check", submit, "primary", stage);
+    btn("Give up (lose a heart)", () => {
+      hearts--;
+      streak = 0;
+      breakStreak();
+      sfx("bad");
+      currentCombo = null;
+      clearInterval(timer);
+      if (hearts <= 0) finishBomb();
+      else draw();
+    }, "", stage);
+  };
+
   draw();
 }
 
@@ -1096,8 +1099,8 @@ const GAMES = [
   { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "Fix weak sentences, then draft your own paragraph.", run: runWritingStudio },
   { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Real travel situations — pick the reply that works.", run: runSurvivalTrip },
   { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Pick the right noun, verb, adjective, or participle.", run: runFormLab },
-  { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "Fill the gap, then name the tense.", run: runTenseLab }
-  { id: "bomb-party", title: "Bomb Party", lane: "functional", laneLabel: "Speed", blurb: "Type a valid word with the combo before the timer runs out.", run: runBombParty },
+  { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "Fill the gap, then name the tense.", run: runTenseLab },
+  { id: "bomb-party", title: "Bomb Party", lane: "functional", laneLabel: "Speed", blurb: "Type a valid word with the combo before the timer runs out.", run: runBombParty }
 ];
 
 function startGameInstant(gameId) {
