@@ -123,15 +123,19 @@ p { margin: 0 0 12px; }
   margin-bottom: 16px;
 }
 
+/* ===== COMPACT TILES ===== */
 .game-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
 }
-.game-list li { aspect-ratio: 1 / 1; min-height: 155px; }
+.game-list li {
+  aspect-ratio: auto;
+  min-height: 0;
+}
 .game-list button {
   display: flex;
   flex-direction: column;
@@ -140,10 +144,11 @@ p { margin: 0 0 12px; }
   height: 100%;
   text-align: left;
   border: 2px solid var(--line);
-  border-top: 6px solid var(--lane-accent, var(--hard));
-  border-radius: 18px;
-  padding: 16px;
+  border-top: 4px solid var(--lane-accent, var(--hard));
+  border-radius: 14px;
+  padding: 12px;
   background: var(--lane-bg, var(--card));
+  gap: 4px;
 }
 .game-list button:hover { filter: brightness(0.98); border-color: var(--lane-accent, var(--hard)); }
 .game-list li[data-lane="grammar"] button { --lane-accent: var(--lane-grammar); --lane-bg: var(--lane-grammar-bg); }
@@ -154,25 +159,36 @@ p { margin: 0 0 12px; }
 .lane-pill {
   display: inline-block;
   align-self: flex-start;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--lane-accent, var(--hard));
-  margin-bottom: 6px;
+  margin-bottom: 3px;
 }
-.game-list strong { display: block; font-size: 1.15rem; font-weight: 800; color: var(--hard); }
+.game-list strong { display: block; font-size: 1rem; font-weight: 800; color: var(--hard); }
 .game-list span {
   color: var(--soft);
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   font-weight: 400;
+  line-height: 1.3;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 4px;
 }
-.game-list em { display: block; font-style: normal; font-size: 0.82rem; color: var(--soft); margin-top: auto; padding-top: 8px; }
+.game-list em {
+  display: block;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--soft);
+  margin-top: auto;
+  padding-top: 4px;
+}
+@media (min-width: 640px) {
+  .game-list li { aspect-ratio: 1 / 1; }
+}
 
 #playBar {
   display: flex;
