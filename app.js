@@ -42,7 +42,7 @@ const getSessionCap = id => SESSION_CAPS[id] || DEFAULT_CAP;
 const THEME_KEY = "riefcourse-theme";
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  const label = t === "dark" ? "☀️ Cream" : "🌑 Blackout";
+  const label = t === "dark" ? "☀️ Light" : "🌑 Dark";
   $("homeThemeBtn").textContent = label;
   $("barThemeBtn").textContent = label;
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
@@ -210,6 +210,7 @@ function showGrammarRecords() {
 
 /* ----- Learning Passport & Vault ----- */
 const PASS_KEY = "riefcourse-passport";
+const FIRST_RUN_KEY = "riefcourse-seen";
 function vaultKeyFor(gameId, q) { return `${gameId || "misc"}::${q.prompt}::${q.answer}`; }
 const vaultKey = q => vaultKeyFor(activeGameId, q);
 
@@ -295,6 +296,13 @@ function maxMerge(a, b) {
 }
 
 function renderPassport() {
+  const card = $("passportCard");
+  if (!card) return;
+  if (!passport.xp && !Object.keys(passport.games).length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
   const vals = Object.values(passport.games);
   const stamps = vals.filter(x => x >= 50).length;
   const level = Math.floor(passport.xp / 100) + 1;
@@ -305,7 +313,6 @@ function renderPassport() {
     ["🏅 500 XP", passport.xp >= 500],
     ["🏆 1500 XP", passport.xp >= 1500]
   ];
-  const card = $("passportCard");
   card.innerHTML = "";
   el("h2", "Your learning passport", "", card);
   el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
@@ -355,7 +362,7 @@ function renderPassport() {
   };
 }
 
-/* ===== ADAPTIVE CAT HELPERS (ALL MODES) ===== */
+/* ===== ADAPTIVE CAT HELPERS ===== */
 const ehCefr = v => v < 1.0 ? "A1" : v < 1.4 ? "A2" : v < 1.8 ? "B1" : v < 2.2 ? "B2" : "C1";
 const ehExpected = (theta, b) => 1 / (1 + Math.exp(-(theta - b) * 1.4));
 const ehUpdateTheta = (theta, b, score, k = 0.55) => Math.max(0.5, Math.min(2.7, theta + k * (score - ehExpected(theta, b))));
@@ -474,7 +481,7 @@ function getMergedCATBank() {
   return bank;
 }
 
-/* ===== ADAPTIVE MCQ ENGINE (ALL MODES) ===== */
+/* ===== ADAPTIVE MCQ ENGINE ===== */
 function runQuiz({ items, heartsStart, label, isRetry = false }) {
   clearTimers();
   const stage = $("stage"), isAttack = activeMode === "attack", isType = activeMode === "typeit";
@@ -485,7 +492,6 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
   let seen = new Set();
   let idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
   let theta = { easy: 1.0, normal: 1.4, hard: 1.8 }[activeDiff] || 1.4;
-  const history = [];
   let currentQ = null;
   elapsedSecs = 0;
 
@@ -496,7 +502,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     const bestVal = (passport.bests && passport.bests[bestKey]) || score;
     stage.innerHTML = "";
     el("p", reason, "big", stage);
-    el("p", `Estimated ${ehCefr(theta)} (θ ${theta.toFixed(2)}) · Score: ${score}${isAttack ? " pts" : " / " + pool.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
+    el("p", `Estimated level: ${ehCefr(theta)} · Score: ${score}${isAttack ? " pts" : " / " + pool.length} · Best: ${bestVal}${isNewBest ? " ✨" : ""} · Time: ${fmtTime(elapsedSecs)}`, "", stage);
     if (missed.length) {
       const seenLesson = new Set();
       missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seenLesson.has(c)) return false; seenLesson.add(c); return true; })
@@ -506,7 +512,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     const shareText = [
       `Riefcourse Proficiency Corner — ${label}`,
       `Mode: ${isAttack ? "Time Attack" : isType ? "Type It" : "Standard"} (${activeDiff})`,
-      `Estimated: ${ehCefr(theta)} (θ ${theta.toFixed(2)})`,
+      `Estimated: ${ehCefr(theta)}`,
       `Score: ${score}${isAttack ? " pts" : " / " + pool.length} · Best: ${bestVal} · Time: ${fmtTime(elapsedSecs)}`,
       `Passport: Lv.${Math.floor(passport.xp / 100) + 1} (${passport.xp} XP · 🔥${passport.bestStreak || 0})`
     ].join("\n");
@@ -557,8 +563,11 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     if (isAttack) left = attackSecondsForDiff();
 
     stage.innerHTML = "";
-    el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · ${ehCefr(theta)} (θ ${theta.toFixed(2)}) · ${seen.size}/${pool.length}`;
-    const prog = el("progress", "", "", stage); prog.max = pool.length || 1; prog.value = isAttack ? seen.size : idx;
+    el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · Level ${ehCefr(theta)} · ${seen.size}/${pool.length}`;
+    const prog = el("progress", "", "", stage);
+    prog.max = pool.length || 1;
+    prog.value = isAttack ? seen.size : idx;
+    prog.setAttribute("aria-label", "Session progress");
     el("p", q.prompt, "big", stage);
     if (q.sub) el("p", q.sub, "muted", stage);
     const grid = el("div", "", "opt-grid", stage);
@@ -568,7 +577,6 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       const b = estimateDifficulty(q, activeGameId);
       const prevTheta = theta;
       theta = ehUpdateTheta(theta, b, ok ? 1 : 0);
-      history.push({ prompt: q.prompt, b, ok });
 
       if (isAttack) {
         if (ok) { score++; markVaultClean(q); awardXP(); } else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
@@ -580,7 +588,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       stage.innerHTML = "";
       if (ok) { score++; markVaultClean(q); awardXP(); } else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
       el("p", ok ? "Correct!" : `Not quite — answer: ${q.answer}`, "big", stage);
-      el("p", `θ ${theta >= prevTheta ? "+" : ""}${(theta - prevTheta).toFixed(2)} → ${theta.toFixed(2)} (${ehCefr(theta)})`, "stat", stage);
+      el("p", `Estimated level: ${ehCefr(theta)}${theta !== prevTheta ? (theta > prevTheta ? " ↑" : " ↓") : ""}`, "stat", stage);
       if (q.why) el("p", q.why, "muted", stage);
       if (!ok) renderLessonCard(q, stage, false);
       btn(idx + 1 < pool.length && hearts > 0 ? "Next" : "See results", () => { idx++; nextStep(); }, "primary", stage);
@@ -600,7 +608,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
   nextStep();
 }
 
-/* ----- Adaptive CAT Evidence Hunter (special 2-step UI) ----- */
+/* ----- Adaptive CAT Evidence Hunter ----- */
 function ehPickNext(bank, seenIds, theta) {
   const pool = bank.filter(c => !seenIds.includes(c.id));
   return pool.length ? pool.reduce((best, item) => Math.abs(item.difficulty - theta) < Math.abs(best.difficulty - theta) ? item : best) : null;
@@ -619,6 +627,7 @@ function runEvidenceHunter() {
   let theta = { easy: 1.0, normal: 1.4, hard: 1.8 }[activeDiff] || 1.4;
   const seenIds = [], history = [];
   let activeCase = ehPickNext(catBank, seenIds, theta), step1Correct = false;
+  let missed = [];
 
   const finishDebrief = () => {
     clearTimers(); sfx("stamp");
@@ -626,8 +635,17 @@ function runEvidenceHunter() {
     const fullCount = history.filter(h => h.score === 1).length;
     const partialCount = history.filter(h => h.score > 0 && h.score < 1).length;
     recordBest(`evidence-hunter:cat:${activeDiff}`, fullCount);
-    el("p", `CAT Debrief · Estimated ${ehCefr(theta)} (θ ${theta.toFixed(2)})`, "big", stage);
+    el("p", `Session complete · Estimated level: ${ehCefr(theta)}`, "big", stage);
     el("p", `Full proofs: ${fullCount}/${history.length} · Partial: ${partialCount} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+    if (missed.length) {
+      const seenLesson = new Set();
+      missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seenLesson.has(c)) return false; seenLesson.add(c); return true; })
+        .slice(0, 3).forEach(m => renderLessonCard(m, stage, true));
+      btn(`Retry missed (${missed.length})`, () => {
+        const retryItems = missed.map(m => ({ prompt: m.prompt, sub: m.sentences?.join(" "), answer: m.options?.[m.correctOptionIndex], options: m.options, why: m.receipt }));
+        runQuiz({ items: retryItems, heartsStart: heartsForDiff(), label: "Evidence Hunter · Review", isRetry: true });
+      }, "primary", stage);
+    }
     history.forEach((h, i) => {
       const row = el("div", "", "slot", stage);
       row.innerHTML = `<strong>#${i + 1} ${h.id}</strong> · ${ehCefr(h.difficulty)} · ${h.topic} — <span class="muted">${h.score} pts</span>`;
@@ -637,7 +655,7 @@ function runEvidenceHunter() {
 
   const drawStep2 = () => {
     const stage = $("stage"); stage.innerHTML = "";
-    el("div", "", "stat", stage).innerHTML = `Evidence Hunter CAT · ${history.length + 1}/${targetCount} · ${ehCefr(theta)} (θ ${theta.toFixed(2)}) · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("div", "", "stat", stage).innerHTML = `Evidence Hunter · ${history.length + 1}/${targetCount} · Level ${ehCefr(theta)} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
     el("p", activeCase.sentences.join(" "), "", stage);
     el("p", step1Correct ? "Step 1 ✓ — Now tap the sentence that proves it:" : "Step 1 missed — still tap the sentence that proves it:", "big", stage);
     const grid = el("div", "", "opt-grid", stage);
@@ -649,19 +667,19 @@ function runEvidenceHunter() {
         else if (step1Correct) { score = 0.5; verdict = "Partial Credit (+0.5)"; awardXP(8); }
         else if (step2Correct) { score = 0.25; verdict = "Good eye on proof (+0.25)"; breakStreak(); sfx("bad"); }
         else { breakStreak(); sfx("bad"); addToVault({ prompt: activeCase.prompt, answer: activeCase.options[activeCase.correctOptionIndex], why: activeCase.receipt }); }
+        if (score < 1) missed.push(activeCase);
 
         const prevTheta = theta;
         theta = ehUpdateTheta(theta, activeCase.difficulty, score);
-        const delta = theta - prevTheta;
         seenIds.push(activeCase.id);
         history.push({ id: activeCase.id, topic: activeCase.topic, difficulty: activeCase.difficulty, score });
 
         stage.innerHTML = "";
         el("p", verdict, "big", stage);
-        el("p", `θ ${delta >= 0 ? "+" : ""}${delta.toFixed(2)} → ${theta.toFixed(2)} (${ehCefr(theta)})`, "stat", stage);
+        el("p", `Estimated level: ${ehCefr(theta)}${theta > prevTheta ? " ↑" : theta < prevTheta ? " ↓" : ""}`, "stat", stage);
         el("p", activeCase.receipt, "", stage);
         if (activeCase.languageNote) el("p", `Language Profile: ${activeCase.languageNote}`, "muted", stage);
-        btn(history.length >= targetCount ? "View CAT Debrief" : "Next Case →", () => {
+        btn(history.length >= targetCount ? "View summary" : "Next Case →", () => {
           if (history.length >= targetCount) return finishDebrief();
           activeCase = ehPickNext(catBank, seenIds, theta) || catBank[history.length % catBank.length];
           step1Correct = false;
@@ -674,7 +692,7 @@ function runEvidenceHunter() {
   const drawStep1 = () => {
     const stage = $("stage"); stage.innerHTML = "";
     if (!activeCase) return finishDebrief();
-    el("div", "", "stat", stage).innerHTML = `Evidence Hunter CAT · ${activeCase.id} (${ehCefr(activeCase.difficulty)} · b ${activeCase.difficulty.toFixed(2)}) · ${history.length + 1}/${targetCount} · ${ehCefr(theta)} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+    el("div", "", "stat", stage).innerHTML = `Evidence Hunter · Case ${history.length + 1}/${targetCount} · Level ${ehCefr(theta)} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
     el("p", activeCase.sentences.join(" "), "", stage);
     el("p", activeCase.prompt, "big", stage);
     const grid = el("div", "", "opt-grid", stage);
@@ -697,11 +715,27 @@ function runParagraphDesk() {
 
   const cap = getSessionCap(activeGameId);
   const tasks = shuf([...D.paragraphDesk || []]).slice(0, cap);
-  let idx = 0, pick = [], pool = [];
+  let idx = 0, pick = [], pool = [], missed = [];
   const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
+  const finish = () => {
+    clearTimers(); sfx("stamp");
+    const stage = $("stage"); stage.innerHTML = "";
+    el("p", "Session complete!", "big", stage);
+    el("p", `Completed: ${idx}/${tasks.length} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+    if (missed.length) {
+      const seenLesson = new Set();
+      missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seenLesson.has(c)) return false; seenLesson.add(c); return true; })
+        .slice(0, 3).forEach(m => renderLessonCard(m, stage, true));
+      btn(`Retry missed (${missed.length})`, () => {
+        const retryItems = missed.map(m => ({ prompt: m.task, sub: "Which sentence is OFF TOPIC?", answer: m.extra, options: [m.extra, ...m.order], why: m.why }));
+        runQuiz({ items: retryItems, heartsStart: heartsForDiff(), label: "Paragraph Desk · Review", isRetry: true });
+      }, "primary", stage);
+    }
+    btn("Play again", () => { idx = 0; missed = []; runParagraphDesk(); }, "primary", stage);
+  };
   const draw = (msg = "") => {
     const stage = $("stage"); stage.innerHTML = "";
-    if (idx >= tasks.length) { clearTimers(); sfx("stamp"); el("p", "Session complete!", "big", stage); el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage); btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage); return; }
+    if (idx >= tasks.length) return finish();
     const t = tasks[idx];
     el("div", "", "stat", stage).innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
     el("p", t.task, "big", stage);
@@ -712,8 +746,15 @@ function runParagraphDesk() {
     if (msg) el("p", msg, "bad", stage);
     if (pick.length === 3) {
       btn("📨 Send", () => {
-        if (pick.every((s, i) => s === t.order[i])) { awardXP(15); stage.innerHTML = ""; el("p", "Sent!", "big", stage); el("p", t.order.join(" "), "", stage); el("p", t.why, "muted", stage); btn(idx + 1 < tasks.length ? "Next" : "See results", () => { idx++; idx < tasks.length ? load() : draw(); }, "primary", stage); }
-        else { sfx("bad"); draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order."); }
+        if (pick.every((s, i) => s === t.order[i])) {
+          awardXP(15); stage.innerHTML = ""; el("p", "Sent!", "big", stage);
+          el("p", t.order.join(" "), "", stage); el("p", t.why, "muted", stage);
+          btn(idx + 1 < tasks.length ? "Next" : "See results", () => { idx++; idx < tasks.length ? load() : finish(); }, "primary", stage);
+        } else {
+          sfx("bad");
+          if (!missed.includes(t)) missed.push(t);
+          draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order.");
+        }
       }, "primary", stage);
     }
   };
@@ -725,22 +766,37 @@ function runWritingStudio() {
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
   const units = D.fixBuild || [], prompts = D.writingStudio || [], wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
-  let sessionCount = 0;
+  let sessionCount = 0, missed = [];
   const cap = getSessionCap(activeGameId);
 
-  const pickUnit = () => {
-    if (sessionCount >= cap) {
-      const stage = $("stage"); stage.innerHTML = "";
-      el("p", "Session complete!", "big", stage);
-      btn("Play again", () => { sessionCount = 0; pickUnit(); }, "primary", stage);
-      return;
+  const finish = () => {
+    clearTimers(); sfx("stamp");
+    const stage = $("stage"); stage.innerHTML = "";
+    el("p", "Session complete!", "big", stage);
+    el("p", `Drafts completed: ${sessionCount}/${cap} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+    if (missed.length) {
+      const seenLesson = new Set();
+      missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seenLesson.has(c)) return false; seenLesson.add(c); return true; })
+        .slice(0, 3).forEach(m => renderLessonCard(m, stage, true));
+      btn(`Retry missed (${missed.length})`, () => {
+        const retryItems = missed.map(m => ({ prompt: m.prompt, sub: "Pick the right sentence", answer: m.answer, options: m.options, why: m.why }));
+        runQuiz({ items: retryItems, heartsStart: heartsForDiff(), label: "Writing Studio · Review", isRetry: true });
+      }, "primary", stage);
     }
+    btn("Play again", () => { sessionCount = 0; missed = []; pickUnit(); }, "primary", stage);
+  };
+
+  const pickUnit = () => {
+    if (sessionCount >= cap) return finish();
     const stage = $("stage"); stage.innerHTML = "";
     if (!units.length) {
       const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)] || ["A2", "Draft", "Write a short paragraph."];
       el("div", "", "stat", stage).innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
-      el("h2", title, "", stage); el("p", task, "", stage); el("textarea", "", "", stage).placeholder = "Start writing your draft here...";
-      btn("Another prompt", () => { sessionCount++; pickUnit(); }, "", stage); return;
+      el("h2", title, "", stage); el("p", task, "", stage);
+      el("textarea", "", "", stage).placeholder = "Start writing your draft here...";
+      btn("Another prompt", () => { sessionCount++; pickUnit(); }, "", stage);
+      btn("Finish", finish, "primary", stage);
+      return;
     }
     const u = units[Math.floor(Math.random() * units.length)];
     let fixIdx = 0, fixedCount = 0, extraCleared = false, modelShown = false, showDiff = true;
@@ -777,7 +833,11 @@ function runWritingStudio() {
         const grid = el("div", "", "opt-grid", s1);
         shuf([better, wrong]).forEach(choice => btn(choice, () => {
           if (choice === better) { fixedLog.push([before, weak, after, better]); fixedCount++; fixIdx++; render(`Fixed! ${why}`, "ref-fix"); }
-          else { sfx("bad"); render(`Not quite — ${why}`, "bad"); }
+          else {
+            sfx("bad");
+            missed.push({ prompt: `Pick the cleaner replacement: ${before}___${after}`, answer: better, options: [better, wrong], why });
+            render(`Not quite — ${why}`, "bad");
+          }
         }, "", grid));
       } else el("p", "All 3 weak spots fixed.", "ref-fix", s1);
 
@@ -788,7 +848,11 @@ function runWritingStudio() {
         const grid = el("div", "", "opt-grid", s2);
         shuf([...u.para, u.extra]).forEach(line => btn(line, () => {
           if (line === u.extra) { extraCleared = true; awardXP(15); render("Removed the off-topic sentence. Here is the clean paragraph.", "ref-fix"); }
-          else { sfx("bad"); render("That sentence actually supports the paragraph.", "bad"); }
+          else {
+            sfx("bad");
+            missed.push({ prompt: u.ask, answer: u.extra, options: [u.extra, line], why: "That sentence actually supports the paragraph." });
+            render("That sentence actually supports the paragraph.", "bad");
+          }
         }, "", grid));
       } else {
         el("p", u.para.join(" "), "", s2);
@@ -815,6 +879,7 @@ function runWritingStudio() {
       }, "primary", row);
       btn(modelShown ? "Hide model answer" : "Show model answer", () => { modelShown = !modelShown; render(msg, msgCls); }, "", row);
       btn("Another topic", () => { sessionCount++; pickUnit(); }, "", row);
+      btn("Finish session", finish, "", row);
 
       if (modelShown) {
         const box = el("div", "", "ref-pair", s3);
@@ -840,6 +905,48 @@ const GAMES = [
   { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Pick the right noun, verb, adjective, or participle.", run: runFormLab },
   { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "Fill the gap, then name the tense.", run: runTenseLab }
 ];
+
+function startGameInstant(gameId) {
+  clearTimers();
+  activeGameId = gameId;
+  activeMode = "standard";
+  activeDiff = "normal";
+  const g = GAMES.find(x => x.id === gameId);
+  if (!g) return;
+  $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
+  const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
+  if (typeBtn) typeBtn.style.display = gameId === "word-twins" ? "" : "none";
+  $("activeTitle").textContent = g.title;
+  $("xpToast").textContent = "";
+  $("homeView").hidden = true;
+  $("floatControls").hidden = true;
+  $("playView").hidden = false;
+  $("difficultyView").hidden = true;
+  $("stage").hidden = false;
+  try { localStorage.setItem(FIRST_RUN_KEY, "1"); } catch (e) {}
+  g.run();
+}
+
+function quickPlay() {
+  clearTimers();
+  activeGameId = "quick-play";
+  activeMode = "standard";
+  activeDiff = "normal";
+  const mix = [];
+  ["word-twins", "sentence-rescue", "grammar-drill", "form-lab", "survival-trip", "tense-lab"].forEach(id => {
+    const p = poolForGame(id);
+    shuf(p).slice(0, 2).forEach(q => mix.push(q));
+  });
+  $("activeTitle").textContent = "Quick Play";
+  $("xpToast").textContent = "";
+  $("homeView").hidden = true;
+  $("floatControls").hidden = true;
+  $("playView").hidden = false;
+  $("difficultyView").hidden = true;
+  $("stage").hidden = false;
+  try { localStorage.setItem(FIRST_RUN_KEY, "1"); } catch (e) {}
+  runQuiz({ items: mix, heartsStart: heartsForDiff(), label: "Quick Play" });
+}
 
 function renderHomeList() {
   const list = $("gameList"); list.innerHTML = "";
@@ -868,19 +975,21 @@ function renderHomeList() {
     const top = el("div", "", "", b);
     el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
     el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
-    b.onclick = () => {
-      clearTimers(); activeGameId = g.id; activeMode = "standard";
-      $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
-      const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
-      if (typeBtn) typeBtn.style.display = g.id === "word-twins" ? "" : "none";
-      $("activeTitle").textContent = g.title; $("xpToast").textContent = "";
-      $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
-      $("difficultyView").hidden = false; $("stage").hidden = true;
-    };
+    b.onclick = () => startGameInstant(g.id);
   });
 }
 
+$("quickPlayBtn").onclick = quickPlay;
 $("backHome").onclick = () => { clearTimers(); activeGameId = null; $("playView").hidden = true; $("homeView").hidden = false; $("floatControls").hidden = false; renderPassport(); renderHomeList(); };
+$("optionsBtn").onclick = () => {
+  const dv = $("difficultyView"), st = $("stage");
+  dv.hidden = false; st.hidden = true;
+  dv.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("closeOptionsBtn").onclick = () => {
+  const dv = $("difficultyView"), st = $("stage");
+  dv.hidden = true; st.hidden = false;
+};
 $("modePicker").addEventListener("click", e => { const m = e.target.closest("[data-mode]"); if (!m) return; activeMode = m.dataset.mode; $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m)); });
 $("difficultyView").addEventListener("click", e => {
   const b = e.target.closest("[data-diff]"); if (!b) return;
@@ -890,6 +999,11 @@ $("difficultyView").addEventListener("click", e => {
   $("difficultyView").hidden = true; $("stage").hidden = false; g.run();
 });
 if ($("diffRecordsBtn")) $("diffRecordsBtn").onclick = () => { $("difficultyView").hidden = true; $("stage").hidden = false; showGrammarRecords(); };
+
+/* first-run hint */
+try {
+  if (!localStorage.getItem(FIRST_RUN_KEY)) $("firstRunHint").hidden = false;
+} catch (e) {}
 
 renderPassport();
 renderHomeList();
