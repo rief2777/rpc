@@ -25,15 +25,9 @@ const btn = (text, fn, cls = "", parent = $("stage")) => {
 
 /* ===== SESSION CAPS ===== */
 const SESSION_CAPS = {
-  "word-twins": 10,
-  "sentence-rescue": 10,
-  "grammar-drill": 10,
-  "form-lab": 10,
-  "survival-trip": 10,
-  "tense-lab": 10,
-  "evidence-hunter": 6,
-  "paragraph-desk": 6,
-  "writing-studio": 2
+  "word-twins": 10, "sentence-rescue": 10, "grammar-drill": 10,
+  "form-lab": 10, "survival-trip": 10, "tense-lab": 10,
+  "evidence-hunter": 6, "paragraph-desk": 6, "writing-studio": 2
 };
 const DEFAULT_CAP = 10;
 const getSessionCap = id => SESSION_CAPS[id] || DEFAULT_CAP;
@@ -141,7 +135,12 @@ function lessonCodeFor(q) {
   if (text.includes("pay by card") || text.includes("say that again") || text.includes("call a doctor")) return "PRAG-03";
   if (activeGameId === "survival-trip") return text.includes("mind") || text.includes("reactivate") ? "PRAG-02" : "PRAG-01";
   if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("taste") || text.includes("linking") ? "F-01" : "F-02";
-  if (text.includes("parallel") || text.includes("list of") || text.includes("not only") || text.includes("to paint") || text.includes("improving")) return "P-01";
+  if (text.includes("comma splice") || text.includes("however") && text.includes("comma") || text.includes("therefore") && text.includes("comma")) return "P-02";
+  if (text.includes("semicolon") || text.includes("list")) return "P-03";
+  if (text.includes("colon")) return "P-04";
+  if (text.includes("quotation") || text.includes("quote") || text.includes("dialogue")) return "P-05";
+  if (text.includes("dangling") || text.includes("misplaced") || text.includes("modifier")) return "M-02";
+  if (text.includes("parallel") || text.includes("not only") || text.includes("to paint") || text.includes("improving")) return "P-01";
   if (text.includes("passive") || text.includes("participle") || text.includes("build") || text.includes("wrote") || text.includes("boring")) return "V-01";
   if (text.includes("whose") || text.includes("where") || text.includes("who she") || text.includes("non-defining")) return "R-01";
   if (text.includes("embedded") || text.includes("reported") || text.includes("was i") || text.includes("statement order")) return "Q-01";
@@ -166,7 +165,10 @@ function renderLessonCard(q, parent, compact = false) {
   const box = el("div", "", "slot", parent);
   el("strong", `${entry.code} · ${entry.title}`, "", box);
   el("p", entry.rule, "", box);
-  if (entry.example) el("p", `${entry.example.trap}  →  ${entry.example.fix}`, "muted", box);
+  if (entry.example) {
+    el("p", `${entry.example.trap}  →  ${entry.example.fix}`, "muted", box);
+    if (entry.example.why) el("p", entry.example.why, "muted", box);
+  }
   if (!compact && entry.payAttentionTo?.length) el("p", "Check: " + entry.payAttentionTo[0], "muted", box);
 }
 
@@ -184,7 +186,7 @@ function showGrammarRecords() {
   const ctrl = el("div", "", "ref-controls", stage);
   const searchInput = el("input", "", "", ctrl);
   searchInput.type = "text";
-  searchInput.placeholder = "Search rule, trap, or keyword (e.g. passive, news, whose)…";
+  searchInput.placeholder = "Search rule, trap, or keyword…";
   searchInput.setAttribute("aria-label", "Search grammar records");
 
   const pills = el("div", "", "ref-pills", stage);
@@ -198,7 +200,7 @@ function showGrammarRecords() {
       const hay = norm(`${entry.code} ${entry.area} ${entry.title} ${entry.rule} ${entry.example?.trap || ""} ${entry.example?.fix || ""}`);
       return matchArea && (!q || hay.includes(q));
     });
-    if (!filtered.length) return el("p", "No matching lessons found. Try another keyword or tap 'All'.", "muted", listWrap);
+    if (!filtered.length) return el("p", "No matching lessons found.", "muted", listWrap);
     filtered.forEach(entry => {
       const card = el("div", "", "ref-card", listWrap);
       const meta = el("div", "", "ref-meta", card);
@@ -209,6 +211,7 @@ function showGrammarRecords() {
         const pair = el("div", "", "ref-pair", card);
         el("span", entry.example.trap, "ref-trap", pair);
         el("span", entry.example.fix, "ref-fix", pair);
+        if (entry.example.why) el("small", entry.example.why, "muted", pair);
       }
       if (entry.payAttentionTo?.length) el("p", "Watch for: " + entry.payAttentionTo.join(" · "), "muted", card);
     });
@@ -249,12 +252,8 @@ try {
       else migratedVault[k] = v;
     });
     passport = {
-      xp: saved.xp || 0,
-      games: saved.games || {},
-      bests: saved.bests || {},
-      streak: saved.streak || 0,
-      bestStreak: saved.bestStreak || 0,
-      vault: migratedVault
+      xp: saved.xp || 0, games: saved.games || {}, bests: saved.bests || {},
+      streak: saved.streak || 0, bestStreak: saved.bestStreak || 0, vault: migratedVault
     };
   }
 } catch (e) {}
@@ -323,10 +322,7 @@ function maxMerge(a, b) {
 function renderPassport() {
   const card = $("passportCard");
   if (!card) return;
-  if (!passport.xp && !Object.keys(passport.games).length) {
-    card.hidden = true;
-    return;
-  }
+  if (!passport.xp && !Object.keys(passport.games).length) { card.hidden = true; return; }
   card.hidden = false;
   const vals = Object.values(passport.games);
   const stamps = vals.filter(x => x >= 50).length;
@@ -397,12 +393,10 @@ function estimateDifficulty(q, gameId) {
   if (q.level === "B1-B2") return 1.7;
   if (q.level === "C1-C2") return 2.3;
   if (typeof q.difficulty === "number") return q.difficulty;
-
   const text = `${q.prompt || ""} ${q.sub || ""} ${q.answer || ""} ${q.why || ""}`;
   const words = text.trim().split(/\s+/).filter(Boolean);
   const avgWord = words.length ? words.reduce((a, w) => a + w.length, 0) / words.length : 5;
-  const complex = /\b(although|unless|whereas|nevertheless|consequently|subjunctive|inversion|participle|condition|reported|passive|perfect|continuous|progressive|non-defining|embedded|allocated|bolster|ubiquitous)\b/i.test(text);
-
+  const complex = /\b(although|unless|whereas|nevertheless|consequently|subjunctive|inversion|participle|condition|reported|passive|perfect|continuous|progressive|non-defining|embedded)\b/i.test(text);
   if (gameId === "tense-lab") {
     const t = (q.tense || "").toLowerCase();
     if (t.includes("present simple") || t.includes("past simple")) return 0.9;
@@ -421,7 +415,6 @@ function estimateDifficulty(q, gameId) {
     return len > 14 ? 1.8 : len > 9 ? 1.4 : 1.0;
   }
   if (gameId === "evidence-hunter") return typeof q.difficulty === "number" ? q.difficulty : 1.3;
-
   let base = 1.1;
   if (q.sub) base += 0.15;
   if (words.length > 24) base += 0.25;
@@ -476,11 +469,8 @@ function poolForGame(id) {
   if (id === "paragraph-desk") return filterLevel((D.paragraphDesk || []).map(t => ({ prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?", answer: t.extra, options: [t.extra, ...t.order], why: t.why, level: "mixed" })));
   if (id === "evidence-hunter") {
     const mapped = getMergedCATBank().map(c => ({
-      prompt: c.prompt,
-      sub: c.sentences.join(" "),
-      answer: c.options[c.correctOptionIndex],
-      options: c.options,
-      why: `${c.receipt} Evidence: "${c.sentences[c.proofIndex]}"`,
+      prompt: c.prompt, sub: c.sentences.join(" "), answer: c.options[c.correctOptionIndex],
+      options: c.options, why: `${c.receipt} Evidence: "${c.sentences[c.proofIndex]}"`,
       difficulty: c.difficulty, level: "mixed"
     }));
     return filterLevel(mapped);
@@ -505,16 +495,11 @@ function getMergedCATBank() {
   old.forEach((item, index) => {
     if (bank.some(c => c.prompt === item.q)) return;
     bank.push({
-      id: `EH-OLD-${index}`,
-      topic: "Legacy",
-      difficulty: DEFAULT_OLD_DIFFICULTY,
-      languageNote: "Classic Evidence Hunter",
-      sentences: item.lines,
-      prompt: item.q,
-      options: item.opts,
+      id: `EH-OLD-${index}`, topic: "Legacy", difficulty: DEFAULT_OLD_DIFFICULTY,
+      languageNote: "Classic Evidence Hunter", sentences: item.lines,
+      prompt: item.q, options: item.opts,
       correctOptionIndex: item.opts.indexOf(item.ans),
-      proofIndex: item.proof,
-      receipt: item.why
+      proofIndex: item.proof, receipt: item.why
     });
   });
   return bank;
@@ -526,7 +511,6 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
   const stage = $("stage"), isAttack = activeMode === "attack", isType = activeMode === "typeit";
   const cap = getSessionCap(activeGameId);
   const tagged = tagPool(items).slice(0, cap);
-
   let pool = shuf(tagged);
   let seen = new Set();
   let idx = 0, score = 0, hearts = heartsStart, left = attackSecondsForDiff(), missed = [];
@@ -583,24 +567,17 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
   const nextStep = () => {
     if (!isAttack && (hearts <= 0 || idx >= pool.length)) return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
     if (isAttack && hearts <= 0) return finish("Out of hearts!");
-
     if (isAttack && (seen.size >= pool.length || idx >= pool.length)) {
-      seen.clear();
-      pool = shuf(tagged);
-      idx = 0;
+      seen.clear(); pool = shuf(tagged); idx = 0;
     }
-
     let q = pickNextAdaptive(pool, seen, theta);
     if (!q) {
-      seen.clear();
-      pool = shuf(tagged);
+      seen.clear(); pool = shuf(tagged);
       q = pickNextAdaptive(pool, seen, theta);
       if (!q) return finish("Session complete!");
     }
-    currentQ = q;
-    seen.add(q.__id);
+    currentQ = q; seen.add(q.__id);
     if (isAttack) left = attackSecondsForDiff();
-
     stage.innerHTML = "";
     el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · Level ${ehCefr(theta)} · ${seen.size}/${pool.length}`;
     const prog = el("progress", "", "", stage);
@@ -616,14 +593,10 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       const b = estimateDifficulty(q, activeGameId);
       const prevTheta = theta;
       theta = ehUpdateTheta(theta, b, ok ? 1 : 0);
-
       if (isAttack) {
         if (ok) { score++; markVaultClean(q); awardXP(); } else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
-        idx++;
-        nextStep();
-        return;
+        idx++; nextStep(); return;
       }
-
       stage.innerHTML = "";
       if (ok) { score++; markVaultClean(q); awardXP(); } else { hearts--; breakStreak(); missed.push(q); addToVault(q); sfx("bad"); }
       el("p", ok ? "Correct!" : `Not quite — answer: ${q.answer}`, "big", stage);
@@ -707,12 +680,10 @@ function runEvidenceHunter() {
         else if (step2Correct) { score = 0.25; verdict = "Good eye on proof (+0.25)"; breakStreak(); sfx("bad"); }
         else { breakStreak(); sfx("bad"); addToVault({ prompt: activeCase.prompt, answer: activeCase.options[activeCase.correctOptionIndex], why: activeCase.receipt }); }
         if (score < 1) missed.push(activeCase);
-
         const prevTheta = theta;
         theta = ehUpdateTheta(theta, activeCase.difficulty, score);
         seenIds.push(activeCase.id);
         history.push({ id: activeCase.id, topic: activeCase.topic, difficulty: activeCase.difficulty, score });
-
         stage.innerHTML = "";
         el("p", verdict, "big", stage);
         el("p", `Estimated level: ${ehCefr(theta)}${theta > prevTheta ? " ↑" : theta < prevTheta ? " ↓" : ""}`, "stat", stage);
@@ -878,7 +849,7 @@ function runWritingStudio() {
             render(`Not quite — ${why}`, "bad");
           }
         }, "", grid));
-      } else el("p", "All 3 weak spots fixed.", "ref-fix", s1);
+      } else el("p", "All weak spots fixed.", "ref-fix", s1);
 
       const s2 = el("div", "", "slot", stage);
       el("strong", "Step 2: Spot the off-topic sentence", "", s2);
@@ -886,7 +857,7 @@ function runWritingStudio() {
         el("p", "Which sentence does NOT belong in the model paragraph?", "muted", s2);
         const grid = el("div", "", "opt-grid", s2);
         shuf([...u.para, u.extra]).forEach(line => btn(line, () => {
-          if (line === u.extra) { extraCleared = true; awardXP(15); render("Removed the off-topic sentence. Here is the clean paragraph.", "ref-fix"); }
+          if (line === u.extra) { extraCleared = true; awardXP(15); render("Removed the off-topic sentence.", "ref-fix"); }
           else {
             sfx("bad");
             missed.push({ prompt: u.ask, answer: u.extra, options: [u.extra, line], why: "That sentence actually supports the paragraph." });
@@ -947,9 +918,7 @@ const GAMES = [
 
 function startGameInstant(gameId) {
   clearTimers();
-  activeGameId = gameId;
-  activeMode = "standard";
-  activeDiff = "normal";
+  activeGameId = gameId; activeMode = "standard"; activeDiff = "normal";
   const g = GAMES.find(x => x.id === gameId);
   if (!g) return;
   $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
@@ -957,42 +926,27 @@ function startGameInstant(gameId) {
   if (typeBtn) typeBtn.style.display = gameId === "word-twins" ? "" : "none";
   $("activeTitle").textContent = g.title + (activeLevel !== "All" ? " · " + activeLevel : "");
   $("xpToast").textContent = "";
-  $("homeView").hidden = true;
-  $("floatControls").hidden = true;
-  $("playView").hidden = false;
-  $("difficultyView").hidden = true;
-  $("stage").hidden = false;
+  $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
+  $("difficultyView").hidden = true; $("stage").hidden = false;
   try { localStorage.setItem(FIRST_RUN_KEY, "1"); } catch (e) {}
   g.run();
 }
 
 function quickPlay() {
   clearTimers();
-  activeGameId = "quick-play";
-  activeMode = "standard";
-  activeDiff = "normal";
+  activeGameId = "quick-play"; activeMode = "standard"; activeDiff = "normal";
   const mix = [];
   ["word-twins", "sentence-rescue", "grammar-drill", "form-lab", "survival-trip", "tense-lab"].forEach(id => {
     try {
       const p = poolForGame(id);
-      if (Array.isArray(p) && p.length) {
-        shuf(p).slice(0, 2).forEach(q => mix.push(q));
-      }
-    } catch (err) {
-      console.warn("poolForGame failed for", id, err);
-    }
+      if (Array.isArray(p) && p.length) shuf(p).slice(0, 2).forEach(q => mix.push(q));
+    } catch (err) {}
   });
-  if (!mix.length) {
-    alert("No questions available for Quick Play.");
-    return;
-  }
+  if (!mix.length) { alert("No questions available for Quick Play."); return; }
   $("activeTitle").textContent = "Quick Play" + (activeLevel !== "All" ? " · " + activeLevel : "");
   $("xpToast").textContent = "";
-  $("homeView").hidden = true;
-  $("floatControls").hidden = true;
-  $("playView").hidden = false;
-  $("difficultyView").hidden = true;
-  $("stage").hidden = false;
+  $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
+  $("difficultyView").hidden = true; $("stage").hidden = false;
   try { localStorage.setItem(FIRST_RUN_KEY, "1"); } catch (e) {}
   runQuiz({ items: mix, heartsStart: heartsForDiff(), label: "Quick Play" });
 }
