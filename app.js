@@ -126,7 +126,6 @@ function sfx(kind) {
     };
 
     const boom = () => {
-      // Low boom + noise burst for bomb explosion
       const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
       o1.type = "sine";
       o1.frequency.setValueAtTime(90, now);
@@ -136,7 +135,6 @@ function sfx(kind) {
       o1.connect(g1).connect(audioCtx.destination);
       o1.start(now); o1.stop(now + 0.8);
 
-      // Noise layer
       const bufferSize = audioCtx.sampleRate * 0.5;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -512,7 +510,7 @@ function poolForGame(id) {
     const mapped = getMergedCATBank().map(c => ({
       prompt: c.prompt, sub: c.sentences.join(" "), answer: c.options[c.correctOptionIndex],
       options: c.options, why: `${c.receipt} Evidence: "${c.sentences[c.proofIndex]}"`,
-      difficulty: c.difficulty, level: "mixed"
+      difficulty: c.difficulty, level: c.level || "mixed"
     }));
     return filterLevel(mapped);
   }
@@ -670,7 +668,7 @@ function ehPickNext(bank, seenIds, theta) {
 
 function runEvidenceHunter() {
   if (activeMode === "attack") return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
-  const catBank = getMergedCATBank();
+  const catBank = filterLevel(getMergedCATBank());
   if (!catBank.length) return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter" });
 
   clearTimers(); elapsedSecs = 0;
