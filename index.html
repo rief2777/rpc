@@ -130,6 +130,26 @@ p { margin: 0 0 12px; }
 }
 #firstRunHint strong { color: var(--hard); }
 
+/* ===== LEVEL FILTER PILLS ===== */
+.level-filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.level-filter button {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.level-filter button.primary {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+
+/* ===== COMPACT TILES ===== */
 .game-list {
   list-style: none;
   margin: 0;
@@ -316,6 +336,8 @@ footer a { color: var(--hard); font-weight: 600; }
     <strong>New here?</strong> Tap <em>Quick Play</em> for a fast adaptive mix — or pick any game below. You can switch difficulty and mode from ⚙️ inside a session.
   </div>
 
+  <div class="level-filter" id="levelFilter" role="tablist" aria-label="Filter by CEFR level"></div>
+
   <button type="button" class="quick-play" id="quickPlayBtn">
     <div>▶ Quick Play<small>10 adaptive questions, mixed skills</small></div>
     <span aria-hidden="true">→</span>
@@ -371,6 +393,10 @@ footer a { color: var(--hard); font-weight: 600; }
 </div>
 
 <script src="questions.js"></script>
+<script src="a1_a2_questions.js"></script>
+<script src="b1_b2_questions.js"></script>
+<script src="c1_c2_questions.js"></script>
+<script src="questions-loader.js"></script>
 <script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
