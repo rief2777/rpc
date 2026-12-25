@@ -3253,7 +3253,7 @@ window.GAME_DATA = {
    "answer": "Every",
    "options": ["Every", "All", "Each of"],
    "why": "'Every' + singular noun."
-  }
+  },
   {
    "prompt": "She is a fast runner.",
    "sub": "Is “fast” an adjective or an adverb here?",
