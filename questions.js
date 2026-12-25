@@ -1,577 +1,4374 @@
-/* =====================================================================
-   Riefcourse Proficiency Corner — Expanded Question Banks (questions.js)
-   Edit or add items here without touching index.html!
-   ===================================================================== */
-
 window.GAME_DATA = {
-  // 1. Word Twins: [formalWord, everydayPhrasalVerb, explanation]
-  wordTwins: [
-    ["postpone", "put off", "Moved to a later time."],
-    ["tolerate", "put up with", "Accept something unpleasant."],
-    ["investigate", "look into", "Try to find out the facts."],
-    ["establish", "set up", "Start an organisation or business."],
-    ["eliminate", "get rid of", "Remove completely."],
-    ["encounter", "come across", "Meet or find by chance."],
-    ["submit", "hand in", "Give work to a teacher or office."],
-    ["omit", "leave out", "Not include something."],
-    ["extinguish", "put out", "Stop a fire from burning."],
-    ["depart", "set off", "Leave on a journey."],
-    ["delay", "hold up", "Make someone or something late."],
-    ["clarify", "clear up", "Make something easier to understand."],
-    ["decrease", "go down", "Become lower in amount or level."],
-    ["maintain", "keep up", "Continue at the same pace or standard."],
-    ["constitute", "account for", "Form a part of a whole."],
-    ["relinquish", "give up", "Stop holding, doing, or having."],
-    ["recover from", "get over", "Become well again after illness or shock."],
-    ["review", "go over", "Check or study material again."],
-    ["deplete", "use up", "Consume until little or none remains."],
-    ["discard", "throw away", "Put in the rubbish."],
-    ["emit", "give off", "Release gas, heat, or light."],
-    ["accumulate", "build up", "Gather more of over time."],
-    ["repay", "pay back", "Return borrowed money."],
-    ["economise", "cut down", "Spend or use less."],
-    ["compensate", "make up for", "Balance out a loss or mistake."],
-    ["reconcile", "make up", "Become friendly again after an argument."],
-    ["invent", "make up", "Create a story or excuse."],
-    ["assemble", "put together", "Join parts into a whole."],
-    ["endure", "go through", "Experience a difficult period."],
-    ["examine", "look over", "Inspect something quickly."],
-    ["resemble", "take after", "Look or act like a family member."],
-    ["admire", "look up to", "Respect someone as a role model."],
-    ["despise", "look down on", "Treat someone as inferior."],
-    ["distribute", "hand out", "Give items to everyone in a group."],
-    ["refuse", "turn down", "Reject an offer or request."],
-    ["arrive unexpectedly", "turn up", "Appear without prior notice."],
-    ["cancel", "call off", "Decide an event will not happen."],
-    ["continue", "carry on", "Keep doing something."],
-    ["discover", "find out", "Learn information for the first time."],
-    ["raise", "bring up", "Care for a child until adulthood."],
-    ["accommodate", "put up", "Give someone a place to stay temporarily."],
-    ["postpone indefinitely", "put on ice", "Pause a plan with no set restart date."],
-    ["confront", "stand up to", "Face a difficult person or problem directly."],
-    ["reprimand", "tell off", "Criticise someone sharply for a mistake."],
-    ["exhaust", "wear out", "Drain energy completely."],
-    ["fabricate", "cook up", "Invent a story, excuse, or plan."],
-    ["investigate thoroughly", "dig into", "Examine records or evidence closely."],
-    ["mitigate", "tone down", "Make language, criticism, or impact less harsh."],
-    ["abandon", "drop out of", "Leave a course, team, or programme early."],
-    ["imitate", "take off", "Mimic someone's voice or mannerisms."],
-    ["reconcile differences", "patch things up", "Restore a strained relationship."],
-    ["conserve", "hold onto", "Keep something instead of spending or losing it."],
-    ["disseminate", "put out", "Publish or broadcast information widely."],
-    ["compensate for delay", "catch up on", "Do overdue work to reach the current stage."],
-    ["scrutinise", "go through with a fine-tooth comb", "Check every tiny detail carefully."],
-    ["withdraw", "pull out of", "Exit an agreement, deal, or competition."]
+ "wordTwins": [
+  [
+   "abate",
+   "die down",
+   ""
   ],
-
-  // 2. Sentence Rescue
-  sentenceRescue: [
-    { prompt: "The museum is small. It draws huge crowds.", sub: "Pick the most logical join.", answer: "Although the museum is small, it draws huge crowds.", options: ["Although the museum is small, it draws huge crowds.", "Because the museum is small, it draws huge crowds.", "The museum is small, so it draws huge crowds."], why: "The two ideas contrast." },
-    { prompt: "The bridge was unsafe. The city closed it.", sub: "Pick the most logical join.", answer: "The bridge was unsafe, so the city closed it.", options: ["The bridge was unsafe, so the city closed it.", "The bridge was unsafe, yet the city closed it.", "Unless the bridge was unsafe, the city closed it."], why: "The first idea causes the second." },
-    { prompt: "It was raining heavily. We kept playing.", sub: "Pick the most logical join.", answer: "Although it was raining heavily, we kept playing.", options: ["Although it was raining heavily, we kept playing.", "Because it was raining heavily, we kept playing.", "It was raining heavily, so we kept playing."], why: "Continuing in heavy rain is a contrast." },
-    { prompt: "The recipe is cheap. ___, it takes only ten minutes.", sub: "Choose the linking word.", answer: "Moreover", options: ["Moreover", "However", "Otherwise"], why: "It adds another advantage." },
-    { prompt: "He forgot to set an alarm. ___, he overslept.", sub: "Choose the linking word.", answer: "Consequently", options: ["Consequently", "Nevertheless", "Similarly"], why: "This is cause and effect." },
-    { prompt: "Wear a helmet. ___, you could get badly hurt.", sub: "Choose the linking word.", answer: "Otherwise", options: ["Otherwise", "Moreover", "Similarly"], why: "It states the negative consequence." },
-    { prompt: "The hotel was expensive. ___, the service was poor.", sub: "Choose the linking word.", answer: "Furthermore", options: ["Furthermore", "Therefore", "For instance"], why: "It adds a second complaint." },
-    { prompt: "Main idea: Cycling improves health.", sub: "Tap the sentence that does NOT belong.", answer: "Bicycles come in many colours.", options: ["Bicycles come in many colours.", "It strengthens the heart.", "It builds leg muscles."], why: "Colour has nothing to do with health." },
-    { prompt: "Main idea: Libraries help communities.", sub: "Tap the sentence that does NOT belong.", answer: "Some books have blue covers.", options: ["Some books have blue covers.", "They offer free internet.", "They host study groups."], why: "Cover colour does not show community value." },
-    { prompt: "1) Then it grows roots. 2) First, a seed absorbs water. 3) Finally, a shoot reaches the light.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Follow First, Then, Finally." },
-    { prompt: "1) As a result, he missed the train. 2) Andi woke up late. 3) He waited an hour for the next one.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Cause, result, then what happened next." },
-    { prompt: "The data was incomplete. ___, the team delayed publication.", sub: "Choose the linking word.", answer: "Accordingly", options: ["Accordingly", "Conversely", "Meanwhile"], why: "A direct response to incomplete data." },
-    { prompt: "Solar panels cost more upfront. ___, they lower bills later.", sub: "Choose the linking word.", answer: "On the other hand", options: ["On the other hand", "In addition", "As a result"], why: "Balances a cost against a long-term benefit." },
-    { prompt: "Main idea: Sleep sharpens memory.", sub: "Tap the sentence that does NOT belong.", answer: "Mattresses are sold in department stores.", options: ["Mattresses are sold in department stores.", "Deep rest helps consolidate facts.", "Lack of sleep slows recall."], why: "Retail stores do not explain memory effects." },
-    { prompt: "The train was packed. We still found seats.", sub: "Pick the most logical join.", answer: "Even though the train was packed, we still found seats.", options: ["Even though the train was packed, we still found seats.", "Since the train was packed, we still found seats.", "The train was packed, therefore we still found seats."], why: "Finding seats on a packed train is surprising." },
-    { prompt: "1) Finally, the dough is baked. 2) First, mix flour and yeast. 3) Next, let it rise for an hour.", sub: "Choose the logical order.", answer: "2, 3, 1", options: ["2, 3, 1", "1, 2, 3", "3, 1, 2"], why: "Recipe steps run from mixing to rising to baking." },
-    { prompt: "You must submit the form by noon. ___, your spot cannot be held.", sub: "Choose the linking word.", answer: "Failing that", options: ["Failing that", "Likewise", "For example"], why: "Introduces the penalty for missing the deadline." },
-    { prompt: "Main idea: Remote work cuts commuting.", sub: "Tap the sentence that does NOT belong.", answer: "Coffee shops serve iced lattes.", options: ["Coffee shops serve iced lattes.", "Workers save fuel and train fares.", "Daily rush-hour stress drops."], why: "Drink menus are off-topic." },
-    { prompt: "The lecture ran long. ___, the Q&A was cut short.", sub: "Choose the linking word.", answer: "Consequently", options: ["Consequently", "Conversely", "In contrast"], why: "Direct cause-and-effect transition." },
-    { prompt: "She speaks fluent Japanese. ___, she reads kanji slowly.", sub: "Choose the linking word.", answer: "Nevertheless", options: ["Nevertheless", "Moreover", "Therefore"], why: "Introduces a contrasting limitation." },
-    { prompt: "Main idea: Spaced repetition aids retention.", sub: "Tap the sentence that does NOT belong.", answer: "Highlighters are sold in packs of six.", options: ["Highlighters are sold in packs of six.", "Reviewing at widening intervals slows forgetting.", "Short daily sessions beat cramming."], why: "Packaging details are unrelated to memory curves." },
-    { prompt: "1) Next, test the prototype. 2) First, sketch the layout. 3) Finally, ship the patch.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Design, test, then release." },
-    { prompt: "The budget was tight. We still funded the pilot.", sub: "Pick the most logical join.", answer: "Despite the tight budget, we still funded the pilot.", options: ["Despite the tight budget, we still funded the pilot.", "Because of the tight budget, we still funded the pilot.", "The budget was tight, so we funded the pilot."], why: "'Despite + noun phrase' expresses concession." },
-    { prompt: "Add the citations. ___, check your reference formatting.", sub: "Choose the linking word.", answer: "Prior to that", options: ["Prior to that", "On the contrary", "By comparison"], why: "Marks a sequence step before finalising." },
-    { prompt: "Main idea: Public transit lowers emissions.", sub: "Tap the sentence that does NOT belong.", answer: "The station clock is five minutes fast.", options: ["The station clock is five minutes fast.", "One train replaces dozens of cars.", "Fewer vehicles ease road wear."], why: "Clock accuracy does not affect emissions." },
-    { prompt: "1) Then compare the two drafts. 2) First, read the prompt twice. 3) Finally, polish transitions.", sub: "Choose the logical order.", answer: "2, 1, 3", options: ["2, 1, 3", "1, 2, 3", "3, 2, 1"], why: "Understand the task, compare drafts, then refine." }
+  [
+   "exacerbate",
+   "make worse",
+   ""
   ],
-
-  // 3. Grammar Drill
-  grammarDrill: [
-    { prompt: "The list of approved courses ___ online.", answer: "is", options: ["is", "are", "were", "have been"], why: "The subject is singular: list." },
-    { prompt: "Neither the teacher nor the students ___ ready.", answer: "were", options: ["were", "was", "is", "has been"], why: "The verb agrees with the nearer subject: students." },
-    { prompt: "Each of the applicants ___ a written test.", answer: "takes", options: ["takes", "take", "are taking", "have taken"], why: "'Each' takes a singular verb." },
-    { prompt: "The job requires patience, accuracy, and ___.", answer: "creativity", options: ["creativity", "creative", "being creative", "to create"], why: "Parallel structure: a list of nouns needs a noun." },
-    { prompt: "The more you practise, ___ you become.", answer: "the more fluent", options: ["the more fluent", "more fluent", "the most fluent", "fluently"], why: "Use the comparative correlative 'the more..., the more...'." },
-    { prompt: "By next June, she ___ here for ten years.", answer: "will have worked", options: ["will have worked", "works", "has worked", "will work"], why: "Use future perfect with 'by'." },
-    { prompt: "The bridge ___ since 1990.", answer: "has been used", options: ["has been used", "used", "is using", "was use"], why: "Present perfect passive for an ongoing state from the past." },
-    { prompt: "If I ___ more time, I would study abroad.", answer: "had", options: ["had", "have", "will have", "am having"], why: "Second conditional uses past simple in the if-clause." },
-    { prompt: "Rarely ___ such a clear explanation.", answer: "have I heard", options: ["have I heard", "I have heard", "I heard have", "heard I"], why: "Negative adverbs at the start trigger inversion." },
-    { prompt: "No one knows where ___.", answer: "the key is", options: ["the key is", "is the key", "is key the", "does the key"], why: "Embedded questions use statement word order." },
-    { prompt: "The results were ___ different from last year's.", answer: "significantly", options: ["significantly", "significant", "significance", "signify"], why: "An adverb modifies the adjective 'different'." },
-    { prompt: "Honey has been valued for its ___ properties.", answer: "medicinal", options: ["medicinal", "medicine", "medically", "medicate"], why: "An adjective modifies 'properties'." },
-    { prompt: "Not only ___ the essay, she also edited it twice.", answer: "did she draft", options: ["did she draft", "she drafted", "drafted she", "she did draft"], why: "'Not only' at the start triggers auxiliary inversion." },
-    { prompt: "The committee ___ divided on the final budget.", answer: "was", options: ["was", "were being", "have", "are been"], why: "Singular agreement with a collective unit." },
-    { prompt: "Had I ___ the warning, I would have stayed home.", answer: "seen", options: ["seen", "saw", "see", "seeing"], why: "Inverted third conditional uses past participle." },
-    { prompt: "The students ___ submitted their drafts early received feedback.", answer: "who", options: ["who", "whom", "which", "whose"], why: "Subject relative pronoun referring to people." },
-    { prompt: "She suggested ___ the meeting until Tuesday.", answer: "rescheduling", options: ["rescheduling", "to reschedule", "reschedule", "rescheduled"], why: "'Suggest' takes a gerund (-ing) in active clauses." },
-    { prompt: "Scarcely ___ the station when it began to pour.", answer: "had we reached", options: ["had we reached", "we had reached", "reached we", "we reached"], why: "Negative/restrictive adverb front-loading requires inversion." }
- ,
-    { prompt: "By the time the seminar begins, the speakers ___ their slides.", answer: "will have finalised", options: ["will have finalised", "finalise", "are finalising", "had finalised"], why: "Future perfect marks completion before a future reference point." },
-    { prompt: "She ___ in Surabaya for six years before she moved to Jakarta.", answer: "had been living", options: ["had been living", "has lived", "is living", "will live"], why: "Past perfect continuous highlights duration up to an earlier past event." },
-    { prompt: "At 8 p.m. last night, we ___ the recording for the listening mock.", answer: "were reviewing", options: ["were reviewing", "reviewed", "have reviewed", "had review"], why: "Past continuous frames an action in progress at a specific past moment." },
-    { prompt: "This time next month, I ___ my final oral defence.", answer: "will be taking", options: ["will be taking", "take", "took", "have taken"], why: "Future continuous describes an event already underway at a set future time." },
-    { prompt: "He acts as though he ___ every grammar rule in the book.", answer: "knew", options: ["knew", "knows", "has known", "will know"], why: "Subjunctive/unreal past after 'as though' for a counter-to-fact claim." },
-    { prompt: "It is essential that every candidate ___ on time.", answer: "arrive", options: ["arrive", "arrives", "arrived", "is arriving"], why: "Mandative subjunctive uses the bare infinitive after 'essential that'." },
-    { prompt: "The dataset, along with the appendix charts, ___ verified twice.", answer: "was", options: ["was", "were", "are", "have been"], why: "Parenthetical phrases like 'along with' do not change the singular head noun." },
-    { prompt: "A number of students ___ asked for extra tense worksheets.", answer: "have", options: ["have", "has", "is", "was being"], why: "'A number of + plural noun' takes a plural verb." },
-    { prompt: "The number of retakes ___ steadily over the term.", answer: "has declined", options: ["has declined", "have declined", "are declining", "were decline"], why: "'The number of + plural noun' takes a singular verb." },
-    { prompt: "___ to the rubric, the draft scored highest on coherence.", answer: "Having adhered", options: ["Having adhered", "Adhere", "Adheres", "To adhere"], why: "Perfect participle clause shows an action completed before the main clause." },
-    { prompt: "Were the committee ___ the appeal, we would resubmit.", answer: "to reconsider", options: ["to reconsider", "reconsidered", "reconsidering", "reconsiders"], why: "Inverted future/hypothetical conditional uses 'were + subject + to-infinitive'." },
-    { prompt: "Little ___ that the quiz would test reported speech shifts.", answer: "did they realise", options: ["did they realise", "they realised", "realised they", "did realise they"], why: "Fronted 'little' triggers do-support inversion." },
-    { prompt: "Each of the hypotheses ___ to be tested separately.", answer: "has", options: ["has", "have", "are", "were having"], why: "'Each' takes a singular verb even before a plural noun." },
-    { prompt: "Not until the final bell ___ the error.", answer: "did the proctor spot", options: ["did the proctor spot", "the proctor spotted", "spotted the proctor", "did spot the proctor"], why: "'Not until + clause/phrase' triggers auxiliary inversion in the main clause." },
-    { prompt: "The manuscript, ___ in 1924, remains unpublished.", answer: "written", options: ["written", "writing", "wrote", "having write"], why: "Past participle clause for passive meaning." },
-    { prompt: "Had they known about the strike, they ___ earlier.", answer: "would have departed", options: ["would have departed", "will depart", "departed", "would depart"], why: "Third conditional expresses an unreal past result." },
-    { prompt: "Neither the data nor the methodology ___ questioned.", answer: "was", options: ["was", "were", "have been", "are"], why: "Both singular nouns near the verb take singular 'was'." },
-    { prompt: "It's high time the council ___ a clear policy.", answer: "adopted", options: ["adopted", "adopts", "will adopt", "has adopted"], why: "'It's (high) time + subject + past simple' gives an urgent recommendation." },
-    { prompt: "The professor, ___ research we cited, attended.", answer: "whose", options: ["whose", "who", "whom", "which"], why: "Possessive relative pronoun before 'research'." },
-    { prompt: "No sooner ___ the file than the server restarted.", answer: "had I saved", options: ["had I saved", "I had saved", "saved I", "did I saved"], why: "'No sooner' inversion uses 'had + subject + past participle'." },
-    { prompt: "They objected to ___ the deadline without notice.", answer: "moving", options: ["moving", "move", "be moved", "having move"], why: "Preposition 'to' in 'object to' requires a gerund." },
-    { prompt: "Five kilometres ___ a long walk in humid heat.", answer: "is", options: ["is", "are", "were being", "have"], why: "Distances/quantities as a single unit take singular agreement." },
-    { prompt: "Were I ___ the scholarship, I would accept.", answer: "offered", options: ["offered", "offering", "offer", "to offer"], why: "Inverted second conditional passive uses 'were + subject + past participle'." },
-    { prompt: "The board demanded that the report ___ revised.", answer: "be", options: ["be", "is", "was", "being"], why: "Passive mandative subjunctive uses 'be + past participle'." },
-    { prompt: "Hardly ___ the podium when the microphone failed.", answer: "had she reached", options: ["had she reached", "she had reached", "reached she", "did she reached"], why: "Negative adverb inversion with 'when'." },
-    { prompt: "Few of the participants ___ the optional bonus task.", answer: "attempted", options: ["attempted", "attempts", "is attempting", "has attempted"], why: "'Few' (without 'a') is plural and means hardly any." }
+  [
+   "capitulate",
+   "give in",
+   ""
   ],
-
-  // 4. Paragraph Desk
-  paragraphDesk: [
-    {
-      task: "Ask your manager for one remote day a week.",
-      order: [
-        "I would like to request one day of remote work each week.",
-        "On that day, I could finish reports without interruptions.",
-        "Could we try this for a month and then review it?"
-      ],
-      extra: "My cousin also works from home.",
-      why: "Open with the request, give a reason, then suggest a next step."
-    },
-    {
-      task: "Complain to a shop about a broken kettle.",
-      order: [
-        "I am writing about a faulty kettle I bought from you last week.",
-        "It stopped heating after only two uses.",
-        "I would therefore like a replacement or a refund."
-      ],
-      extra: "I usually drink green tea.",
-      why: "State the problem, give the evidence, then say what you want."
-    },
-    {
-      task: "Describe your study space (A1).",
-      order: [
-        "My study space is a small desk next to the window.",
-        "On the desk, there is a lamp, a notebook, and a computer.",
-        "I like my study space because it is quiet and bright."
-      ],
-      extra: "My favorite food is pizza.",
-      why: "Topic, supporting objects, then closing reason."
-    },
-    {
-      task: "Introduce a new friend to your class.",
-      order: [
-        "This is my friend Bayu, and he is from Medan.",
-        "He is a student, and he likes photography.",
-        "Please say hello to him after class."
-      ],
-      extra: "Medan has many restaurants.",
-      why: "Name the person, add details, then end with a friendly action."
-    },
-    {
-      task: "Describe your morning routine.",
-      order: [
-        "I get up at half past five.",
-        "Then I take a shower and have breakfast.",
-        "After that, I go to work by bus."
-      ],
-      extra: "My favourite season is summer.",
-      why: "Follow the order of time."
-    },
-    {
-      task: "Report a lost suitcase.",
-      order: [
-        "My suitcase did not arrive on the flight from Jakarta.",
-        "It is a small black case with my name on it.",
-        "Please call me when you find it."
-      ],
-      extra: "I like window seats.",
-      why: "Problem, description, request."
-    },
-    {
-      task: "Apologise for missing a meeting.",
-      order: [
-        "I am very sorry that I missed our meeting yesterday.",
-        "My flight was delayed and my phone had no signal.",
-        "Could we meet on Friday morning instead?"
-      ],
-      extra: "Your office has big windows.",
-      why: "Apology, reason, new plan."
-    },
-    {
-      task: "Explain a problem on shared roads.",
-      order: [
-        "Cars and bicycles often compete for the same space.",
-        "This makes accidents more likely, especially at junctions.",
-        "Separate cycle lanes would reduce that risk."
-      ],
-      extra: "Bicycles have two wheels.",
-      why: "Problem, effect, solution."
-    },
-    {
-      task: "Recommend a café for group study.",
-      order: [
-        "Harbour Roasters is a reliable spot for group revision.",
-        "It has long tables, steady Wi-Fi, and plenty of power sockets.",
-        "Aim to arrive before 9 a.m. to grab a corner booth."
-      ],
-      extra: "Espresso beans are roasted in Brazil.",
-      why: "Recommendation, practical features, timing tip."
-    },
-    {
-      task: "Follow up on an unanswered email.",
-      order: [
-        "I am following up on the proposal I sent last Tuesday.",
-        "Please let me know if you need any extra figures.",
-        "I look forward to hearing your thoughts."
-      ],
-      extra: "Tuesday was a sunny day.",
-      why: "Reference, offer support, polite close."
-    },
-    { task: "Decline a meeting politely and propose an async update.", order: ["Thanks for sending the invite for Thursday afternoon.", "I have a clash with client testing, so I cannot join live.", "I will leave my notes in the shared doc before noon."], extra: "The printer on floor two is jammed.", why: "Acknowledge, state the conflict clearly, offer an async alternative." },
-    { task: "Give concise feedback on a student's draft.", order: ["Your thesis statement is sharp and directly answers the prompt.", "Paragraph two needs one concrete example to back up the claim.", "Fix the comma splice in line four before submitting."], extra: "I bought new headphones last month.", why: "Praise what works, specify evidence needed, give a concrete edit." },
-    { task: "Explain a schedule change for a workshop.", order: ["Please note that Saturday's grammar clinic has moved to 10 a.m.", "The room booking shifted due to building maintenance.", "Your registration and handouts remain valid."], extra: "Blue ink is easier to scan.", why: "Announce the change, explain why, reassure on logistics." },
-    { task: "Summarise a short product test.", order: ["We tested the offline quiz mode on three older phones.", "Load times stayed under a second with zero crashes.", "It is ready to roll out to the full cohort."], extra: "Rain is forecast for Sunday.", why: "Scope, measured result, recommendation." }
+  [
+   "scrutinise",
+   "pore over",
+   ""
   ],
-
-  // 5. Evidence Hunter
-  evidenceHunter: [
-    {
-      lines: [
-        "The library will close on Friday for painting.",
-        "Books due that day may be returned on Monday without a fine.",
-        "The café next door stays open all week."
-      ],
-      q: "What happens if you return a Friday book on Monday?",
-      ans: "You pay nothing extra",
-      opts: ["You pay nothing extra", "You pay a fine", "You return it to the café"],
-      proof: 1,
-      why: "The notice waives the fine for those books."
-    },
-    {
-      lines: [
-        "The city added bike lanes on Park Road last spring.",
-        "Shop owners expected to lose customers.",
-        "By autumn, most of them reported more visitors than before."
-      ],
-      q: "How did the result compare with expectations?",
-      ans: "It was better than feared",
-      opts: ["It was better than feared", "It was worse than feared", "It was exactly as feared"],
-      proof: 2,
-      why: "More visitors is the opposite of losing customers."
-    },
-    {
-      lines: [
-        "Nina is a student at a university in Bandung.",
-        "She studies architecture.",
-        "In her free time, she plays badminton."
-      ],
-      q: "What is Nina's university subject?",
-      ans: "Architecture",
-      opts: ["Architecture", "Badminton", "Art"],
-      proof: 1,
-      why: "The second sentence names her subject."
-    },
-    {
-      lines: [
-        "The science building has a café on the first floor.",
-        "The library is on the second floor.",
-        "The computer lab is one floor above the library."
-      ],
-      q: "Which floor is the computer lab on?",
-      ans: "The third floor",
-      opts: ["The third floor", "The first floor", "The second floor"],
-      proof: 2,
-      why: "One floor above the second is the third."
-    },
-    {
-      lines: [
-        "The hotel check-in time is 3 p.m.",
-        "Wilbur arrives at noon.",
-        "He has to wait for his room."
-      ],
-      q: "How early is Wilbur?",
-      ans: "Three hours",
-      opts: ["Three hours", "One hour", "Twelve hours"],
-      proof: 1,
-      why: "Noon is three hours before 3 p.m."
-    },
-    {
-      lines: [
-        "Octopuses can change colour in less than a second.",
-        "They use this to hide from predators.",
-        "Some also use it to signal to each other."
-      ],
-      q: "What is the main idea?",
-      ans: "Colour change serves octopuses in several ways",
-      opts: ["Colour change serves octopuses in several ways", "Predators are fast", "Octopuses are colourful pets"],
-      proof: 0,
-      why: "The first sentence introduces the ability the others explain."
-    },
-    {
-      lines: [
-        "The author praises the city's new trams.",
-        "She notes they are quiet and frequent.",
-        "Her only complaint is the ticket price."
-      ],
-      q: "What is her overall attitude?",
-      ans: "Mostly positive",
-      opts: ["Mostly positive", "Strongly negative", "Uninterested"],
-      proof: 0,
-      why: "One minor complaint follows the praise."
-    },
-    {
-      lines: [
-        "Platform 4 is undergoing track repairs until Sunday.",
-        "Express trains to Central now depart from Platform 2.",
-        "Ticket offices close at 8 p.m."
-      ],
-      q: "Where do you board the express train to Central?",
-      ans: "Platform 2",
-      opts: ["Platform 2", "Platform 4", "The ticket office"],
-      proof: 1,
-      why: "The second line gives the temporary departure platform."
-    },
-    {
-      lines: [
-        "Early-bird registration ends on 10 May.",
-        "After that date, the fee rises by 25%.",
-        "Group discounts apply to teams of four or more."
-      ],
-      q: "When does the price go up?",
-      ans: "After 10 May",
-      opts: ["After 10 May", "Before 10 May", "Only for solo entries"],
-      proof: 1,
-      why: "Missing the early-bird deadline triggers the increase."
-    },
-    {
-      lines: [
-        "Although the app launched with few bugs, retention fell in week two.",
-        "Survey notes showed users wanted offline flashcards.",
-        "The next release adds downloadable decks."
-      ],
-      q: "What drove the planned feature?",
-      ans: "User feedback from surveys",
-      opts: ["User feedback from surveys", "Lower server costs", "Launch-day crashes"],
-      proof: 1,
-      why: "Survey notes identified the missing offline feature."
-    },
-    { lines: ["Lab coats are mandatory in Chemistry Room 3.", "Visitors may observe from the glass corridor without one.", "Safety goggles are provided at the door."], q: "Can an unequipped visitor still watch a session?", ans: "Yes, from the glass corridor", opts: ["Yes, from the glass corridor", "No, entry is banned", "Only on Fridays"], proof: 1, why: "The second sentence states the corridor exception." },
-    { lines: ["The café offers a 10% student discount on weekdays.", "Combo meals are already discounted and excluded.", "Loyalty cards can be stamped once per visit."], q: "Which purchase does NOT get the extra 10% off?", ans: "Combo meals", opts: ["Combo meals", "Weekday coffees", "Stamped orders"], proof: 1, why: "Combo meals are explicitly excluded." },
-    { lines: ["Drafts uploaded after 6 p.m. are queued for the next morning.", "Timestamps follow server time, not local device clocks.", "Confirmation emails send automatically."], q: "What determines whether a draft counts as late?", ans: "Server time", opts: ["Server time", "Phone clock settings", "Email open rates"], proof: 1, why: "Line 2 specifies server time as the authority." },
-    { lines: ["Attendance fell slightly during exam week.", "However, average quiz scores rose by 8 points.", "Optional office hours remained fully booked."], q: "What improved despite lower attendance?", ans: "Average quiz scores", opts: ["Average quiz scores", "Room capacity", "Office-hour length"], proof: 1, why: "Scores rose even as attendance dipped." }
+  [
+   "proliferate",
+   "spring up",
+   ""
   ],
-
-  // 6. Writing Studio: [level, title, task]
-  writingStudio: [
-    ["A1", "People and names", "Write 4–5 sentences introducing someone you know. Include their name, role, and one thing they enjoy."],
-    ["A2", "Opinion paragraph", "Do students learn better in groups or individually? State your view and give two reasons."],
-    ["B1", "Public spaces", "Argue for improving one public space in your town or city with concrete suggestions."],
-    ["B2", "Argument & counterargument", "Should cities prioritise public transport over road expansion? Write a balanced argument."],
-    ["C1", "Policy recommendation", "Recommend a policy for responsible AI use in schools, including safeguards."],
-    ["A2", "Weekend review", "Review a film, book, or café you tried recently in 5–6 sentences with one recommendation."],
-    ["B1", "Problem & solution", "Traffic congestion near schools is rising. Outline two practical fixes and their trade-offs."],
-    ["B2", "Trend summary", "Compare short daily study habits with weekend cramming; explain which yields better retention."],
-    ["C1", "Executive memo", "Write a concise memo proposing a hybrid exam-prep schedule without sacrificing grading fairness."],
-    ["B1", "Study routine critique", "Evaluate two study habits you used this semester and explain which one to keep."],
-    ["B2", "Technology in exams", "Discuss pros and cons of open-book assessments in university courses."],
-    ["C1", "Curriculum proposal", "Propose a 4-week grammar-in-context module for B2 learners with measurable outcomes."],
-    ["A2", "Directions & tips", "Write 5 sentences guiding a visitor from your station to a recommended food stall."]
+  [
+   "elucidate",
+   "spell out",
+   ""
   ],
-
-  // 7. Survival Trip
-  survivalTrip: [
-    { prompt: "Check-in: “Window or aisle?”", answer: "An aisle seat, please.", options: ["An aisle seat, please.", "Just give me a seat.", "Yes, I am."], why: "Answer the choice and add 'please'." },
-    { prompt: "Officer: “What is the purpose of your visit?”", answer: "I'm here for a conference.", options: ["I'm here for a conference.", "That's my business.", "For two weeks."], why: "State the reason for travelling." },
-    { prompt: "Security: “Would you mind opening your bag?”", answer: "Not at all. Here you are.", options: ["Not at all. Here you are.", "Yes. Open it yourself.", "Yes, I would love a bag."], why: "'Would you mind?' means 'Is it a problem?', so 'Not at all' agrees." },
-    { prompt: "Clerk: “Do you have a reservation?”", answer: "Yes, under the name Riefky.", options: ["Yes, under the name Riefky.", "Obviously.", "Yes, I reserve it tomorrow."], why: "Confirm the booking clearly." },
-    { prompt: "Clerk: “How will you be paying?”", answer: "By credit card, please.", options: ["By credit card, please.", "With money, of course.", "For three nights."], why: "Use 'by' for payment method." },
-    { prompt: "You need a taxi. What do you say?", answer: "Could you call me a cab, please?", options: ["Could you call me a cab, please?", "Get me a cab.", "Could you call me Cab, please?"], why: "Polite request with the article 'a'." },
-    { prompt: "Waiter: “Are you ready to order?”", answer: "Could I have a few more minutes?", options: ["Could I have a few more minutes?", "Can't you see I'm reading?", "Yes, I am order."], why: "Buy time politely." },
-    { prompt: "You spill juice on the carpet. What do you say?", answer: "I'm so sorry. Can I help clean it?", options: ["I'm so sorry. Can I help clean it?", "That carpet was ugly anyway.", "I'm sorry for your carpet's loss."], why: "Apologise and offer practical help." },
-    { prompt: "Pharmacist: “Any allergies to medicine?”", answer: "No, none that I know of.", options: ["No, none that I know of.", "I am allergy.", "Maybe next week."], why: "Clear, natural medical response." },
-    { prompt: "Station staff: “Does this train stop at Central?”", answer: "Excuse me, does this train go to Central?", options: ["Excuse me, does this train go to Central?", "Central train now?", "You stop Central?"], why: "Polite, grammatical question." },
-    { prompt: "Hotel: “Your room key stopped working.”", answer: "Could you reactivate it for me, please?", options: ["Could you reactivate it for me, please?", "Fix door.", "I am locked."], why: "Polite request for a quick fix." },
-    { prompt: "Shop: “Would you like a receipt?”", answer: "Yes, a digital copy if possible.", options: ["Yes, a digital copy if possible.", "No receipt is never.", "Receipt me."], why: "Natural preference phrasing." },
-    { prompt: "Pharmacy: “Do you need this for an adult or a child?”", answer: "For an adult, please.", options: ["For an adult, please.", "Adulting yes.", "No pharmacy."], why: "Direct, polite answer to a clarifying question." },
-    { prompt: "Host: “Table for two?”", answer: "Yes, near the window if possible.", options: ["Yes, near the window if possible.", "Two is number.", "Sit me."], why: "Confirm party size and state a polite preference." },
-    { prompt: "Driver: “Do you want the highway or the scenic route?”", answer: "Whichever is faster right now, please.", options: ["Whichever is faster right now, please.", "Road is car.", "No driver."], why: "Natural way to delegate a route choice." },
-    { prompt: "Reception: “Your passport please.”", answer: "Here you are. Do you need a copy too?", options: ["Here you are. Do you need a copy too?", "Passport is me.", "Why ask?"], why: "Courteous hand-off plus helpful follow-up." },
-    { prompt: "Barista: “Oat milk is extra.”", answer: "That's fine, please go ahead.", options: ["That's fine, please go ahead.", "Milk is no.", "Price wrong."], why: "Accepts the surcharge clearly." },
-    { prompt: "Help desk: “What seems to be the issue?”", answer: "My boarding pass won't scan at the gate.", options: ["My boarding pass won't scan at the gate.", "Gate bad.", "I am boarding."], why: "States the exact symptom concisely." }
+  [
+   "procrastinate",
+   "put things off",
+   ""
   ],
-
-  // 8. Form Lab (Word forms: Noun, Verb, Adjective, Adverb)
-  formLab: [
-    { prompt: "She is a FAST runner.", sub: "Identify the word form of FAST here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies the noun 'runner'." },
-    { prompt: "He drives FAST.", sub: "Identify the word form of FAST here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies how he drives." },
-    { prompt: "We took the EARLY train.", sub: "Identify the word form of EARLY here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies 'train'." },
-    { prompt: "They arrived EARLY.", sub: "Identify the word form of EARLY here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies when they arrived." },
-    { prompt: "She gave me a FRIENDLY smile.", sub: "Identify the word form of FRIENDLY here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "Even with -ly, it modifies the noun 'smile'." },
-    { prompt: "This is HARD work.", sub: "Identify the word form of HARD here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies 'work'." },
-    { prompt: "He works HARD.", sub: "Identify the word form of HARD here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies how he works." },
-    { prompt: "The soup smells GOOD.", sub: "Identify the word form of GOOD here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "After linking verb 'smells', it describes the soup." },
-    { prompt: "The bus runs DAILY.", sub: "Identify the word form of DAILY here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies frequency of the verb 'runs'." },
-    { prompt: "They held a WEEKLY meeting.", sub: "Identify the word form of WEEKLY here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies the noun 'meeting'." },
-    { prompt: "The new policy sounds FAIR.", sub: "Identify the word form of FAIR here.", answer: "Adjective", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "Linking verb 'sounds' takes an adjective." },
-    { prompt: "Please speak CLEARLY.", sub: "Identify the word form of CLEARLY here.", answer: "Adverb", options: ["Noun", "Verb", "Adjective", "Adverb"], why: "It modifies the verb 'speak'." },
-    { prompt: "The committee reached a ___ after two hours.", sub: "Choose the correct noun form (decide).", answer: "decision", options: ["decision", "decide", "decisive", "decisively"], why: "After article 'a', a countable noun is needed." },
-    { prompt: "Your feedback helped ___ the instructions.", sub: "Choose the correct verb form (clear).", answer: "clarify", options: ["clarify", "clarity", "clear", "clearly"], why: "After 'helped', a base verb/infinitive fits." },
-    { prompt: "Lack of ___ slows down revision.", sub: "Choose the correct noun form (consistent).", answer: "consistency", options: ["consistency", "consistent", "consistently", "consist"], why: "After preposition 'of', a noun is required." },
-    { prompt: "We need to ___ the timetable before Friday.", sub: "Choose the correct verb form (modern).", answer: "modernise", options: ["modernise", "modern", "modernity", "modernly"], why: "After 'to', a verb form is needed." },
-    { prompt: "The ___ of the new policy surprised everyone.", sub: "Choose the correct noun form (implement).", answer: "implementation", options: ["implementation", "implement", "implementing", "implemented"], why: "After 'The' and before 'of', use the noun." },
-    { prompt: "She answered with remarkable ___.", sub: "Choose the correct noun form (confident).", answer: "confidence", options: ["confidence", "confident", "confidently", "confide"], why: "After adjective 'remarkable', a noun completes the phrase." },
-    { prompt: "The speaker gave an ___ summary of the data.", sub: "Choose the correct adjective form (inform).", answer: "informative", options: ["informative", "inform", "information", "informatively"], why: "Before noun 'summary', an adjective is required." },
-    { prompt: "They will ___ the scores at the end of term.", sub: "Choose the correct verb form (summary).", answer: "summarise", options: ["summarise", "summary", "summarisation", "summarised"], why: "After modal 'will', use the base verb." },
-    { prompt: "Her ___ to the feedback impressed the panel.", sub: "Choose the correct noun form (respond).", answer: "response", options: ["response", "respond", "responsive", "responsively"], why: "Possessive 'Her' + noun slot." },
-    { prompt: "We need to ___ the survey before publishing.", sub: "Choose the correct verb form (valid).", answer: "validate", options: ["validate", "validity", "valid", "validly"], why: "Infinitive marker 'to' takes a verb." },
-    { prompt: "The instructions were ___ ambiguous.", sub: "Choose the correct adverb form (slight).", answer: "slightly", options: ["slightly", "slight", "slightness", "slighten"], why: "Adverb modifies adjective 'ambiguous'." },
-    { prompt: "___ is vital when citing primary sources.", sub: "Choose the correct noun form (accurate).", answer: "Accuracy", options: ["Accuracy", "Accurate", "Accurately", "Accurateness"], why: "Subject slot requires a noun." },
-    { prompt: "They launched a ___ campaign last month.", sub: "Choose the correct adjective form (nation).", answer: "national", options: ["national", "nation", "nationally", "nationalise"], why: "Modifies noun 'campaign'." },
-    { prompt: "Please ___ your claim with two examples.", sub: "Choose the correct verb form (just).", answer: "justify", options: ["justify", "justice", "justifiable", "justifiably"], why: "Imperative sentence needs a base verb." },
-    { prompt: "The ___ of the lecture surprised everyone.", sub: "Choose the correct noun form (conclude).", answer: "conclusion", options: ["conclusion", "conclude", "conclusive", "conclusively"], why: "Determiner 'The' + noun before 'of'." },
-    { prompt: "He speaks ___ enough for the back row.", sub: "Choose the correct adverb form (loud).", answer: "loudly", options: ["loudly", "loud", "loudness", "louder"], why: "Modifies verb 'speaks' before 'enough'." },
-    { prompt: "An ___ approach saves hours of rework.", sub: "Choose the correct adjective form (iterate).", answer: "iterative", options: ["iterative", "iterate", "iteration", "iteratively"], why: "Modifies noun 'approach'." },
-    { prompt: "Energy ___ rose sharply in July.", sub: "Choose the correct noun form (consume).", answer: "consumption", options: ["consumption", "consume", "consumer", "consumable"], why: "Compound noun slot after 'Energy'." }
+  [
+   "acquiesce",
+   "go along with",
+   ""
+  ],
+  [
+   "ruminate",
+   "mull over",
+   ""
+  ],
+  [
+   "disparage",
+   "run down",
+   ""
+  ],
+  [
+   "reiterate",
+   "go over again",
+   ""
+  ],
+  [
+   "fluctuate",
+   "go up and down",
+   ""
+  ],
+  [
+   "supersede",
+   "take over from",
+   ""
+  ],
+  [
+   "instigate",
+   "stir up",
+   ""
+  ],
+  [
+   "curtail",
+   "cut back on",
+   ""
+  ],
+  [
+   "dwindle",
+   "tail off",
+   ""
+  ],
+  [
+   "culminate",
+   "build up to",
+   ""
+  ],
+  [
+   "burgeon",
+   "take off",
+   ""
+  ],
+  [
+   "accompany",
+   "go with",
+   ""
+  ],
+  [
+   "acquire",
+   "pick up",
+   ""
+  ],
+  [
+   "arrange",
+   "line up",
+   ""
+  ],
+  [
+   "assist",
+   "help out",
+   ""
+  ],
+  [
+   "calculate",
+   "work out",
+   ""
+  ],
+  [
+   "cancel",
+   "call off",
+   ""
+  ],
+  [
+   "conclude",
+   "wrap up",
+   ""
+  ],
+  [
+   "contribute",
+   "chip in",
+   ""
+  ],
+  [
+   "delay",
+   "hold up",
+   ""
+  ],
+  [
+   "deliver",
+   "drop off",
+   ""
+  ],
+  [
+   "distribute",
+   "hand out",
+   ""
+  ],
+  [
+   "participate",
+   "join in",
+   ""
+  ],
+  [
+   "submit",
+   "hand in",
+   ""
+  ],
+  [
+   "examine",
+   "look over",
+   ""
+  ],
+  [
+   "investigate",
+   "look into",
+   ""
+  ],
+  [
+   "invent",
+   "come up with",
+   ""
+  ],
+  [
+   "mention",
+   "bring up",
+   ""
+  ],
+  [
+   "discover",
+   "find out",
+   ""
+  ],
+  [
+   "understand",
+   "figure out",
+   ""
+  ],
+  [
+   "select",
+   "pick out",
+   ""
+  ],
+  [
+   "publish",
+   "bring out",
+   ""
+  ],
+  [
+   "require",
+   "call for",
+   ""
+  ],
+  [
+   "seek",
+   "look for",
+   ""
+  ],
+  [
+   "explore",
+   "look around",
+   ""
+  ],
+  [
+   "encounter",
+   "come across",
+   ""
+  ],
+  [
+   "attach",
+   "stick on",
+   ""
+  ],
+  [
+   "confuse",
+   "mix up",
+   ""
+  ],
+  [
+   "consume",
+   "use up",
+   ""
+  ],
+  [
+   "continue",
+   "carry on",
+   ""
+  ],
+  [
+   "remove",
+   "take out",
+   ""
+  ],
+  [
+   "enter",
+   "go in",
+   ""
+  ],
+  [
+   "divide",
+   "split up",
+   ""
+  ],
+  [
+   "rely",
+   "count on",
+   ""
+  ],
+  [
+   "adapt",
+   "get used to",
+   ""
+  ],
+  [
+   "collapse",
+   "fall down",
+   ""
+  ],
+  [
+   "disappear",
+   "fade away",
+   ""
+  ],
+  [
+   "reveal",
+   "let out",
+   ""
+  ],
+  [
+   "abandon",
+   "give up on",
+   ""
+  ],
+  [
+   "admit",
+   "own up to",
+   ""
+  ],
+  [
+   "arise",
+   "crop up",
+   ""
+  ],
+  [
+   "decline",
+   "turn down",
+   ""
+  ],
+  [
+   "dismiss",
+   "brush aside",
+   ""
+  ],
+  [
+   "escape",
+   "get away",
+   ""
+  ],
+  [
+   "explode",
+   "blow up",
+   ""
+  ],
+  [
+   "recover",
+   "get over",
+   ""
+  ],
+  [
+   "reduce",
+   "bring down",
+   ""
+  ],
+  [
+   "reject",
+   "throw out",
+   ""
+  ],
+  [
+   "retain",
+   "hold on to",
+   ""
+  ],
+  [
+   "survive",
+   "get through",
+   ""
+  ],
+  [
+   "resist",
+   "hold out against",
+   ""
+  ],
+  [
+   "defend",
+   "stick up for",
+   ""
+  ],
+  [
+   "console",
+   "cheer up",
+   ""
+  ],
+  [
+   "infuriate",
+   "wind up",
+   ""
+  ],
+  [
+   "persevere",
+   "hang in there",
+   ""
+  ],
+  [
+   "unwind",
+   "wind down",
+   ""
+  ],
+  [
+   "admire",
+   "look up to",
+   ""
+  ],
+  [
+   "despise",
+   "look down on",
+   ""
+  ],
+  [
+   "tolerate",
+   "put up with",
+   ""
+  ],
+  [
+   "boast",
+   "show off",
+   ""
+  ],
+  [
+   "hesitate",
+   "hang back",
+   ""
+  ],
+  [
+   "exhaust",
+   "wear out",
+   ""
+  ],
+  [
+   "empathise",
+   "feel for",
+   ""
+  ],
+  [
+   "recuperate",
+   "bounce back",
+   ""
+  ],
+  [
+   "anticipate",
+   "look forward to",
+   ""
+  ],
+  [
+   "resign",
+   "step down",
+   ""
+  ],
+  [
+   "retrench",
+   "lay off",
+   ""
+  ],
+  [
+   "establish",
+   "set up",
+   ""
+  ],
+  [
+   "accumulate",
+   "build up",
+   ""
+  ],
+  [
+   "repay",
+   "pay back",
+   ""
+  ],
+  [
+   "economise",
+   "cut down",
+   ""
+  ],
+  [
+   "squander",
+   "fritter away",
+   ""
+  ],
+  [
+   "deputise",
+   "stand in",
+   ""
+  ],
+  [
+   "undertake",
+   "take on",
+   ""
+  ],
+  [
+   "collaborate",
+   "team up",
+   ""
+  ],
+  [
+   "commence",
+   "kick off",
+   ""
+  ],
+  [
+   "retract",
+   "take back",
+   ""
+  ],
+  [
+   "delegate",
+   "pass on",
+   ""
+  ],
+  [
+   "depart",
+   "set off",
+   ""
+  ],
+  [
+   "ascend",
+   "climb up",
+   ""
+  ],
+  [
+   "board",
+   "get on",
+   ""
+  ],
+  [
+   "disembark",
+   "get off",
+   ""
+  ],
+  [
+   "accommodate",
+   "put up",
+   ""
+  ],
+  [
+   "register",
+   "check in",
+   ""
+  ],
+  [
+   "vacate",
+   "check out",
+   ""
+  ],
+  [
+   "return",
+   "get back",
+   ""
+  ],
+  [
+   "visit",
+   "drop by",
+   ""
+  ],
+  [
+   "refuel",
+   "fill up",
+   ""
+  ],
+  [
+   "interrupt",
+   "cut in",
+   ""
+  ],
+  [
+   "clarify",
+   "clear up",
+   ""
+  ],
+  [
+   "imply",
+   "hint at",
+   ""
+  ],
+  [
+   "convey",
+   "get across",
+   ""
+  ],
+  [
+   "summarise",
+   "sum up",
+   ""
+  ],
+  [
+   "omit",
+   "leave out",
+   ""
+  ],
+  [
+   "reply",
+   "write back",
+   ""
+  ],
+  [
+   "ramble",
+   "go on",
+   ""
+  ],
+  [
+   "confess",
+   "come clean",
+   ""
+  ],
+  [
+   "mock",
+   "make fun of",
+   ""
+  ],
+  [
+   "fabricate",
+   "make up",
+   ""
+  ],
+  [
+   "persuade",
+   "talk into",
+   ""
+  ],
+  [
+   "dissuade",
+   "talk out of",
+   ""
+  ],
+  [
+   "reprimand",
+   "tell off",
+   ""
+  ],
+  [
+   "complete",
+   "fill out",
+   ""
+  ],
+  [
+   "disconnect",
+   "hang up",
+   ""
+  ],
+  [
+   "supervise",
+   "look after",
+   ""
+  ],
+  [
+   "activate",
+   "turn on",
+   ""
+  ],
+  [
+   "deactivate",
+   "turn off",
+   ""
+  ],
+  [
+   "awaken",
+   "wake up",
+   ""
+  ],
+  [
+   "fund",
+   "pay for",
+   ""
+  ],
+  [
+   "tackle",
+   "deal with",
+   ""
+  ],
+  [
+   "prioritise",
+   "put first",
+   ""
+  ],
+  [
+   "support",
+   "back up",
+   ""
+  ],
+  [
+   "demolish",
+   "knock down",
+   ""
+  ],
+  [
+   "highlight",
+   "point out",
+   ""
+  ],
+  [
+   "collect",
+   "pick up",
+   ""
+  ],
+  [
+   "exit",
+   "get off",
+   ""
+  ],
+  [
+   "occupy",
+   "take up",
+   ""
+  ],
+  [
+   "reimburse",
+   "pay back",
+   ""
+  ],
+  [
+   "cause",
+   "bring about",
+   ""
+  ],
+  [
+   "worsen",
+   "make worse",
+   ""
+  ],
+  [
+   "solve",
+   "sort out",
+   ""
+  ],
+  [
+   "allocate",
+   "set aside",
+   ""
+  ],
+  [
+   "abolish",
+   "do away with",
+   ""
+  ],
+  [
+   "emerge",
+   "come out",
+   ""
+  ],
+  [
+   "resemble",
+   "take after",
+   ""
+  ],
+  [
+   "extinguish",
+   "put out",
+   ""
+  ],
+  [
+   "postpone",
+   "put off",
+   ""
+  ],
+  [
+   "tidy",
+   "clear up",
+   ""
+  ],
+  [
+   "quit",
+   "give up",
+   ""
   ]
-,
-  // 9. Grammar Records: [recordId, area, ruleSummary, sampleTrap, fix]
-  grammarRecords: [
-    ["T-01", "Tenses", "Past Perfect vs. Past Simple", "After she finished the test, she had gone home.", "Use Past Simple for the later action; reserve Past Perfect for the earlier one."],
-    ["T-02", "Tenses", "Future Perfect", "By Friday, I finish the draft.", "Use 'will have + past participle' for completion before a deadline."],
-    ["A-01", "Agreement", "Intervention Phrases", "The box of flashcards are missing.", "Agree with the head noun ('box'), not the prepositional object."],
-    ["M-01", "Modals & Mood", "Mandative Subjunctive", "The tutor insists he arrives early.", "Use bare infinitive ('arrive') in formal recommendations."],
-    ["I-01", "Inversion", "Negative Fronting", "Never I have seen such a trick.", "Invert auxiliary and subject after negative/restrictive openers."],
-    ["T-03", "Tenses", "Present Perfect vs. Past Simple", "I have seen that film last night.", "Drop Present Perfect with finished past timestamps; use Past Simple."],
-    ["T-04", "Tenses", "Past Perfect Continuous", "She was tired because she studied all night.", "Use 'had been + -ing' for ongoing effort before a past result."],
-    ["A-02", "Agreement", "A Number vs. The Number", "The number of applicants are rising.", "'The number of' is singular; 'a number of' is plural."],
-    ["F-01", "Word Forms", "Linking Verbs + Adjectives", "The plan sounds differently now.", "Use adjectives (e.g. 'different') after linking verbs like 'sound' or 'feel'."],
-    ["C-01", "Conditionals", "Mixed Conditionals", "If I studied harder, I would have passed.", "Match past condition to present result or past condition to past result."]
+ ],
+ "sentenceRescue": [
+  {
+   "prompt": "The museum is small. It draws huge crowds.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Although the museum is small, it draws huge crowds.",
+   "options": [
+    "Although the museum is small, it draws huge crowds.",
+    "Because the museum is small, it draws huge crowds.",
+    "The museum is small, so it draws huge crowds."
+   ],
+   "why": "The two ideas contrast."
+  },
+  {
+   "prompt": "The bridge was unsafe. The city closed it.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "The bridge was unsafe, so the city closed it.",
+   "options": [
+    "The bridge was unsafe, so the city closed it.",
+    "The bridge was unsafe, yet the city closed it.",
+    "Unless the bridge was unsafe, the city closed it."
+   ],
+   "why": "The first idea causes the second."
+  },
+  {
+   "prompt": "You will miss the bus. You could leave now.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Unless you leave now, you will miss the bus.",
+   "options": [
+    "Unless you leave now, you will miss the bus.",
+    "Because you leave now, you will miss the bus.",
+    "Although you leave now, you will miss the bus."
+   ],
+   "why": "“Unless” sets a condition."
+  },
+  {
+   "prompt": "It was raining heavily. We kept playing.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Although it was raining heavily, we kept playing.",
+   "options": [
+    "Although it was raining heavily, we kept playing.",
+    "Because it was raining heavily, we kept playing.",
+    "It was raining heavily, so we kept playing."
+   ],
+   "why": "The two ideas contrast."
+  },
+  {
+   "prompt": "Dina studied hard. She passed the exam.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Dina studied hard, so she passed the exam.",
+   "options": [
+    "Dina studied hard, so she passed the exam.",
+    "Dina studied hard, but she passed the exam.",
+    "Unless Dina studied hard, she passed the exam."
+   ],
+   "why": "The first idea causes the second."
+  },
+  {
+   "prompt": "The shop may be closed. You can order online.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "If the shop is closed, you can order online.",
+   "options": [
+    "If the shop is closed, you can order online.",
+    "Although the shop is closed, you cannot order online.",
+    "The shop is closed because you can order online."
+   ],
+   "why": "The first idea is a condition."
+  },
+  {
+   "prompt": "I locked the door. I left the house.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "I locked the door before I left the house.",
+   "options": [
+    "I locked the door before I left the house.",
+    "I locked the door although I left the house.",
+    "I locked the door unless I left the house."
+   ],
+   "why": "The ideas are linked by time."
+  },
+  {
+   "prompt": "The phone is old. It still works well.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "The phone is old, but it still works well.",
+   "options": [
+    "The phone is old, but it still works well.",
+    "The phone is old, so it still works well.",
+    "The phone is old because it still works well."
+   ],
+   "why": "The second idea is unexpected."
+  },
+  {
+   "prompt": "The flight was full. I got a window seat.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Although the flight was full, I got a window seat.",
+   "options": [
+    "Although the flight was full, I got a window seat.",
+    "Because the flight was full, I got a window seat.",
+    "The flight was full, so I got a window seat."
+   ],
+   "why": "The second idea is unexpected."
+  },
+  {
+   "prompt": "Kenji was busy. He took the call.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Although Kenji was busy, he took the call.",
+   "options": [
+    "Although Kenji was busy, he took the call.",
+    "Because Kenji was busy, he took the call.",
+    "Kenji was busy, so he took the call."
+   ],
+   "why": "The second action is unexpected."
+  },
+  {
+   "prompt": "The cabin is small. It is comfortable.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "The cabin is small, but it is comfortable.",
+   "options": [
+    "The cabin is small, but it is comfortable.",
+    "The cabin is small, so it is comfortable.",
+    "The cabin is small unless it is comfortable."
+   ],
+   "why": "The ideas contrast."
+  },
+  {
+   "prompt": "You miss the last bus. You can take a taxi.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "If you miss the last bus, you can take a taxi.",
+   "options": [
+    "If you miss the last bus, you can take a taxi.",
+    "Although you miss the last bus, you can take a taxi.",
+    "You miss the last bus because you can take a taxi."
+   ],
+   "why": "It states a condition."
+  },
+  {
+   "prompt": "The museum was closed. We visited the park instead.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Since the museum was closed, we visited the park.",
+   "options": [
+    "Since the museum was closed, we visited the park.",
+    "Although the museum was closed, we visited the park.",
+    "Unless the museum was closed, we visited the park."
+   ],
+   "why": "The first idea is the reason."
+  },
+  {
+   "prompt": "He had little money. He was generous.",
+   "sub": "Pick the most logical way to join the sentences.",
+   "answer": "Though he had little money, he was generous.",
+   "options": [
+    "Though he had little money, he was generous.",
+    "Because he had little money, he was generous.",
+    "He had little money, so he was generous."
+   ],
+   "why": "This is a contrast."
+  },
+  {
+   "prompt": "Many city trees struggle to survive.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "Their roots are often squeezed under pavement.",
+   "options": [
+    "Their roots are often squeezed under pavement.",
+    "My favourite tree is in a village.",
+    "Paper is made in many countries."
+   ],
+   "why": "It explains why they struggle."
+  },
+  {
+   "prompt": "Lina had practised her speech for weeks.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "So when the microphone failed, she carried on calmly.",
+   "options": [
+    "So when the microphone failed, she carried on calmly.",
+    "However, speeches are a kind of talk.",
+    "She had never heard of the speech."
+   ],
+   "why": "The preparation leads to a result."
+  },
+  {
+   "prompt": "Online classes offer flexibility.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "However, they also demand self-discipline.",
+   "options": [
+    "However, they also demand self-discipline.",
+    "For example, classrooms have chairs.",
+    "Therefore, computers were invented."
+   ],
+   "why": "It develops the idea with a relevant contrast."
+  },
+  {
+   "prompt": "The traffic was terrible this morning.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "As a result, many workers arrived late.",
+   "options": [
+    "As a result, many workers arrived late.",
+    "Cars have four wheels.",
+    "For example, the sky was blue."
+   ],
+   "why": "It gives the effect of the traffic."
+  },
+  {
+   "prompt": "Reading every day has many benefits.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "For one thing, it expands your vocabulary.",
+   "options": [
+    "For one thing, it expands your vocabulary.",
+    "However, my book is red.",
+    "Paper comes from trees."
+   ],
+   "why": "It gives a first benefit."
+  },
+  {
+   "prompt": "Rafi wanted to save money for a laptop.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "So he started bringing lunch from home.",
+   "options": [
+    "So he started bringing lunch from home.",
+    "Laptops were invented long ago.",
+    "Likewise, money can be made of paper."
+   ],
+   "why": "It is an action that follows the goal."
+  },
+  {
+   "prompt": "The new park is very popular.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "Every weekend, families fill its lawns.",
+   "options": [
+    "Every weekend, families fill its lawns.",
+    "Parks is a short word.",
+    "Otherwise, trees have leaves."
+   ],
+   "why": "It gives evidence of popularity."
+  },
+  {
+   "prompt": "Electric cars produce no exhaust fumes.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "Still, making their batteries can harm the environment.",
+   "options": [
+    "Still, making their batteries can harm the environment.",
+    "Therefore, my uncle likes blue cars.",
+    "For instance, roads are long."
+   ],
+   "why": "It adds a relevant limitation."
+  },
+  {
+   "prompt": "My bag didn't arrive at the airport.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "So I spoke to the airline representative.",
+   "options": [
+    "So I spoke to the airline representative.",
+    "Bags can be many colours.",
+    "Likewise, airports have windows."
+   ],
+   "why": "It is the natural next action."
+  },
+  {
+   "prompt": "The shower in Room 502 would not stop.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "The guest phoned the front desk at once.",
+   "options": [
+    "The guest phoned the front desk at once.",
+    "Showers were invented long ago.",
+    "Similarly, the lobby is large."
+   ],
+   "why": "It responds to the problem."
+  },
+  {
+   "prompt": "Many older people find smartphones confusing.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "For instance, the icons can be too small to read.",
+   "options": [
+    "For instance, the icons can be too small to read.",
+    "Phones are sold in shops.",
+    "Otherwise, people get older."
+   ],
+   "why": "It gives an example."
+  },
+  {
+   "prompt": "Advertising is now everywhere.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "As a result, many people barely notice it.",
+   "options": [
+    "As a result, many people barely notice it.",
+    "Adverts is a plural word.",
+    "In contrast, I have a television."
+   ],
+   "why": "It gives an effect."
+  },
+  {
+   "prompt": "Bees carry pollen from flower to flower.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "This allows many plants to produce fruit.",
+   "options": [
+    "This allows many plants to produce fruit.",
+    "Honey jars have lids.",
+    "However, flowers are flowers."
+   ],
+   "why": "It gives the result of the action."
+  },
+  {
+   "prompt": "The experiment failed the first time.",
+   "sub": "Choose the most logical continuation.",
+   "answer": "The team therefore checked their method.",
+   "options": [
+    "The team therefore checked their method.",
+    "Laboratories have doors.",
+    "For example, time passed."
+   ],
+   "why": "It is a logical response."
+  },
+  {
+   "prompt": "The recipe is cheap. ___, it takes only ten minutes.",
+   "sub": "Choose the linking word.",
+   "answer": "Moreover",
+   "options": [
+    "Moreover",
+    "However",
+    "Otherwise"
+   ],
+   "why": "It adds another advantage."
+  },
+  {
+   "prompt": "He forgot to set an alarm. ___, he overslept.",
+   "sub": "Choose the linking word.",
+   "answer": "Consequently",
+   "options": [
+    "Consequently",
+    "Nevertheless",
+    "Similarly"
+   ],
+   "why": "This is cause and effect."
+  },
+  {
+   "prompt": "Some animals sleep all winter. Bears, ___, can wake easily.",
+   "sub": "Choose the linking word.",
+   "answer": "however",
+   "options": [
+    "however",
+    "therefore",
+    "for instance"
+   ],
+   "why": "Bears are a contrast."
+  },
+  {
+   "prompt": "Wear a helmet. ___, you could get badly hurt.",
+   "sub": "Choose the linking word.",
+   "answer": "Otherwise",
+   "options": [
+    "Otherwise",
+    "Moreover",
+    "Similarly"
+   ],
+   "why": "It shows what happens if you do not."
+  },
+  {
+   "prompt": "Many fruits are rich in vitamins. Oranges, ___, contain vitamin C.",
+   "sub": "Choose the linking word.",
+   "answer": "for example",
+   "options": [
+    "for example",
+    "however",
+    "otherwise"
+   ],
+   "why": "Oranges are an example."
+  },
+  {
+   "prompt": "The hotel was expensive. ___, the service was poor.",
+   "sub": "Choose the linking word.",
+   "answer": "Furthermore",
+   "options": [
+    "Furthermore",
+    "Therefore",
+    "For instance"
+   ],
+   "why": "It adds a second complaint."
+  },
+  {
+   "prompt": "Tom is very quiet. ___, his sister loves talking.",
+   "sub": "Choose the linking word.",
+   "answer": "In contrast",
+   "options": [
+    "In contrast",
+    "As a result",
+    "In addition"
+   ],
+   "why": "The two people are different."
+  },
+  {
+   "prompt": "The road was flooded. ___, the bus took another route.",
+   "sub": "Choose the linking word.",
+   "answer": "Therefore",
+   "options": [
+    "Therefore",
+    "Nevertheless",
+    "For example"
+   ],
+   "why": "This is cause and effect."
+  },
+  {
+   "prompt": "The restaurant had no soup left. ___, she ordered fish cakes.",
+   "sub": "Choose the linking word.",
+   "answer": "Instead",
+   "options": [
+    "Instead",
+    "Moreover",
+    "For example"
+   ],
+   "why": "She chose a replacement."
+  },
+  {
+   "prompt": "The minibar is convenient. ___, it is expensive.",
+   "sub": "Choose the linking word.",
+   "answer": "However",
+   "options": [
+    "However",
+    "Therefore",
+    "For example"
+   ],
+   "why": "It adds a drawback."
+  },
+  {
+   "prompt": "Zoos protect rare animals. ___, they educate children.",
+   "sub": "Choose the linking word.",
+   "answer": "In addition",
+   "options": [
+    "In addition",
+    "Instead",
+    "Otherwise"
+   ],
+   "why": "It adds a second benefit."
+  },
+  {
+   "prompt": "Housing is costly in cities. ___, many young people rent.",
+   "sub": "Choose the linking word.",
+   "answer": "Consequently",
+   "options": [
+    "Consequently",
+    "Nevertheless",
+    "Likewise"
+   ],
+   "why": "Cost leads to renting."
+  },
+  {
+   "prompt": "The data are limited. ___, the conclusion should be cautious.",
+   "sub": "Choose the linking word.",
+   "answer": "Therefore",
+   "options": [
+    "Therefore",
+    "Meanwhile",
+    "Instead of"
+   ],
+   "why": "Limited data lead to caution."
+  },
+  {
+   "prompt": "The plan is cheap. ___, it is slow.",
+   "sub": "Choose the linking word.",
+   "answer": "On the other hand",
+   "options": [
+    "On the other hand",
+    "As a result",
+    "In other words"
+   ],
+   "why": "It adds a disadvantage."
+  },
+  {
+   "prompt": "Main idea: Cycling improves health.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Bicycles come in many colours.",
+   "options": [
+    "Bicycles come in many colours.",
+    "It strengthens the heart.",
+    "It builds leg muscles."
+   ],
+   "why": "Colour has nothing to do with health."
+  },
+  {
+   "prompt": "Main idea: Libraries help communities.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Some books have blue covers.",
+   "options": [
+    "Some books have blue covers.",
+    "They offer free internet.",
+    "They host study groups."
+   ],
+   "why": "It gives no help to the community."
+  },
+  {
+   "prompt": "Main idea: Plastic harms sea life.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Plastic was a popular invention.",
+   "options": [
+    "Plastic was a popular invention.",
+    "Turtles mistake bags for food.",
+    "Fish get trapped in plastic rings."
+   ],
+   "why": "It does not show any harm."
+  },
+  {
+   "prompt": "Main idea: Exercise reduces stress.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Gyms often have large mirrors.",
+   "options": [
+    "Gyms often have large mirrors.",
+    "A walk can calm a busy mind.",
+    "Sport helps people sleep better."
+   ],
+   "why": "Mirrors are not about stress."
+  },
+  {
+   "prompt": "Main idea: Online shopping is convenient.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Some shops were built long ago.",
+   "options": [
+    "Some shops were built long ago.",
+    "You can order at midnight.",
+    "Goods arrive at your door."
+   ],
+   "why": "Old buildings do not show convenience."
+  },
+  {
+   "prompt": "Main idea: Trees cool cities.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Wood is used to make chairs.",
+   "options": [
+    "Wood is used to make chairs.",
+    "Their shade protects streets from the sun.",
+    "Their leaves release moisture into the air."
+   ],
+   "why": "Chairs have nothing to do with cooling."
+  },
+  {
+   "prompt": "Main idea: Learning a language opens job options.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Some dictionaries are very heavy.",
+   "options": [
+    "Some dictionaries are very heavy.",
+    "Many companies need bilingual staff.",
+    "You can apply for work abroad."
+   ],
+   "why": "Weight is not about jobs."
+  },
+  {
+   "prompt": "Main idea: Breakfast helps students focus.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Spoons can be made of metal.",
+   "options": [
+    "Spoons can be made of metal.",
+    "It gives the brain energy.",
+    "Hungry pupils are easily distracted."
+   ],
+   "why": "Spoons do not affect focus."
+  },
+  {
+   "prompt": "Main idea: The hotel gives good service.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "The hotel was painted white.",
+   "options": [
+    "The hotel was painted white.",
+    "Staff carry guests' bags.",
+    "The front desk answers quickly."
+   ],
+   "why": "Paint colour is not service."
+  },
+  {
+   "prompt": "Main idea: Live events are exciting.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Tickets are printed on paper.",
+   "options": [
+    "Tickets are printed on paper.",
+    "The crowd shares the same emotions.",
+    "Anything can happen on stage."
+   ],
+   "why": "Paper is not about excitement."
+  },
+  {
+   "prompt": "Main idea: Cities should support cycling.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "My first bicycle was green.",
+   "options": [
+    "My first bicycle was green.",
+    "Bikes reduce traffic jams.",
+    "Riding keeps people fit."
+   ],
+   "why": "A personal memory is not support."
+  },
+  {
+   "prompt": "Main idea: A gap year builds independence.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Some years have 366 days.",
+   "options": [
+    "Some years have 366 days.",
+    "Travellers manage their own money.",
+    "They solve problems alone."
+   ],
+   "why": "Leap years are unrelated."
+  },
+  {
+   "prompt": "Main idea: Sleep supports memory.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Beds come in several sizes.",
+   "options": [
+    "Beds come in several sizes.",
+    "The brain sorts information at night.",
+    "Tired students recall less."
+   ],
+   "why": "Bed size is unrelated."
+  },
+  {
+   "prompt": "Main idea: Vocabulary grows through reading.",
+   "sub": "Tap the sentence that does not develop the main idea.",
+   "answer": "Some books are printed in Italy.",
+   "options": [
+    "Some books are printed in Italy.",
+    "Readers meet words repeatedly.",
+    "Context helps them guess meaning."
+   ],
+   "why": "The printing place is unrelated."
+  },
+  {
+   "prompt": "1) Finally, a shoot reaches the light. 2) First, a seed absorbs water. 3) Then it grows roots.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 3, 1",
+   "options": [
+    "2, 3, 1",
+    "3, 2, 1",
+    "1, 2, 3"
+   ],
+   "why": "Follow First, Then, Finally."
+  },
+  {
+   "prompt": "1) So she took it to a shop. 2) Mia's phone stopped charging. 3) There, a worker cleaned the port.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "3, 1, 2",
+    "1, 3, 2"
+   ],
+   "why": "Problem, action, then what happened there."
+  },
+  {
+   "prompt": "1) For example, it can sharpen memory. 2) Sleep helps learning. 3) That is why cramming all night backfires.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "1, 3, 2",
+    "3, 2, 1"
+   ],
+   "why": "Main idea, example, conclusion."
+  },
+  {
+   "prompt": "1) Next, add the tea bag. 2) First, boil some water. 3) Finally, remove the bag and enjoy.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "1, 2, 3",
+    "3, 1, 2"
+   ],
+   "why": "Follow First, Next, Finally."
+  },
+  {
+   "prompt": "1) As a result, he missed the train. 2) Andi woke up late. 3) He then had to wait an hour for the next one.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "1, 2, 3",
+    "3, 2, 1"
+   ],
+   "why": "Cause, result, what came after."
+  },
+  {
+   "prompt": "1) For instance, you can reuse shopping bags. 2) Small habits can reduce waste. 3) Together, such actions make a real difference.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "1, 3, 2",
+    "3, 1, 2"
+   ],
+   "why": "Main idea, example, conclusion."
+  },
+  {
+   "prompt": "1) After that, she sent the application. 2) Sari saw a job advert. 3) A week later, she got an interview.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "3, 2, 1",
+    "1, 2, 3"
+   ],
+   "why": "Follow the time order."
+  },
+  {
+   "prompt": "1) Eventually, nearby homes were flooded. 2) It rained for three days. 3) This caused the river to rise.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 3, 1",
+   "options": [
+    "2, 3, 1",
+    "3, 1, 2",
+    "1, 3, 2"
+   ],
+   "why": "Rain, rising river, flood."
+  },
+  {
+   "prompt": "1) First, you check in. 2) Finally, you board the plane. 3) Then you go through security.",
+   "sub": "Choose the most logical order.",
+   "answer": "1, 3, 2",
+   "options": [
+    "1, 3, 2",
+    "3, 1, 2",
+    "2, 3, 1"
+   ],
+   "why": "Follow the order at an airport."
+  },
+  {
+   "prompt": "1) Then she shows her boarding pass. 2) First, she finds the gate. 3) Finally, she takes her seat.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "1, 2, 3",
+    "3, 2, 1"
+   ],
+   "why": "Follow the boarding order."
+  },
+  {
+   "prompt": "1) Rents then go up. 2) People move to cities for work. 3) This raises demand for homes.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 3, 1",
+   "options": [
+    "2, 3, 1",
+    "3, 1, 2",
+    "1, 3, 2"
+   ],
+   "why": "Cause, demand, result."
+  },
+  {
+   "prompt": "1) For example, some students feel isolated. 2) However, there are drawbacks. 3) Online learning is flexible.",
+   "sub": "Choose the most logical order.",
+   "answer": "3, 2, 1",
+   "options": [
+    "3, 2, 1",
+    "2, 3, 1",
+    "1, 3, 2"
+   ],
+   "why": "Benefit, turn, example."
+  },
+  {
+   "prompt": "1) This causes glaciers to melt. 2) Global temperatures are rising. 3) As a result, sea levels increase.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 1, 3",
+   "options": [
+    "2, 1, 3",
+    "1, 2, 3",
+    "3, 2, 1"
+   ],
+   "why": "Cause, effect, further effect."
+  },
+  {
+   "prompt": "1) Finally, they reported the results. 2) First, they asked a question. 3) Next, they collected data.",
+   "sub": "Choose the most logical order.",
+   "answer": "2, 3, 1",
+   "options": [
+    "2, 3, 1",
+    "3, 1, 2",
+    "1, 3, 2"
+   ],
+   "why": "Research steps in order."
+  }
+ ],
+ "grammarDrill": [
+  {
+   "prompt": "The list of approved courses ___ online.",
+   "answer": "is",
+   "options": [
+    "is",
+    "are",
+    "were",
+    "have been"
+   ],
+   "why": "The subject is “list”."
+  },
+  {
+   "prompt": "Neither the teacher nor the students ___ ready.",
+   "answer": "were",
+   "options": [
+    "were",
+    "was",
+    "is",
+    "has been"
+   ],
+   "why": "The verb agrees with the nearer subject."
+  },
+  {
+   "prompt": "The job requires patience, accuracy, and ___.",
+   "answer": "creativity",
+   "options": [
+    "creativity",
+    "being creative",
+    "creative",
+    "to create"
+   ],
+   "why": "A list of nouns needs a noun."
+  },
+  {
+   "prompt": "The more you practise, ___ you become.",
+   "answer": "the more fluent",
+   "options": [
+    "the more fluent",
+    "more fluent",
+    "the most fluent",
+    "fluently"
+   ],
+   "why": "Use “the more …, the more …”."
+  },
+  {
+   "prompt": "The results were ___ different from last year's.",
+   "answer": "significantly",
+   "options": [
+    "significantly",
+    "significant",
+    "significance",
+    "signify"
+   ],
+   "why": "An adverb modifies an adjective."
+  },
+  {
+   "prompt": "The city's rapid ___ has strained its roads.",
+   "answer": "growth",
+   "options": [
+    "growth",
+    "grow",
+    "grown",
+    "growingly"
+   ],
+   "why": "A noun follows “rapid”."
+  },
+  {
+   "prompt": "___ the sun sets, the desert cools quickly.",
+   "answer": "When",
+   "options": [
+    "When",
+    "During",
+    "Despite",
+    "Because of"
+   ],
+   "why": "A full clause needs a conjunction."
+  },
+  {
+   "prompt": "The scientist ___ discovery changed medicine was modest.",
+   "answer": "whose",
+   "options": [
+    "whose",
+    "who",
+    "whom",
+    "which"
+   ],
+   "why": "“Whose” shows possession."
+  },
+  {
+   "prompt": "By next June, she ___ here for ten years.",
+   "answer": "will have worked",
+   "options": [
+    "will have worked",
+    "works",
+    "has worked",
+    "will work"
+   ],
+   "why": "Future perfect with “by”."
+  },
+  {
+   "prompt": "The samples must ___ at a low temperature.",
+   "answer": "be stored",
+   "options": [
+    "be stored",
+    "store",
+    "be storing",
+    "stored"
+   ],
+   "why": "A passive follows the modal."
+  },
+  {
+   "prompt": "Rarely ___ such a clear explanation.",
+   "answer": "have I heard",
+   "options": [
+    "have I heard",
+    "I have heard",
+    "I heard have",
+    "heard I"
+   ],
+   "why": "A negative adverb at the start needs inversion."
+  },
+  {
+   "prompt": "No one knows where ___.",
+   "answer": "the key is",
+   "options": [
+    "the key is",
+    "is the key",
+    "is key the",
+    "does the key"
+   ],
+   "why": "Embedded questions use statement order."
+  },
+  {
+   "prompt": "(A) The news about (B) the elections (C) are (D) surprising.",
+   "sub": "Which part is wrong?",
+   "answer": "are",
+   "options": [
+    "The news",
+    "the",
+    "are",
+    "surprising"
+   ],
+   "why": "“News” is singular."
+  },
+  {
+   "prompt": "(A) Every student (B) and teacher (C) have (D) an identity card.",
+   "sub": "Which part is wrong?",
+   "answer": "have",
+   "options": [
+    "Every",
+    "and",
+    "have",
+    "an"
+   ],
+   "why": "“Every … and …” takes a singular verb."
+  },
+  {
+   "prompt": "He (A) enjoys reading, (B) writing, and (C) to paint (D) landscapes.",
+   "sub": "Which part is wrong?",
+   "answer": "to paint",
+   "options": [
+    "enjoys",
+    "writing",
+    "to paint",
+    "landscapes"
+   ],
+   "why": "Use “painting”."
+  },
+  {
+   "prompt": "The hotel is (A) both (B) comfortable and (C) has a low (D) price.",
+   "sub": "Which part is wrong?",
+   "answer": "has",
+   "options": [
+    "both",
+    "comfortable",
+    "has",
+    "price"
+   ],
+   "why": "Match “comfortable” with an adjective: inexpensive."
+  },
+  {
+   "prompt": "The museum has a (A) wide (B) collect of (C) ancient (D) coins.",
+   "sub": "Which part is wrong?",
+   "answer": "collect",
+   "options": [
+    "wide",
+    "collect",
+    "ancient",
+    "coins"
+   ],
+   "why": "A noun is needed: collection."
+  },
+  {
+   "prompt": "She (A) spoke (B) very (C) confident at the (D) annual meeting.",
+   "sub": "Which part is wrong?",
+   "answer": "confident",
+   "options": [
+    "spoke",
+    "very",
+    "confident",
+    "annual"
+   ],
+   "why": "Use the adverb “confidently”."
+  },
+  {
+   "prompt": "(A) Although he was tired, (B) but he (C) finished (D) the work.",
+   "sub": "Which part is wrong?",
+   "answer": "but",
+   "options": [
+    "Although",
+    "but",
+    "finished",
+    "the"
+   ],
+   "why": "Do not use “although” and “but” together."
+  },
+  {
+   "prompt": "The city (A) which I (B) was born (C) has (D) changed greatly.",
+   "sub": "Which part is wrong?",
+   "answer": "which",
+   "options": [
+    "which",
+    "was born",
+    "has",
+    "changed"
+   ],
+   "why": "Use “where” or “in which”."
+  },
+  {
+   "prompt": "The letter (A) was (B) wrote (C) by a (D) famous poet.",
+   "sub": "Which part is wrong?",
+   "answer": "wrote",
+   "options": [
+    "was",
+    "wrote",
+    "by",
+    "famous"
+   ],
+   "why": "Use the past participle “written”."
+  },
+  {
+   "prompt": "I (A) have visited the lab (B) yesterday (C) to collect my (D) results.",
+   "sub": "Which part is wrong?",
+   "answer": "have visited",
+   "options": [
+    "have visited",
+    "yesterday",
+    "to collect",
+    "results"
+   ],
+   "why": "A finished time needs “visited”."
+  },
+  {
+   "prompt": "(A) She asked me (B) what (C) was I (D) doing.",
+   "sub": "Which part is wrong?",
+   "answer": "was I",
+   "options": [
+    "She asked",
+    "what",
+    "was I",
+    "doing"
+   ],
+   "why": "Use “I was”."
+  },
+  {
+   "prompt": "The (A) company offers (B) a (C) training free (D) programme.",
+   "sub": "Which part is wrong?",
+   "answer": "training free",
+   "options": [
+    "company",
+    "a",
+    "training free",
+    "programme"
+   ],
+   "why": "The order is “free training”."
+  },
+  {
+   "prompt": "I ___ from Indonesia.",
+   "answer": "am",
+   "options": [
+    "am",
+    "is",
+    "are",
+    "be"
+   ],
+   "why": "Use am with I."
+  },
+  {
+   "prompt": "___ you a student?",
+   "answer": "Are",
+   "options": [
+    "Are",
+    "Is",
+    "Am",
+    "Do"
+   ],
+   "why": "Use are with you."
+  },
+  {
+   "prompt": "This is my brother. ___ name is Adi.",
+   "answer": "His",
+   "options": [
+    "His",
+    "Her",
+    "He",
+    "Its"
+   ],
+   "why": "Use his for a man or boy."
+  },
+  {
+   "prompt": "Sinta ___ two sisters.",
+   "answer": "has",
+   "options": [
+    "has",
+    "have",
+    "is",
+    "are"
+   ],
+   "why": "Use has with she."
+  },
+  {
+   "prompt": "We ___ in a small office.",
+   "answer": "work",
+   "options": [
+    "work",
+    "works",
+    "working",
+    "is work"
+   ],
+   "why": "No -s after we."
+  },
+  {
+   "prompt": "My father ___ for a bank.",
+   "answer": "works",
+   "options": [
+    "works",
+    "work",
+    "working",
+    "are work"
+   ],
+   "why": "Add -s after he."
+  },
+  {
+   "prompt": "___ your mother speak English?",
+   "answer": "Does",
+   "options": [
+    "Does",
+    "Do",
+    "Is",
+    "Are"
+   ],
+   "why": "Use does with he, she or it."
+  },
+  {
+   "prompt": "There ___ a library near my house.",
+   "answer": "is",
+   "options": [
+    "is",
+    "are",
+    "am",
+    "have"
+   ],
+   "why": "One thing takes there is."
+  },
+  {
+   "prompt": "How many cafés ___ there on campus?",
+   "answer": "are",
+   "options": [
+    "are",
+    "is",
+    "do",
+    "have"
+   ],
+   "why": "A plural noun takes are."
+  },
+  {
+   "prompt": "The bank is ___ the second floor.",
+   "answer": "on",
+   "options": [
+    "on",
+    "in",
+    "at",
+    "to"
+   ],
+   "why": "We say on a floor."
+  },
+  {
+   "prompt": "I don't drink ___ coffee.",
+   "answer": "much",
+   "options": [
+    "much",
+    "many",
+    "few",
+    "an"
+   ],
+   "why": "Coffee is uncountable."
+  },
+  {
+   "prompt": "My class starts ___ Monday.",
+   "answer": "on",
+   "options": [
+    "on",
+    "in",
+    "at",
+    "of"
+   ],
+   "why": "Use on with days."
+  },
+  {
+   "prompt": "I usually get up ___ six o'clock.",
+   "answer": "at",
+   "options": [
+    "at",
+    "on",
+    "in",
+    "to"
+   ],
+   "why": "Use at with clock times."
+  },
+  {
+   "prompt": "She ___ late for class.",
+   "answer": "is never",
+   "options": [
+    "is never",
+    "never is",
+    "does never",
+    "never does"
+   ],
+   "why": "Never comes after be."
+  },
+  {
+   "prompt": "Is this your bag? No, ___ is mine over there.",
+   "answer": "that",
+   "options": [
+    "that",
+    "this",
+    "these",
+    "those"
+   ],
+   "why": "Use that for one thing that is far."
+  },
+  {
+   "prompt": "___ I have a glass of water, please?",
+   "answer": "Could",
+   "options": [
+    "Could",
+    "Do",
+    "Am",
+    "Would"
+   ],
+   "why": "Could I have is a polite request."
+  },
+  {
+   "prompt": "How long ___ you been here?",
+   "answer": "have",
+   "options": [
+    "have",
+    "are",
+    "do",
+    "did"
+   ],
+   "why": "Present perfect for a period up to now."
+  },
+  {
+   "prompt": "Would you mind ___ your briefcase?",
+   "answer": "opening",
+   "options": [
+    "opening",
+    "open",
+    "to open",
+    "opened"
+   ],
+   "why": "Mind takes the -ing form."
+  },
+  {
+   "prompt": "I'd like ___ a single room.",
+   "answer": "to book",
+   "options": [
+    "to book",
+    "booking",
+    "book",
+    "booked"
+   ],
+   "why": "Would like takes to plus verb."
+  },
+  {
+   "prompt": "You should ___ a doctor.",
+   "answer": "see",
+   "options": [
+    "see",
+    "to see",
+    "seeing",
+    "saw"
+   ],
+   "why": "Should takes the base verb."
+  },
+  {
+   "prompt": "The restaurant ___ at two thirty.",
+   "answer": "closes",
+   "options": [
+    "closes",
+    "close",
+    "is close",
+    "closing"
+   ],
+   "why": "A timetable uses the present simple."
+  },
+  {
+   "prompt": "Excuse me, you are ___ my seat.",
+   "answer": "in",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "to"
+   ],
+   "why": "We sit in a seat."
+  },
+  {
+   "prompt": "___ are those suitcases? They're mine.",
+   "answer": "Whose",
+   "options": [
+    "Whose",
+    "Who",
+    "Who's",
+    "Which one"
+   ],
+   "why": "Whose asks about the owner."
+  },
+  {
+   "prompt": "How ___ is a taxi to downtown?",
+   "answer": "much",
+   "options": [
+    "much",
+    "many",
+    "long ago",
+    "often"
+   ],
+   "why": "Use much for price."
+  },
+  {
+   "prompt": "Is there ___ milk on the table?",
+   "answer": "any",
+   "options": [
+    "any",
+    "many",
+    "a",
+    "few"
+   ],
+   "why": "Use any in questions with uncountable nouns."
+  },
+  {
+   "prompt": "The bus ___ every fifteen minutes.",
+   "answer": "leaves",
+   "options": [
+    "leaves",
+    "leave",
+    "is leave",
+    "leaving"
+   ],
+   "why": "Use present simple for schedules."
+  },
+  {
+   "prompt": "I ___ to Vancouver tomorrow morning.",
+   "answer": "am flying",
+   "options": [
+    "am flying",
+    "fly yesterday",
+    "flew",
+    "have flown"
+   ],
+   "why": "Present continuous shows an arrangement."
+  },
+  {
+   "prompt": "Did you ___ a good flight?",
+   "answer": "have",
+   "options": [
+    "have",
+    "had",
+    "has",
+    "having"
+   ],
+   "why": "Did takes the base verb."
+  },
+  {
+   "prompt": "This room is ___ than the other one.",
+   "answer": "quieter",
+   "options": [
+    "quieter",
+    "quiet",
+    "quietest",
+    "more quietest"
+   ],
+   "why": "Use -er with than."
+  },
+  {
+   "prompt": "It is the ___ hotel in the city.",
+   "answer": "most expensive",
+   "options": [
+    "most expensive",
+    "more expensive",
+    "expensivest",
+    "expensive than"
+   ],
+   "why": "Long adjectives use the most."
+  },
+  {
+   "prompt": "Can you help ___? We can't find our cabin.",
+   "answer": "us",
+   "options": [
+    "us",
+    "we",
+    "our",
+    "ours"
+   ],
+   "why": "Use an object pronoun after help."
+  },
+  {
+   "prompt": "Please help ___ to the salad.",
+   "answer": "yourself",
+   "options": [
+    "yourself",
+    "you",
+    "your",
+    "yours"
+   ],
+   "why": "Help yourself uses a reflexive pronoun."
+  },
+  {
+   "prompt": "I have never ___ to Alaska.",
+   "answer": "been",
+   "options": [
+    "been",
+    "go",
+    "went",
+    "being"
+   ],
+   "why": "Present perfect needs a participle."
+  },
+  {
+   "prompt": "The quality of the samples ___ checked daily.",
+   "answer": "is",
+   "options": [
+    "is",
+    "are",
+    "were",
+    "have been"
+   ],
+   "why": "The subject is quality."
+  },
+  {
+   "prompt": "Each of the applicants ___ a written test.",
+   "answer": "takes",
+   "options": [
+    "takes",
+    "take",
+    "are taking",
+    "have taken"
+   ],
+   "why": "Each is singular."
+  },
+  {
+   "prompt": "There ___ several reasons for the delay.",
+   "answer": "are",
+   "options": [
+    "are",
+    "is",
+    "has",
+    "was"
+   ],
+   "why": "The verb agrees with reasons."
+  },
+  {
+   "prompt": "The course improves reading, writing, and ___.",
+   "answer": "speaking",
+   "options": [
+    "speaking",
+    "to speak",
+    "speak",
+    "spoken"
+   ],
+   "why": "Keep the -ing series."
+  },
+  {
+   "prompt": "She is not only a researcher but also ___.",
+   "answer": "a teacher",
+   "options": [
+    "a teacher",
+    "teaches",
+    "teaching well",
+    "to teach"
+   ],
+   "why": "Match noun with noun."
+  },
+  {
+   "prompt": "The findings were ___ surprising.",
+   "answer": "somewhat",
+   "options": [
+    "somewhat",
+    "quite a",
+    "some of",
+    "somewhere"
+   ],
+   "why": "An adverb of degree modifies the adjective."
+  },
+  {
+   "prompt": "Honey has been valued for its ___ properties.",
+   "answer": "medicinal",
+   "options": [
+    "medicinal",
+    "medicine",
+    "medically",
+    "medicate"
+   ],
+   "why": "An adjective modifies properties."
+  },
+  {
+   "prompt": "The report was so ___ that nobody finished it.",
+   "answer": "boring",
+   "options": [
+    "boring",
+    "bored",
+    "bore",
+    "boredom"
+   ],
+   "why": "The report causes the feeling."
+  },
+  {
+   "prompt": "___ most birds, penguins cannot fly.",
+   "answer": "Unlike",
+   "options": [
+    "Unlike",
+    "Alike",
+    "Unless",
+    "Dislike"
+   ],
+   "why": "Unlike takes a noun."
+  },
+  {
+   "prompt": "Venus, ___ is often visible at dawn, is very hot.",
+   "answer": "which",
+   "options": [
+    "which",
+    "that",
+    "what",
+    "where"
+   ],
+   "why": "A non-defining clause uses which."
+  },
+  {
+   "prompt": "___ the river rose, the village was evacuated.",
+   "answer": "As",
+   "options": [
+    "As",
+    "Due",
+    "Despite",
+    "During"
+   ],
+   "why": "A clause needs a connector."
+  },
+  {
+   "prompt": "___ in 1903, the flight lasted only seconds.",
+   "answer": "Made",
+   "options": [
+    "Made",
+    "Making",
+    "It made",
+    "Was made"
+   ],
+   "why": "A reduced passive clause."
+  },
+  {
+   "prompt": "If I ___ more time, I would study abroad.",
+   "answer": "had",
+   "options": [
+    "had",
+    "have",
+    "will have",
+    "am having"
+   ],
+   "why": "Second conditional."
+  },
+  {
+   "prompt": "By the time we arrived, the lecture ___.",
+   "answer": "had started",
+   "options": [
+    "had started",
+    "has started",
+    "starts",
+    "was start"
+   ],
+   "why": "Past perfect for the earlier event."
+  },
+  {
+   "prompt": "The bridge ___ since 1990.",
+   "answer": "has been used",
+   "options": [
+    "has been used",
+    "used",
+    "is using",
+    "was use"
+   ],
+   "why": "Present perfect passive."
+  },
+  {
+   "prompt": "Not until 1928 ___ discovered.",
+   "answer": "was penicillin",
+   "options": [
+    "was penicillin",
+    "penicillin was",
+    "penicillin did",
+    "did penicillin"
+   ],
+   "why": "Negative opening needs inversion."
+  },
+  {
+   "prompt": "Were it ___ for your help, we would fail.",
+   "answer": "not",
+   "options": [
+    "not",
+    "no",
+    "none",
+    "nor"
+   ],
+   "why": "Inverted conditional."
+  },
+  {
+   "prompt": "She ___ to work by bus every day.",
+   "answer": "goes",
+   "options": [
+    "goes",
+    "go",
+    "is go",
+    "going"
+   ],
+   "why": "Add -es with she."
+  },
+  {
+   "prompt": "I ___ TV when the phone rang.",
+   "answer": "was watching",
+   "options": [
+    "was watching",
+    "watch",
+    "am watching",
+    "have watch"
+   ],
+   "why": "An action in progress in the past."
+  },
+  {
+   "prompt": "You ___ wear a seat belt. It is the law.",
+   "answer": "must",
+   "options": [
+    "must",
+    "might",
+    "would",
+    "may"
+   ],
+   "why": "Must shows obligation."
+  },
+  {
+   "prompt": "There isn't ___ money left.",
+   "answer": "much",
+   "options": [
+    "much",
+    "many",
+    "a few",
+    "several"
+   ],
+   "why": "Money is uncountable."
+  },
+  {
+   "prompt": "Please ___ attention to the instructions.",
+   "answer": "pay",
+   "options": [
+    "pay",
+    "give up",
+    "make",
+    "do"
+   ],
+   "why": "We pay attention."
+  },
+  {
+   "prompt": "Students should ___ notes during lectures.",
+   "answer": "take",
+   "options": [
+    "take",
+    "do",
+    "make up",
+    "get"
+   ],
+   "why": "We take notes."
+  },
+  {
+   "prompt": "Researchers ___ an experiment last year.",
+   "answer": "conducted",
+   "options": [
+    "conducted",
+    "made",
+    "created",
+    "acted"
+   ],
+   "why": "We conduct an experiment."
+  },
+  {
+   "prompt": "The new law had a ___ impact on trade.",
+   "answer": "profound",
+   "options": [
+    "profound",
+    "deep-down",
+    "heavy-set",
+    "strong-willed"
+   ],
+   "why": "Profound impact is a natural pair."
+  },
+  {
+   "prompt": "I need to ___ a decision soon.",
+   "answer": "make",
+   "options": [
+    "make",
+    "do",
+    "take up",
+    "give"
+   ],
+   "why": "We make a decision."
+  },
+  {
+   "prompt": "It was raining ___, so we stayed in.",
+   "answer": "heavily",
+   "options": [
+    "heavily",
+    "strongly",
+    "hardly",
+    "bigly"
+   ],
+   "why": "Rain collocates with heavily."
+  },
+  {
+   "prompt": "She ___ a serious mistake.",
+   "answer": "made",
+   "options": [
+    "made",
+    "did",
+    "performed",
+    "had done up"
+   ],
+   "why": "We make a mistake."
+  },
+  {
+   "prompt": "The evidence ___ doubt on his story.",
+   "answer": "casts",
+   "options": [
+    "casts",
+    "throws up",
+    "drops",
+    "puts off"
+   ],
+   "why": "Cast doubt on."
+  },
+  {
+   "prompt": "The (A) price of imported goods (B) have (C) risen (D) sharply.",
+   "sub": "Which part is wrong?",
+   "answer": "have",
+   "options": [
+    "price",
+    "have",
+    "risen",
+    "sharply"
+   ],
+   "why": "The subject is “price”, so use “has”."
+  },
+  {
+   "prompt": "(A) One of the (B) most common (C) bird in the city (D) is the sparrow.",
+   "sub": "Which part is wrong?",
+   "answer": "bird",
+   "options": [
+    "One",
+    "most common",
+    "bird",
+    "is"
+   ],
+   "why": "After “one of the”, use a plural: birds."
+  },
+  {
+   "prompt": "Good teachers are (A) patient, (B) organised, and (C) have (D) creativity.",
+   "sub": "Which part is wrong?",
+   "answer": "have",
+   "options": [
+    "patient",
+    "organised",
+    "have",
+    "creativity"
+   ],
+   "why": "Use an adjective: creative."
+  },
+  {
+   "prompt": "The plan will (A) save money, (B) reduce waste, and (C) improving (D) services.",
+   "sub": "Which part is wrong?",
+   "answer": "improving",
+   "options": [
+    "save",
+    "reduce",
+    "improving",
+    "services"
+   ],
+   "why": "Use “improve”."
+  },
+  {
+   "prompt": "The (A) economy grew (B) rapid (C) during the (D) following decade.",
+   "sub": "Which part is wrong?",
+   "answer": "rapid",
+   "options": [
+    "economy",
+    "rapid",
+    "during",
+    "following"
+   ],
+   "why": "Use the adverb “rapidly”."
+  },
+  {
+   "prompt": "(A) Solar power is (B) an (C) importance source of (D) clean energy.",
+   "sub": "Which part is wrong?",
+   "answer": "importance",
+   "options": [
+    "Solar",
+    "an",
+    "importance",
+    "clean"
+   ],
+   "why": "Use the adjective “important”."
+  },
+  {
+   "prompt": "(A) Despite the road (B) was closed, (C) several drivers (D) tried to use it.",
+   "sub": "Which part is wrong?",
+   "answer": "Despite",
+   "options": [
+    "Despite",
+    "was",
+    "several",
+    "tried"
+   ],
+   "why": "Use “Although” before a clause."
+  },
+  {
+   "prompt": "Marie Curie, (A) who she (B) won two Nobel Prizes, (C) was born (D) in Warsaw.",
+   "sub": "Which part is wrong?",
+   "answer": "who she",
+   "options": [
+    "who she",
+    "won",
+    "was born",
+    "in"
+   ],
+   "why": "Remove “she”."
+  },
+  {
+   "prompt": "The temple (A) was (B) build (C) more than a thousand years (D) ago.",
+   "sub": "Which part is wrong?",
+   "answer": "build",
+   "options": [
+    "was",
+    "build",
+    "more than",
+    "ago"
+   ],
+   "why": "Use the participle “built”."
+  },
+  {
+   "prompt": "Scientists (A) have (B) discover (C) many species (D) in this forest.",
+   "sub": "Which part is wrong?",
+   "answer": "discover",
+   "options": [
+    "have",
+    "discover",
+    "many",
+    "in"
+   ],
+   "why": "Use “discovered”."
+  },
+  {
+   "prompt": "(A) Only after the test (B) the students (C) realised (D) their mistake.",
+   "sub": "Which part is wrong?",
+   "answer": "the students",
+   "options": [
+    "Only after",
+    "the students",
+    "realised",
+    "their mistake"
+   ],
+   "why": "Use inversion: did the students realise."
+  },
+  {
+   "prompt": "The museum has (A) a (B) collection of (C) pottery ancient (D) from China.",
+   "sub": "Which part is wrong?",
+   "answer": "pottery ancient",
+   "options": [
+    "a",
+    "collection",
+    "pottery ancient",
+    "from"
+   ],
+   "why": "Use “ancient pottery”."
+  }
+ ],
+ "survivalTrip": [
+  {
+   "prompt": "Check-in: “Window or aisle?”",
+   "answer": "An aisle seat, please.",
+   "options": [
+    "An aisle seat, please.",
+    "Just give me a seat.",
+    "Yes, I am."
+   ],
+   "why": "“An aisle seat, please” answers the choice and adds “please”."
+  },
+  {
+   "prompt": "Check-in: “Did you pack your bags yourself?”",
+   "answer": "Yes, I did.",
+   "options": [
+    "Yes, I did.",
+    "Why do you care?",
+    "Yes, I am."
+   ],
+   "why": "“Did you…?” is answered with “did”, not “am”."
+  },
+  {
+   "prompt": "Officer: “What is the purpose of your visit?”",
+   "answer": "I’m here for a conference.",
+   "options": [
+    "I’m here for a conference.",
+    "That’s my business.",
+    "For two weeks."
+   ],
+   "why": "The question asks why you came, so give a reason."
+  },
+  {
+   "prompt": "Officer: “How long are you staying?”",
+   "answer": "About five days.",
+   "options": [
+    "About five days.",
+    "As long as I like.",
+    "At a hotel."
+   ],
+   "why": "“How long” asks for a length of time."
+  },
+  {
+   "prompt": "Security: “Would you mind opening your bag?”",
+   "answer": "Not at all. Here you are.",
+   "options": [
+    "Not at all. Here you are.",
+    "Yes. Open it yourself.",
+    "Yes, I would love a bag."
+   ],
+   "why": "“Would you mind” means “Is it a problem?”, so “Not at all” agrees."
+  },
+  {
+   "prompt": "Attendant: “Chicken or fish?”",
+   "answer": "Fish, please.",
+   "options": [
+    "Fish, please.",
+    "Whatever. Hurry up.",
+    "I’m from Jakarta."
+   ],
+   "why": "Choose one of the two options and add “please”."
+  },
+  {
+   "prompt": "🚨 Your suitcase is missing! Clerk: “Can you describe it?”",
+   "answer": "It’s a small black case with a red tag.",
+   "options": [
+    "It’s a small black case with a red tag.",
+    "Find it now!",
+    "It’s flying very well."
+   ],
+   "why": "Describe size, colour and a clear mark."
+  },
+  {
+   "prompt": "Clerk: “Do you have a reservation?”",
+   "answer": "Yes, under the name Riefky.",
+   "options": [
+    "Yes, under the name Riefky.",
+    "Obviously.",
+    "Yes, I reserve it tomorrow."
+   ],
+   "why": "“Yes, under the name…” confirms the booking."
+  },
+  {
+   "prompt": "Clerk: “How will you be paying?”",
+   "answer": "By credit card, please.",
+   "options": [
+    "By credit card, please.",
+    "With money, of course.",
+    "For three nights."
+   ],
+   "why": "Use “by” for a payment method: by credit card."
+  },
+  {
+   "prompt": "You need a taxi. What do you say?",
+   "answer": "Could you call me a cab, please?",
+   "options": [
+    "Could you call me a cab, please?",
+    "Get me a cab.",
+    "Could you call me Cab, please?"
+   ],
+   "why": "“Could you call me a cab?” needs “a”, or Cab sounds like your name."
+  },
+  {
+   "prompt": "Your flight is late today. You want to stay longer.",
+   "answer": "Could I check out a bit later, please?",
+   "options": [
+    "Could I check out a bit later, please?",
+    "I’m staying until I feel like leaving.",
+    "Can I check in later?"
+   ],
+   "why": "You check out when you leave and check in when you arrive."
+  },
+  {
+   "prompt": "The room is too noisy. You phone the desk.",
+   "answer": "Sorry to trouble you, but could I change rooms?",
+   "options": [
+    "Sorry to trouble you, but could I change rooms?",
+    "This hotel is rubbish!",
+    "My room is very noise, thank."
+   ],
+   "why": "Soften a complaint with “Sorry to trouble you”, then ask."
+  },
+  {
+   "prompt": "Clerk: “Enjoy your stay.”",
+   "answer": "Thank you very much.",
+   "options": [
+    "Thank you very much.",
+    "I doubt it.",
+    "You’re welcome to stay."
+   ],
+   "why": "A simple thanks is the natural reply."
+  },
+  {
+   "prompt": "🚿 There is no hot water! What do you say?",
+   "answer": "There’s no hot water. Could you send someone, please?",
+   "options": [
+    "There’s no hot water. Could you send someone, please?",
+    "Fix it or I’ll shout.",
+    "The water is not hotting me."
+   ],
+   "why": "State the problem first, then ask politely for action."
+  },
+  {
+   "prompt": "Waiter: “Are you ready to order?”",
+   "answer": "Could I have a few more minutes?",
+   "options": [
+    "Could I have a few more minutes?",
+    "Can’t you see I’m reading?",
+    "Yes, I am order."
+   ],
+   "why": "“A few more minutes” buys time politely."
+  },
+  {
+   "prompt": "Waiter: “How would you like your steak?”",
+   "answer": "Medium, please.",
+   "options": [
+    "Medium, please.",
+    "Cooked. Obviously.",
+    "I like it very much."
+   ],
+   "why": "Steak is ordered rare, medium or well-done."
+  },
+  {
+   "prompt": "You want the salt.",
+   "answer": "Could you pass the salt, please?",
+   "options": [
+    "Could you pass the salt, please?",
+    "Salt. Now.",
+    "Can you pass away the salt?"
+   ],
+   "why": "“Pass” means hand over. “Pass away” means die."
+  },
+  {
+   "prompt": "Host: “Would you like some more?”",
+   "answer": "No, thank you. It was delicious.",
+   "options": [
+    "No, thank you. It was delicious.",
+    "No. Enough of that.",
+    "No, I don’t like."
+   ],
+   "why": "Say “No, thank you” and praise the food."
+  },
+  {
+   "prompt": "You are ready to pay.",
+   "answer": "Could we have the check, please?",
+   "options": [
+    "Could we have the check, please?",
+    "Money time. Come here.",
+    "Could we have the cheek, please?"
+   ],
+   "why": "In American English the bill is the “check”, not the “cheek”."
+  },
+  {
+   "prompt": "Host: “Thanks for coming!”",
+   "answer": "Thank you for inviting me.",
+   "options": [
+    "Thank you for inviting me.",
+    "Yes, finally I can go.",
+    "Thank you for coming me."
+   ],
+   "why": "The pattern is “Thank you for + verb-ing”."
+  },
+  {
+   "prompt": "😬 You spill juice on the carpet. What do you say?",
+   "answer": "I’m so sorry. Can I help clean it?",
+   "options": [
+    "I’m so sorry. Can I help clean it?",
+    "That carpet was ugly anyway.",
+    "I’m sorry for your carpet’s loss."
+   ],
+   "why": "Apologise, then offer to help."
+  }
+ ],
+ "formLab": [
+  {
+   "prompt": "She is a fast runner.",
+   "sub": "Is “fast” an adjective or an adverb here?",
+   "answer": "Adjective",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes the noun “runner”."
+  },
+  {
+   "prompt": "He drives fast.",
+   "sub": "Is “fast” an adjective or an adverb here?",
+   "answer": "Adverb",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes how he drives."
+  },
+  {
+   "prompt": "We took the early train.",
+   "sub": "Is “early” an adjective or an adverb here?",
+   "answer": "Adjective",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes “train”."
+  },
+  {
+   "prompt": "They arrived early.",
+   "sub": "Is “early” an adjective or an adverb here?",
+   "answer": "Adverb",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes when they arrived."
+  },
+  {
+   "prompt": "She gave me a friendly smile.",
+   "sub": "Is “friendly” an adjective or an adverb here?",
+   "answer": "Adjective",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It ends in -ly but describes a noun."
+  },
+  {
+   "prompt": "This is hard work.",
+   "sub": "Is “hard” an adjective or an adverb here?",
+   "answer": "Adjective",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes “work”."
+  },
+  {
+   "prompt": "He works hard.",
+   "sub": "Is “hard” an adjective or an adverb here?",
+   "answer": "Adverb",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes how he works."
+  },
+  {
+   "prompt": "The soup smells good.",
+   "sub": "Is “good” an adjective or an adverb here?",
+   "answer": "Adjective",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes the soup, after a linking verb."
+  },
+  {
+   "prompt": "I have a daily routine.",
+   "sub": "Is “daily” an adjective or an adverb here?",
+   "answer": "Adjective",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It describes “routine”."
+  },
+  {
+   "prompt": "The bus runs daily.",
+   "sub": "Is “daily” an adjective or an adverb here?",
+   "answer": "Adverb",
+   "options": [
+    "Adjective",
+    "Adverb"
+   ],
+   "why": "It says how often the bus runs."
+  },
+  {
+   "prompt": "We had a ___ lunch.",
+   "answer": "quick",
+   "options": [
+    "quick",
+    "quickly"
+   ],
+   "why": "Adjective for “lunch”, adverb for “ate”."
+  },
+  {
+   "prompt": "We ate ___.",
+   "answer": "quickly",
+   "options": [
+    "quick",
+    "quickly"
+   ],
+   "why": "Adjective for “lunch”, adverb for “ate”."
+  },
+  {
+   "prompt": "She is a ___ singer.",
+   "answer": "good",
+   "options": [
+    "good",
+    "well"
+   ],
+   "why": "“Well” is the adverb of “good”."
+  },
+  {
+   "prompt": "She sings ___.",
+   "answer": "well",
+   "options": [
+    "good",
+    "well"
+   ],
+   "why": "“Well” is the adverb of “good”."
+  },
+  {
+   "prompt": "The exam was ___.",
+   "answer": "hard",
+   "options": [
+    "hard",
+    "hardly"
+   ],
+   "why": "“Hardly” means “almost not”."
+  },
+  {
+   "prompt": "I could ___ hear you.",
+   "answer": "hardly",
+   "options": [
+    "hard",
+    "hardly"
+   ],
+   "why": "“Hardly” means “almost not”."
+  },
+  {
+   "prompt": "The train was ___.",
+   "answer": "late",
+   "options": [
+    "late",
+    "lately"
+   ],
+   "why": "“Lately” means “recently”."
+  },
+  {
+   "prompt": "Have you seen him ___?",
+   "answer": "lately",
+   "options": [
+    "late",
+    "lately"
+   ],
+   "why": "“Lately” means “recently”."
+  },
+  {
+   "prompt": "Be a ___ driver.",
+   "answer": "careful",
+   "options": [
+    "careful",
+    "carefully"
+   ],
+   "why": "Adjective for “driver”, adverb for “drive”."
+  },
+  {
+   "prompt": "Drive ___.",
+   "answer": "carefully",
+   "options": [
+    "careful",
+    "carefully"
+   ],
+   "why": "Adjective for “driver”, adverb for “drive”."
+  },
+  {
+   "prompt": "He looked ___.",
+   "answer": "angry",
+   "options": [
+    "angry",
+    "angrily"
+   ],
+   "why": "First it describes him, then how he looked."
+  },
+  {
+   "prompt": "He looked ___ at the screen.",
+   "answer": "angrily",
+   "options": [
+    "angry",
+    "angrily"
+   ],
+   "why": "First it describes him, then how he looked."
+  },
+  {
+   "prompt": "The station is very ___.",
+   "answer": "near",
+   "options": [
+    "near",
+    "nearly"
+   ],
+   "why": "“Nearly” means “almost”."
+  },
+  {
+   "prompt": "I ___ missed the bus.",
+   "answer": "nearly",
+   "options": [
+    "near",
+    "nearly"
+   ],
+   "why": "“Nearly” means “almost”."
+  },
+  {
+   "prompt": "The wall is very ___.",
+   "answer": "high",
+   "options": [
+    "high",
+    "highly"
+   ],
+   "why": "“Highly” means “very much”."
+  },
+  {
+   "prompt": "She is ___ respected.",
+   "answer": "highly",
+   "options": [
+    "high",
+    "highly"
+   ],
+   "why": "“Highly” means “very much”."
+  },
+  {
+   "prompt": "The museum is ___ on Sundays.",
+   "answer": "free",
+   "options": [
+    "free",
+    "freely"
+   ],
+   "why": "“Free” costs nothing. “Freely” means without limits."
+  },
+  {
+   "prompt": "You can speak ___ here.",
+   "answer": "freely",
+   "options": [
+    "free",
+    "freely"
+   ],
+   "why": "“Free” costs nothing. “Freely” means without limits."
+  }
+ ],
+ "paragraphDesk": [
+  {
+   "task": "Introduce a study habit.",
+   "order": [
+    "Reviewing new words at intervals helps memory.",
+    "Each review reminds you just before you forget.",
+    "A notebook or app can help you plan these reviews."
+   ],
+   "extra": "Notebooks are sold in many colours.",
+   "why": "Claim, explanation, application."
+  },
+  {
+   "task": "Describe your city.",
+   "order": [
+    "I live in a big and busy city.",
+    "There are many shops, parks and restaurants.",
+    "It is a great place for young people."
+   ],
+   "extra": "My shoes are new.",
+   "why": "General idea, examples, then opinion."
+  },
+  {
+   "task": "Describe a change in your town.",
+   "order": [
+    "My town has changed a lot in recent years.",
+    "Old markets have been replaced by shopping centres.",
+    "Although this is convenient, some people miss the markets."
+   ],
+   "extra": "I was born on a Tuesday.",
+   "why": "Topic, example, evaluation."
+  },
+  {
+   "task": "Describe your job.",
+   "order": [
+    "I am a nurse, and I work in a hospital.",
+    "Every day, I help patients and talk to their families.",
+    "I like my job because I can help people."
+   ],
+   "extra": "My neighbour has a red car.",
+   "why": "Job and place, daily tasks, then your opinion."
+  },
+  {
+   "task": "Describe your country to a visitor.",
+   "order": [
+    "My country has thousands of islands.",
+    "It has beautiful beaches, mountains and forests.",
+    "You should visit and see them one day."
+   ],
+   "extra": "I have a math test tomorrow.",
+   "why": "Main fact, natural features, then invitation."
+  },
+  {
+   "task": "Suggest lunch to a colleague.",
+   "order": [
+    "Are you free for lunch today?",
+    "There is a good Italian place across the street.",
+    "Shall we meet in the lobby at one?"
+   ],
+   "extra": "I had lunch there in 2015 with my aunt.",
+   "why": "Invite, suggest, arrange."
+  },
+  {
+   "task": "Describe how your family spends money (Skillful A1: Money).",
+   "order": [
+    "My family spends about 40% of its money on food and housing each month.",
+    "We also spend 15% on transportation and 10% on fun.",
+    "We try to save the rest for emergencies."
+   ],
+   "extra": "My uncle lives in another city.",
+   "why": "Topic: monthly spending. Support: numbers and categories. Closing: saving plan."
+  },
+  {
+   "task": "Explain a problem on shared roads.",
+   "order": [
+    "Cars and bicycles often compete for the same space.",
+    "This makes accidents more likely, especially at junctions.",
+    "Separate cycle lanes would reduce that risk."
+   ],
+   "extra": "Bicycles have two wheels.",
+   "why": "Problem, effect, solution."
+  },
+  {
+   "task": "Invite neighbours to a street clean-up.",
+   "order": [
+    "Please join our street clean-up this Saturday morning.",
+    "We will provide gloves and bags for everyone.",
+    "Just reply to this note so we know how many to expect."
+   ],
+   "extra": "Saturday was named after the planet Saturn.",
+   "why": "Invite, add useful details, then ask for action."
+  },
+  {
+   "task": "Describe your family (Skillful A1: Family).",
+   "order": [
+    "There are four people in my family: my mother, my father, my sister, and me.",
+    "My mother is a teacher, and my father is an engineer.",
+    "We often eat dinner together and watch movies on weekends."
+   ],
+   "extra": "My favorite color is blue.",
+   "why": "Topic: family members. Support: jobs. Closing: shared activities."
+  },
+  {
+   "task": "Persuade your school to add a water station.",
+   "order": [
+    "Our school should install a water station near the sports field.",
+    "Students often become thirsty after training there.",
+    "A station would help them stay healthy and focused."
+   ],
+   "extra": "The sports field has two goalposts.",
+   "why": "Claim, reason, then benefit."
+  },
+  {
+   "task": "Ask a hotel for a later check-out.",
+   "order": [
+    "Sorry to trouble you, but I have a question about check-out.",
+    "My flight does not leave until late this afternoon.",
+    "Could I stay in my room until two o’clock?"
+   ],
+   "extra": "The lobby has a large plant.",
+   "why": "Polite opening, reason, request."
+  },
+  {
+   "task": "Apologise for missing a meeting.",
+   "order": [
+    "I am very sorry that I missed our meeting yesterday.",
+    "My flight was delayed and my phone had no signal.",
+    "Could we meet on Friday morning instead?"
+   ],
+   "extra": "Your office has big windows.",
+   "why": "Apology, reason, new plan."
+  },
+  {
+   "task": "Argue that students need activities.",
+   "order": [
+    "University should involve more than studying.",
+    "Clubs and part-time jobs teach teamwork and time management.",
+    "Students should therefore keep some time for them."
+   ],
+   "extra": "Some universities have red buildings.",
+   "why": "Position, support, conclusion."
+  },
+  {
+   "task": "Describe your study space (Skillful A1: Study).",
+   "order": [
+    "My study space is a small desk next to the window.",
+    "On the desk, there is a lamp, a notebook, and a computer.",
+    "I like my study space because it is quiet and bright."
+   ],
+   "extra": "My favorite food is pizza.",
+   "why": "Topic: the place. Support: objects and prepositions. Closing: why you like it."
+  },
+  {
+   "task": "Introduce a new friend to your class.",
+   "order": [
+    "This is my friend Bayu, and he is from Medan.",
+    "He is a student, and he likes photography.",
+    "Please say hello to him after class."
+   ],
+   "extra": "Medan has many restaurants.",
+   "why": "Name the person, add details, then end with a friendly action."
+  },
+  {
+   "task": "Describe yourself to a new classmate (Skillful A1: Self).",
+   "order": [
+    "My name is Emma Wilson, and I am from Vancouver, Canada.",
+    "I love drawing, volleyball, swimming, computers, and traveling.",
+    "I hope to study Spanish and Portuguese someday."
+   ],
+   "extra": "My sister Lily is twenty-one.",
+   "why": "Opening: name and hometown. Support: hobbies. Closing: future plan."
+  },
+  {
+   "task": "Complain to a shop about a broken kettle.",
+   "order": [
+    "I am writing about a faulty kettle I bought from you last week.",
+    "It stopped heating after only two uses.",
+    "I would therefore like a replacement or a refund."
+   ],
+   "extra": "I usually drink green tea.",
+   "why": "State the problem, give the evidence, then say what you want."
+  },
+  {
+   "task": "Report a lost suitcase.",
+   "order": [
+    "My suitcase did not arrive on the flight from Jakarta.",
+    "It is a small black case with my name on it.",
+    "Please call me when you find it."
+   ],
+   "extra": "I like window seats.",
+   "why": "Problem, description, request."
+  },
+  {
+   "task": "Write about food you like.",
+   "order": [
+    "My favourite dish is fried rice.",
+    "It usually has rice, egg and some vegetables.",
+    "I often eat it for breakfast."
+   ],
+   "extra": "My bag is very heavy.",
+   "why": "Name the dish, say what is in it, then when you eat it."
+  },
+  {
+   "task": "Write about your morning routine.",
+   "order": [
+    "I get up at half past five.",
+    "Then I take a shower and have breakfast.",
+    "After that, I go to work by bus."
+   ],
+   "extra": "My favourite season is summer.",
+   "why": "Follow the order of time."
+  },
+  {
+   "task": "Introduce an opinion on city housing.",
+   "order": [
+    "Many cities are growing quickly and need more homes.",
+    "Tall buildings can house many people on a small area of land.",
+    "For this reason, I believe building upwards is often the better choice."
+   ],
+   "extra": "My uncle is an architect.",
+   "why": "Context, argument, position."
+  },
+  {
+   "task": "Discuss zoos.",
+   "order": [
+    "People disagree about whether zoos help animals.",
+    "Supporters point to breeding programmes for rare species.",
+    "Critics reply that captivity limits natural behaviour."
+   ],
+   "extra": "Elephants are very large.",
+   "why": "Issue, one view, the other view."
+  },
+  {
+   "task": "Ask your manager for one remote day a week.",
+   "order": [
+    "I would like to request one day of remote work each week.",
+    "On that day, I could finish reports without interruptions.",
+    "Could we try this for a month and then review it?"
+   ],
+   "extra": "My cousin also works from home.",
+   "why": "Open with the request, give a reason, then suggest a next step."
+  }
+ ],
+ "evidenceHunter": [
+  {
+   "lines": [
+    "Advertisements appear on phones, buses and buildings.",
+    "Many people now scroll past them without reading.",
+    "Companies still spend large sums on them."
+   ],
+   "q": "What shows that people ignore adverts?",
+   "opts": [
+    "People scroll past them",
+    "Companies spend money",
+    "Buses carry adverts"
+   ],
+   "ans": "People scroll past them",
+   "proof": 1,
+   "why": "Scrolling past shows lack of attention."
+  },
+  {
+   "lines": [
+    "Our team met every sales target this quarter.",
+    "However, three people worked most weekends to do it.",
+    "The office also got new chairs."
+   ],
+   "q": "What is the writer likely worried about?",
+   "opts": [
+    "Staff workload",
+    "Low sales",
+    "Uncomfortable chairs"
+   ],
+   "ans": "Staff workload",
+   "proof": 1,
+   "why": "“However” turns from success to its cost."
+  },
+  {
+   "lines": [
+    "The science building has a café on the first floor.",
+    "The library is on the second floor.",
+    "The computer lab is one floor above the library."
+   ],
+   "q": "Which floor is the computer lab on?",
+   "opts": [
+    "The third floor",
+    "The first floor",
+    "The second floor"
+   ],
+   "ans": "The third floor",
+   "proof": 2,
+   "why": "One floor above the second is the third."
+  },
+  {
+   "lines": [
+    "Omar works for an airline.",
+    "He is not a pilot.",
+    "He helps passengers and serves meals on planes."
+   ],
+   "q": "What is Omar's job probably?",
+   "opts": [
+    "Flight attendant",
+    "Pilot",
+    "Chef"
+   ],
+   "ans": "Flight attendant",
+   "proof": 2,
+   "why": "His tasks show the job."
+  },
+  {
+   "lines": [
+    "Lena smiled and said the gift was very interesting.",
+    "She put it straight into the back of a cupboard.",
+    "Then she offered everyone more tea."
+   ],
+   "q": "How did Lena probably feel about the gift?",
+   "opts": [
+    "She did not like it much",
+    "She treasured it",
+    "She wanted another one"
+   ],
+   "ans": "She did not like it much",
+   "proof": 1,
+   "why": "Her action shows more than her polite words."
+  },
+  {
+   "lines": [
+    "The library extended its hours in May.",
+    "Since then, evening visits have doubled.",
+    "Morning numbers have stayed the same."
+   ],
+   "q": "What can we infer?",
+   "opts": [
+    "People wanted evening access",
+    "Fewer people read in May",
+    "Mornings became unpopular"
+   ],
+   "ans": "People wanted evening access",
+   "proof": 1,
+   "why": "The rise came in the evenings."
+  },
+  {
+   "lines": [
+    "Some people think full-time students should only study.",
+    "However, sport and part-time work can build useful skills.",
+    "Universities should therefore leave time for both."
+   ],
+   "q": "What does the writer believe?",
+   "opts": [
+    "Students need more than study",
+    "Students should only study",
+    "Sport is a waste of time"
+   ],
+   "ans": "Students need more than study",
+   "proof": 2,
+   "why": "Therefore introduces the writer's view."
+  },
+  {
+   "lines": [
+    "My flat is in the city centre.",
+    "There is a supermarket across the street.",
+    "There isn't a park, so I go running at the stadium."
+   ],
+   "q": "Where does the writer go running?",
+   "opts": [
+    "At the stadium",
+    "In the park",
+    "At the supermarket"
+   ],
+   "ans": "At the stadium",
+   "proof": 2,
+   "why": "The last sentence says it."
+  },
+  {
+   "lines": [
+    "The clerk says there are no aisle seats left.",
+    "Edgar then asks for a window seat.",
+    "Only a middle seat is available."
+   ],
+   "q": "Which seat will Edgar get?",
+   "opts": [
+    "Middle",
+    "Aisle",
+    "Window"
+   ],
+   "ans": "Middle",
+   "proof": 2,
+   "why": "It is the only one left."
+  },
+  {
+   "lines": [
+    "Room service is open all night.",
+    "The coffee shop closes at ten.",
+    "It is now midnight."
+   ],
+   "q": "Where can the guest order food?",
+   "opts": [
+    "From room service",
+    "At the coffee shop",
+    "Nowhere"
+   ],
+   "ans": "From room service",
+   "proof": 0,
+   "why": "Only room service is still open."
+  },
+  {
+   "lines": [
+    "Regular laundry comes back the next day.",
+    "Same-day service must be requested by 8 a.m.",
+    "Edgar handed in his shirts at 11 a.m."
+   ],
+   "q": "Will the shirts return today?",
+   "opts": [
+    "No",
+    "Yes",
+    "Only one of them"
+   ],
+   "ans": "No",
+   "proof": 1,
+   "why": "He missed the 8 a.m. deadline."
+  },
+  {
+   "lines": [
+    "Rina has classes from Monday to Thursday.",
+    "On Friday, she works in a bookshop.",
+    "She always relaxes at the weekend."
+   ],
+   "q": "When does Rina work?",
+   "opts": [
+    "On Friday",
+    "On Monday",
+    "At the weekend"
+   ],
+   "ans": "On Friday",
+   "proof": 1,
+   "why": "The second sentence gives the day."
+  },
+  {
+   "lines": [
+    "The waiter says the vegetable soup is all gone.",
+    "Julie asks for Thai fish cakes.",
+    "She also orders sparkling water."
+   ],
+   "q": "Why doesn't Julie have the soup?",
+   "opts": [
+    "None is left",
+    "She dislikes it",
+    "It costs too much"
+   ],
+   "ans": "None is left",
+   "proof": 0,
+   "why": "All gone means none is left."
+  },
+  {
+   "lines": [
+    "The author praises the city's new trams.",
+    "She notes they are quiet and frequent.",
+    "Her only complaint is the ticket price."
+   ],
+   "q": "What is her overall attitude?",
+   "opts": [
+    "Mostly positive",
+    "Strongly negative",
+    "Uninterested"
+   ],
+   "ans": "Mostly positive",
+   "proof": 0,
+   "why": "One minor complaint follows the praise."
+  },
+  {
+   "lines": [
+    "This is my sister, Lily. Can you guess her age?",
+    "She's 21. She's a student at City College.",
+    "We're very different. Lily likes cold places, but I like hot places."
+   ],
+   "q": "What is the main difference between Lily and Emma?",
+   "opts": [
+    "Lily likes cold places, but Emma likes hot places",
+    "Lily is a teacher, but Emma is a student",
+    "Lily is younger than Emma"
+   ],
+   "ans": "Lily likes cold places, but Emma likes hot places",
+   "proof": 2,
+   "why": "The sentence about cold and hot places states the difference."
+  },
+  {
+   "lines": [
+    "Nina is a student at a university in Bandung.",
+    "She studies architecture.",
+    "In her free time, she plays badminton."
+   ],
+   "q": "What is Nina's university subject?",
+   "opts": [
+    "Architecture",
+    "Badminton",
+    "Art"
+   ],
+   "ans": "Architecture",
+   "proof": 1,
+   "why": "The second sentence names her subject."
+  },
+  {
+   "lines": [
+    "The valley is arid for most of the year.",
+    "Less than 200 mm of rain falls annually.",
+    "Farmers depend on wells."
+   ],
+   "q": "What does “arid” mean?",
+   "opts": [
+    "Very dry",
+    "Very cold",
+    "Very crowded"
+   ],
+   "ans": "Very dry",
+   "proof": 1,
+   "why": "The low rainfall explains the word."
+  },
+  {
+   "lines": [
+    "My study space is a small desk next to the window.",
+    "On the desk, there is a lamp, a notebook, and a computer.",
+    "I like my study space because it is quiet and bright."
+   ],
+   "q": "Why does the writer like the study space?",
+   "opts": [
+    "It is quiet and bright",
+    "It is near a café",
+    "It has a big bed"
+   ],
+   "ans": "It is quiet and bright",
+   "proof": 2,
+   "why": "The final sentence gives the reason."
+  },
+  {
+   "lines": [
+    "Cecilia meets the passengers at 7 a.m.",
+    "Excursions leave at half past eight.",
+    "Passengers usually leave the ship thirty minutes later than planned."
+   ],
+   "q": "When do they usually leave the ship?",
+   "opts": [
+    "Late",
+    "Early",
+    "On time"
+   ],
+   "ans": "Late",
+   "proof": 2,
+   "why": "The last sentence says later than planned."
+  },
+  {
+   "lines": [
+    "My family spends about 40% of its money on food and housing each month.",
+    "We also spend 15% on transportation and 10% on fun.",
+    "We try to save the rest for emergencies."
+   ],
+   "q": "What percentage is spent on transportation?",
+   "opts": [
+    "15%",
+    "40%",
+    "10%"
+   ],
+   "ans": "15%",
+   "proof": 1,
+   "why": "The second sentence gives the transportation number."
+  },
+  {
+   "lines": [
+    "The blankets cost $95 each.",
+    "The assistant offers three for $250.",
+    "Alicia says she will take three."
+   ],
+   "q": "How much does she save?",
+   "opts": [
+    "$35",
+    "$95",
+    "Nothing"
+   ],
+   "ans": "$35",
+   "proof": 1,
+   "why": "Three at $95 is $285, so she saves $35."
+  },
+  {
+   "lines": [
+    "Leo gets up at seven o'clock.",
+    "His first class is at half past eight.",
+    "He goes to bed at eleven."
+   ],
+   "q": "What time does Leo's first class start?",
+   "opts": [
+    "8:30",
+    "7:30",
+    "9:30"
+   ],
+   "ans": "8:30",
+   "proof": 1,
+   "why": "Half past eight is 8:30."
+  },
+  {
+   "lines": [
+    "My name is Emma Wilson. I'm from Vancouver, Canada.",
+    "I love to show people my photos.",
+    "I have other hobbies, too: drawing, volleyball, swimming, computers, and traveling."
+   ],
+   "q": "What does Emma want people to look at?",
+   "opts": [
+    "Her photos",
+    "Her e-mail",
+    "Her sister"
+   ],
+   "ans": "Her photos",
+   "proof": 1,
+   "why": "The second sentence says she loves to show people her photos."
+  },
+  {
+   "lines": [
+    "Maya has one brother and two sisters.",
+    "Her brother is married and has a baby.",
+    "Her sisters are still at school."
+   ],
+   "q": "Who is an aunt?",
+   "opts": [
+    "Maya",
+    "The baby",
+    "Maya's brother"
+   ],
+   "ans": "Maya",
+   "proof": 1,
+   "why": "Her brother's baby makes Maya an aunt."
+  },
+  {
+   "lines": [
+    "The city added bike lanes on Park Road last spring.",
+    "Shop owners expected to lose customers.",
+    "By autumn, most of them reported more visitors than before."
+   ],
+   "q": "How did the result compare with expectations?",
+   "opts": [
+    "It was better than feared",
+    "It was worse than feared",
+    "It was exactly as feared"
+   ],
+   "ans": "It was better than feared",
+   "proof": 2,
+   "why": "More visitors is the opposite of losing customers."
+  },
+  {
+   "lines": [
+    "The library will close on Friday for painting.",
+    "Books due that day may be returned on Monday without a fine.",
+    "The café next door stays open all week."
+   ],
+   "q": "What happens if you return a Friday book on Monday?",
+   "opts": [
+    "You pay nothing extra",
+    "You pay a fine",
+    "You return it to the café"
+   ],
+   "ans": "You pay nothing extra",
+   "proof": 1,
+   "why": "The notice waives the fine for those books."
+  },
+  {
+   "lines": [
+    "Early maps were often drawn by hand.",
+    "They were costly, so few people owned them.",
+    "Printing later made them far more common."
+   ],
+   "q": "In the second sentence, what does “them” mean?",
+   "opts": [
+    "Early maps",
+    "People",
+    "Printers"
+   ],
+   "ans": "Early maps",
+   "proof": 0,
+   "why": "Them refers back to the maps named in the first sentence."
+  },
+  {
+   "lines": [
+    "Alicia has a ticket for seat 28K.",
+    "A man is sitting in 29K.",
+    "She politely checks the number with him."
+   ],
+   "q": "Where should Alicia sit?",
+   "opts": [
+    "28K",
+    "29K",
+    "In first class"
+   ],
+   "ans": "28K",
+   "proof": 0,
+   "why": "Her ticket shows the seat."
+  },
+  {
+   "lines": [
+    "Sam eats a lot of vegetables.",
+    "He doesn't eat any meat.",
+    "He drinks two glasses of milk a day."
+   ],
+   "q": "What does Sam never eat?",
+   "opts": [
+    "Meat",
+    "Vegetables",
+    "Rice"
+   ],
+   "ans": "Meat",
+   "proof": 1,
+   "why": "Doesn't eat any meat means never."
+  },
+  {
+   "lines": [
+    "Octopuses can change colour in less than a second.",
+    "They use this to hide from predators.",
+    "Some also use it to signal to each other."
+   ],
+   "q": "What is the main idea?",
+   "opts": [
+    "Colour change serves octopuses in several ways",
+    "Predators are fast",
+    "Octopuses are colourful pets"
+   ],
+   "ans": "Colour change serves octopuses in several ways",
+   "proof": 0,
+   "why": "The first sentence introduces the ability the others explain."
+  },
+  {
+   "lines": [
+    "The hotel check-in time is 3 p.m.",
+    "Wilbur arrives at noon.",
+    "He has to wait for his room."
+   ],
+   "q": "How early is Wilbur?",
+   "opts": [
+    "Three hours",
+    "One hour",
+    "Twelve hours"
+   ],
+   "ans": "Three hours",
+   "proof": 1,
+   "why": "Noon is three hours before 3 p.m."
+  }
+ ],
+ "writingStudio": [
+  [
+   "A1",
+   "People and names",
+   "Write 4–5 sentences introducing someone you know. Include their name, role, appearance, and one thing they enjoy."
+  ],
+  [
+   "A1",
+   "Food and daily choices",
+   "Describe a meal you enjoy. Explain what is in it and when people usually eat it."
+  ],
+  [
+   "A1",
+   "Amazing nature",
+   "Describe a natural place or animal. Give at least three details."
+  ],
+  [
+   "A1",
+   "Helping hands",
+   "Describe one helpful action you did or could do at home or school."
+  ],
+  [
+   "A1",
+   "Home sweet home",
+   "Describe a room that matters to you. Explain where things are and why you like it."
+  ],
+  [
+   "A1",
+   "Luck and experiences",
+   "Write about a lucky or surprising day. Say what happened first, next, and finally."
+  ],
+  [
+   "A1",
+   "On the plane",
+   "Write a short conversation between a passenger and a flight attendant."
+  ],
+  [
+   "A1",
+   "Telephone messages",
+   "Write a phone message for a colleague who is out."
+  ],
+  [
+   "A1",
+   "My family",
+   "Describe two people in your family."
+  ],
+  [
+   "A2",
+   "A basic paragraph",
+   "Write one paragraph about a useful skill. Keep every supporting sentence connected to the main idea."
+  ],
+  [
+   "A2",
+   "Opinion paragraph",
+   "Do students learn better in groups or individually? Choose one position and support it."
+  ],
+  [
+   "A2",
+   "Narrative paragraph",
+   "Describe a time when a plan changed unexpectedly. Make the sequence easy to follow."
+  ],
+  [
+   "A2",
+   "Persuasive paragraph",
+   "Persuade your school to create a quiet study area."
+  ],
+  [
+   "A2",
+   "Problem and solution",
+   "Choose one problem in your neighbourhood and propose a practical solution."
+  ],
+  [
+   "A2",
+   "Compare and contrast",
+   "Compare studying at home with studying in a library."
+  ],
+  [
+   "A2",
+   "A hotel problem",
+   "Your room has no hot water. Write a message to the front desk."
+  ],
+  [
+   "A2",
+   "Invitations",
+   "Invite a new colleague to lunch."
+  ],
+  [
+   "A2",
+   "Punctuation and linking",
+   "Write about your weekend using and, but, so and because."
+  ],
+  [
+   "B1",
+   "Facing challenges",
+   "Write about a challenge that taught you a useful lesson. Focus on what changed."
+  ],
+  [
+   "B1",
+   "Brands and identity",
+   "Describe a product people recognise. Explain which features make it memorable without relying only on popularity."
+  ],
+  [
+   "B1",
+   "Food choices",
+   "Should schools provide more plant-based meal options? Present a balanced opinion."
+  ],
+  [
+   "B1",
+   "Public spaces",
+   "Argue for improving one public space in your town or city."
+  ],
+  [
+   "B1",
+   "Jobs of the future",
+   "Choose a job that may change because of technology. Explain which tasks may change and which human skills will remain valuable."
+  ],
+  [
+   "B1",
+   "Staying healthy",
+   "Write about one barrier to healthy routines for busy people and suggest realistic ways to address it."
+  ],
+  [
+   "B1",
+   "Old people and technology",
+   "Why do some older people find smartphones difficult? What could help?"
+  ],
+  [
+   "B1",
+   "Advertising",
+   "Does advertising still persuade us, or do we ignore it? Discuss both views and give yours."
+  ],
+  [
+   "B2",
+   "Argument and counterargument",
+   "Should cities prioritise public transport over road expansion? Write an argumentative essay plan."
+  ],
+  [
+   "B2",
+   "Cause and effect",
+   "Explain why young adults may move from rural areas to large cities and discuss two consequences."
+  ],
+  [
+   "B2",
+   "Evaluating evidence",
+   "A school introduces a four-day week and reports higher attendance. What further evidence would you need before judging its success?"
+  ],
+  [
+   "B2",
+   "Problem-solution essay",
+   "Propose a response to food waste in a university or workplace."
+  ],
+  [
+   "B2",
+   "Compare and evaluate",
+   "Compare online and face-to-face professional training for working adults."
+  ],
+  [
+   "B2",
+   "Research-informed writing",
+   "Plan a short essay on whether digital tools improve independent learning. Identify what kinds of evidence would strengthen your argument."
+  ],
+  [
+   "B2",
+   "Tall or wide cities",
+   "Should growing cities build taller buildings or spread over more land?"
+  ],
+  [
+   "B2",
+   "Renting or owning",
+   "Why is owning a home important in some countries? Is this positive?"
+  ],
+  [
+   "B2",
+   "Zoos",
+   "Are zoos cruel or useful? Discuss both views."
+  ],
+  [
+   "C1",
+   "Nuanced position",
+   "Assess the claim that technology makes education more accessible. Develop a nuanced thesis."
+  ],
+  [
+   "C1",
+   "Synthesis across viewpoints",
+   "Two commentators disagree about whether standardised testing improves education. Plan a synthesis paragraph."
+  ],
+  [
+   "C1",
+   "Critical evaluation",
+   "A report finds that students using an app score higher than students who do not. Identify possible alternative explanations."
+  ],
+  [
+   "C1",
+   "Policy recommendation",
+   "Recommend a policy for responsible AI use in schools."
+  ],
+  [
+   "C1",
+   "Rhetorical precision",
+   "Rewrite a strongly worded claim about social media into a more precise academic claim, then explain what changed."
+  ],
+  [
+   "C1",
+   "Extended argument",
+   "Plan an essay on whether economic growth should remain the main measure of national progress."
+  ],
+  [
+   "C1",
+   "Who funds medical research?",
+   "Should individuals, companies or governments pay for medical research?"
+  ],
+  [
+   "C1",
+   "Food self-sufficiency",
+   "Should countries grow most of their own food and import little?"
+  ],
+  [
+   "C1",
+   "Leaving school behind",
+   "Are schools unnecessary now that children can learn online?"
+  ],
+  [
+   "C1",
+   "Collocation upgrade",
+   "Write a paragraph on education using at least four strong collocations."
   ]
-,
-  // 10. Tense Lab (Betty Azar 12-Tense System): { prompt, sub, tense, answer, options, why }
-  tenseLab: [
-    { prompt: "Water ___ at 100°C at sea level.", sub: "Azar 12-Tense Lab · Simple Present", tense: "Simple Present", answer: "boils", options: ["boils", "is boiling", "has boiled", "boiled"], why: "General truths and scientific facts use Simple Present." },
-    { prompt: "Listen! Someone ___ at the front door.", sub: "Azar 12-Tense Lab · Present Progressive", tense: "Present Progressive", answer: "is knocking", options: ["is knocking", "knocks", "has knocked", "was knocking"], why: "An action happening right at the moment of speaking." },
-    { prompt: "We ___ three mock tests so far this week.", sub: "Azar 12-Tense Lab · Present Perfect", tense: "Present Perfect", answer: "have completed", options: ["have completed", "completed", "are completing", "had completed"], why: "Unfinished time frame ('so far this week') with present relevance." },
-    { prompt: "She ___ for the IELTS exam since April.", sub: "Azar 12-Tense Lab · Present Perfect Progressive", tense: "Present Perfect Progressive", answer: "has been studying", options: ["has been studying", "studies", "studied", "had studied"], why: "Duration from a past starting point up to now." },
-    { prompt: "They ___ the contract yesterday afternoon.", sub: "Azar 12-Tense Lab · Simple Past", tense: "Simple Past", answer: "signed", options: ["signed", "have signed", "were signing", "had signed"], why: "Completed action at a specific past time." },
-    { prompt: "The lights went out while we ___ the essay.", sub: "Azar 12-Tense Lab · Past Progressive", tense: "Past Progressive", answer: "were editing", options: ["were editing", "edited", "have edited", "had been editing"], why: "Background action in progress when another past event interrupted." },
-    { prompt: "By the time the train arrived, he ___ the platform.", sub: "Azar 12-Tense Lab · Past Perfect", tense: "Past Perfect", answer: "had left", options: ["had left", "left", "was leaving", "has left"], why: "Earlier completed past action before another past event." },
-    { prompt: "Before the move, they ___ in Bandung for eight years.", sub: "Azar 12-Tense Lab · Past Perfect Progressive", tense: "Past Perfect Progressive", answer: "had been living", options: ["had been living", "lived", "have lived", "were living"], why: "Continuous duration leading up to a past reference point." },
-    { prompt: "I promise I ___ you the notes tonight.", sub: "Azar 12-Tense Lab · Simple Future", tense: "Simple Future", answer: "will send", options: ["will send", "am sending", "have sent", "sent"], why: "Spontaneous promise/decision uses 'will + base verb'." },
-    { prompt: "At 9 a.m. tomorrow, we ___ the oral rubric.", sub: "Azar 12-Tense Lab · Future Progressive", tense: "Future Progressive", answer: "will be discussing", options: ["will be discussing", "discuss", "will have discussed", "are discussing"], why: "Action in progress at a specific future moment." },
-    { prompt: "By December, she ___ all twelve tense modules.", sub: "Azar 12-Tense Lab · Future Perfect", tense: "Future Perfect", answer: "will have finished", options: ["will have finished", "finishes", "is finishing", "will be finishing"], why: "Action completed before a stated future deadline." },
-    { prompt: "By next June, they ___ together for a decade.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been working", options: ["will have been working", "will work", "have worked", "worked"], why: "Ongoing duration measured up to a future point." },
-    { prompt: "Trainers usually ___ new cohorts every January.", sub: "Azar 12-Tense Lab · Simple Present", tense: "Simple Present", answer: "onboard", options: ["onboard", "are onboarding", "have onboarded", "onboarded"], why: "Recurring schedule uses Simple Present." },
-    { prompt: "Hold on—I ___ the audio file right now.", sub: "Azar 12-Tense Lab · Present Progressive", tense: "Present Progressive", answer: "am exporting", options: ["am exporting", "export", "have exported", "exported"], why: "Action currently underway at speech time." },
-    { prompt: "Nobody ___ such a thorough revision before.", sub: "Azar 12-Tense Lab · Present Perfect", tense: "Present Perfect", answer: "has submitted", options: ["has submitted", "submitted", "is submitting", "had submitted"], why: "Experience up to the present without a past date." },
-    { prompt: "The engineers ___ the latency bug all morning.", sub: "Azar 12-Tense Lab · Present Perfect Progressive", tense: "Present Perfect Progressive", answer: "have been tracing", options: ["have been tracing", "traced", "trace", "had traced"], why: "Continuous effort continuing up to now." },
-    { prompt: "We ___ the rubric two days before the exam.", sub: "Azar 12-Tense Lab · Simple Past", tense: "Simple Past", answer: "published", options: ["published", "have published", "were publishing", "had published"], why: "Finished action anchored to a past reference." },
-    { prompt: "While the jury ___, the finalists waited outside.", sub: "Azar 12-Tense Lab · Past Progressive", tense: "Past Progressive", answer: "was deliberating", options: ["was deliberating", "deliberated", "has deliberated", "had deliberated"], why: "Ongoing background state in the past." },
-    { prompt: "By the time we arrived, the seats ___ out.", sub: "Azar 12-Tense Lab · Past Perfect", tense: "Past Perfect", answer: "had sold", options: ["had sold", "sold", "were selling", "has sold"], why: "Completed prior to the arrival event." },
-    { prompt: "She ___ for two hours before she took a break.", sub: "Azar 12-Tense Lab · Past Perfect Progressive", tense: "Past Perfect Progressive", answer: "had been revising", options: ["had been revising", "revised", "has revised", "was revising"], why: "Duration leading up to a past interruption/break." },
-    { prompt: "Don't worry—I ___ the link to the group chat.", sub: "Azar 12-Tense Lab · Simple Future", tense: "Simple Future", answer: "will post", options: ["will post", "am posting", "posted", "have posted"], why: "Instant decision/offer uses 'will + base verb'." },
-    { prompt: "At noon tomorrow, they ___ the final slides.", sub: "Azar 12-Tense Lab · Future Progressive", tense: "Future Progressive", answer: "will be presenting", options: ["will be presenting", "present", "will have presented", "are presenting"], why: "Action in progress at a future checkpoint." },
-    { prompt: "By Friday, the team ___ all ten practice sets.", sub: "Azar 12-Tense Lab · Future Perfect", tense: "Future Perfect", answer: "will have audited", options: ["will have audited", "audit", "are auditing", "will be auditing"], why: "Completion prior to a future deadline." },
-    { prompt: "By next term, he ___ at the institute for five years.", sub: "Azar 12-Tense Lab · Future Perfect Progressive", tense: "Future Perfect Progressive", answer: "will have been teaching", options: ["will have been teaching", "teaches", "taught", "will teach"], why: "Cumulative duration measured up to a future milestone." }
+ ],
+ "tenseLab": [
+  {
+   "prompt": "She ___ coffee every morning.",
+   "answer": "drinks",
+   "options": [
+    "drinks",
+    "is drinking",
+    "drank"
+   ],
+   "tense": "Present simple",
+   "why": "A habit."
+  },
+  {
+   "prompt": "They ___ dinner right now.",
+   "answer": "are having",
+   "options": [
+    "are having",
+    "have",
+    "had"
+   ],
+   "tense": "Present continuous",
+   "why": "Happening now."
+  },
+  {
+   "prompt": "I ___ this film twice.",
+   "answer": "have seen",
+   "options": [
+    "have seen",
+    "saw",
+    "see"
+   ],
+   "tense": "Present perfect",
+   "why": "Experience up to now."
+  },
+  {
+   "prompt": "He ___ for two hours and is still going.",
+   "answer": "has been studying",
+   "options": [
+    "has been studying",
+    "studies",
+    "studied"
+   ],
+   "tense": "Present perfect continuous",
+   "why": "Started earlier and continues."
+  },
+  {
+   "prompt": "We ___ Bali last year.",
+   "answer": "visited",
+   "options": [
+    "visited",
+    "have visited",
+    "visit"
+   ],
+   "tense": "Past simple",
+   "why": "A finished time."
+  },
+  {
+   "prompt": "I ___ when you called.",
+   "answer": "was sleeping",
+   "options": [
+    "was sleeping",
+    "slept",
+    "sleep"
+   ],
+   "tense": "Past continuous",
+   "why": "In progress when interrupted."
+  },
+  {
+   "prompt": "The train ___ before we arrived.",
+   "answer": "had left",
+   "options": [
+    "had left",
+    "has left",
+    "leaves"
+   ],
+   "tense": "Past perfect",
+   "why": "Earlier of two past events."
+  },
+  {
+   "prompt": "She ___ for an hour before the bus came.",
+   "answer": "had been waiting",
+   "options": [
+    "had been waiting",
+    "has been waiting",
+    "waits"
+   ],
+   "tense": "Past perfect continuous",
+   "why": "Duration before a past point."
+  },
+  {
+   "prompt": "I think it ___ tomorrow.",
+   "answer": "will rain",
+   "options": [
+    "will rain",
+    "rained",
+    "has rained"
+   ],
+   "tense": "Future simple",
+   "why": "A prediction."
+  },
+  {
+   "prompt": "This time next week I ___ on a beach.",
+   "answer": "will be lying",
+   "options": [
+    "will be lying",
+    "lay",
+    "have lain"
+   ],
+   "tense": "Future continuous",
+   "why": "In progress at a future time."
+  },
+  {
+   "prompt": "By June, he ___ the course.",
+   "answer": "will have finished",
+   "options": [
+    "will have finished",
+    "finishes",
+    "has finished"
+   ],
+   "tense": "Future perfect",
+   "why": "Done before a future point."
+  },
+  {
+   "prompt": "By May, I ___ here for a year.",
+   "answer": "will have been working",
+   "options": [
+    "will have been working",
+    "am working",
+    "have worked"
+   ],
+   "tense": "Future perfect continuous",
+   "why": "Duration up to a future point."
+  }
+ ],
+ "grammarRecords": [
+  [
+   "T-01",
+   "Past perfect",
+   "Use it for the earlier past event",
+   "When we arrived, the film started.",
+   "When we arrived, the film had started."
+  ],
+  [
+   "T-03",
+   "Present perfect",
+   "No finished time words",
+   "I have seen him yesterday.",
+   "I saw him yesterday."
+  ],
+  [
+   "A-01",
+   "Agreement",
+   "The verb agrees with the head noun",
+   "The list of names are long.",
+   "The list of names is long."
+  ],
+  [
+   "I-01",
+   "Inversion",
+   "Invert after a negative opening",
+   "Rarely I have seen this.",
+   "Rarely have I seen this."
+  ],
+  [
+   "C-01",
+   "Conditionals",
+   "No “would” in the if clause",
+   "If I would know, I would tell you.",
+   "If I knew, I would tell you."
   ]
+ ]
 };
-/* Baseline SFL Metafunction question banks (appended to window.GAME_DATA) */
-Object.assign(window.GAME_DATA, {
-  sflTransitivity: [
-    {
-      prompt: "The committee ___ the revised rubric before noon.",
-      sub: "SFL Ideational · Material Process (Actor + Process)",
-      lesson: "SFL-ID-01",
-      answer: "circulated",
-      options: ["circulated", "seemed", "belonged", "existed"],
-      why: "Circulating a document construes an outward action/event (material process)."
-    },
-    {
-      prompt: "Those findings ___ consistent with the pilot cohort.",
-      sub: "SFL Ideational · Relational Attributive Process",
-      lesson: "SFL-ID-01",
-      answer: "appear",
-      options: ["appear", "kicked", "shouted", "built"],
-      why: "Linking a Carrier to an Attribute uses a relational process such as 'appear'."
-    },
-    {
-      prompt: "Participants ___ two distinct interpretations in the transcript.",
-      sub: "SFL Ideational · Mental Process",
-      lesson: "SFL-ID-01",
-      answer: "noticed",
-      options: ["noticed", "painted", "carried", "demolished"],
-      why: "'Noticed' construes perception/cognition (mental process)."
-    },
-    {
-      prompt: "There ___ a clear gap between draft one and draft two.",
-      sub: "SFL Ideational · Existential Process",
-      lesson: "SFL-ID-01",
-      answer: "remains",
-      options: ["remains", "argues", "compiles", "pushes"],
-      why: "Existential clauses with 'there' introduce states of being/presence."
-    }
-  ],
-  sflMoodModality: [
-    {
-      prompt: "Declining a supervisor's extra task while preserving rapport:",
-      sub: "SFL Interpersonal · Modulated / Hedged Refusal",
-      lesson: "SFL-IP-01",
-      answer: "I'm at capacity with the audit today—could we review priorities for tomorrow?",
-      options: [
-        "I'm at capacity with the audit today—could we review priorities for tomorrow?",
-        "No, I won't do that right now.",
-        "Your timing is terrible."
-      ],
-      why: "Combines acknowledgment, constraint, and a collaborative negotiation move."
-    },
-    {
-      prompt: "Requesting a clarification without sounding accusatory:",
-      sub: "SFL Interpersonal · Polar / Modalized Question",
-      lesson: "SFL-IP-01",
-      answer: "Could you walk me through how the weighting was calculated?",
-      options: [
-        "Could you walk me through how the weighting was calculated?",
-        "Why didn't you explain this earlier?",
-        "You forgot the formula."
-      ],
-      why: "Modal interrogation invites explanation while lowering interpersonal threat."
-    }
-  ],
-  sflTheme: [
-    {
-      prompt: "___, the lab results contradicted the initial hypothesis.",
-      sub: "SFL Textual · Marked Circumstantial Theme",
-      lesson: "SFL-TX-01",
-      answer: "Contrary to expectations",
-      options: ["Contrary to expectations", "Blue ink", "On Tuesday morning's coffee"],
-      why: "Fronting 'Contrary to expectations' sets up an explicit textual contrast."
-    },
-    {
-      prompt: "___, every participant completed the post-test within ten minutes.",
-      sub: "SFL Textual · Textual + Topical Continuity",
-      lesson: "SFL-TX-01",
-      answer: "More importantly",
-      options: ["More importantly", "A cracked mug", "Elevator music"],
-      why: "Elevates the clause's salience while keeping cohesive flow."
-    }
-  ]
-});
+
+/* ===== Added questions ===== */
+(() => {
+const D = window.GAME_DATA, rows = s => s.trim().split("\n").map(r => r.split("|"));
+const mc = (s, sub) => rows(s).map(([prompt, answer, a, b, why]) => ({ prompt, sub, answer, options: [answer, a, b], why }));
+
+D.wordTwins.push(...rows(`
+frequent|hang around|To “hang around” a place is to spend a lot of time there.
+disappoint|let down|Common for people and promises.
+arrive|turn up|Informal, often when someone is late or unexpected.
+raise (a child)|bring up|Used for children.
+examine a form|read through|Read from start to end.
+reduce speed|slow down|Common for vehicles and speech.
+assemble|put together|Used for furniture, teams and reports.`));
+
+D.sentenceRescue.push(...mc(`
+The road was icy. She drove slowly.|The road was icy, so she drove slowly.|The road was icy, but she drove slowly.|The road was icy unless she drove slowly.|The first idea causes the second.
+He is rich. He lives simply.|Although he is rich, he lives simply.|Because he is rich, he lives simply.|He is rich, so he lives simply.|The two ideas contrast.
+You study regularly. You will improve.|If you study regularly, you will improve.|Although you study regularly, you will improve.|Unless you study regularly, you will improve.|The first idea is a condition.
+The task is difficult. ___, it is rewarding.|However|Therefore|For example|It adds a contrasting point.
+Water is scarce here. ___, farmers choose their crops carefully.|As a result|In contrast|Similarly|It shows an effect.
+Many animals migrate. Swallows, ___, fly south in autumn.|for instance|however|otherwise|Swallows are an example.`, "Choose the best option."));
+
+D.grammarDrill.push(...mc(`
+The number of visitors ___ risen.|has|have|are|“The number of” takes a singular verb.
+A number of students ___ absent today.|are|is|was|“A number of” takes a plural verb.
+She suggested ___ the earlier train.|taking|to take|take|“Suggest” is followed by the -ing form.
+We decided ___ the meeting.|to postpone|postponing|postpone|“Decide” takes to plus verb.
+If it rains, we ___ inside.|will stay|would stay|stayed|First conditional.
+The letter ___ yesterday.|was sent|sent|has sent|Passive with a finished time.
+He is the man ___ car was stolen.|whose|who|which|“Whose” shows possession.
+There is ___ information on the website.|a lot of|many|a few|“Information” is uncountable.
+I look forward to ___ from you.|hearing|hear|heard|“To” is a preposition here.
+Neither answer ___ correct.|is|are|were being|“Neither” with a singular noun takes a singular verb in formal English.`, "Complete the sentence."));
+
+D.survivalTrip.push(...mc(`
+You did not hear the clerk. What do you say?|Sorry, could you say that again, please?|What? Speak properly.|Can you again speaking?|This is polite and grammatical.
+You want to pay by card in a shop.|Can I pay by card, please?|Take my card. Now.|Can I pay with by card?|“Pay by card” needs one preposition.
+You are lost and want the station.|Excuse me, how do I get to the station?|You. Station. Where?|Excuse me, where the station is?|Use question word order.
+Someone thanks you for your help.|You’re welcome.|I know.|You’re welcoming.|This is the usual reply.
+You need a doctor at your hotel.|Could you call a doctor, please?|Doctor. Fast. Do it.|Could you calling a doctor?|Use the base verb after “could you”.
+A colleague offers coffee and you do not want it.|No, thank you. I’m fine.|No. Go away.|No, I don’t liking.|A short, warm refusal.`));
+
+D.formLab.push(...mc(`
+The children played ___.|happily|happy|An adverb describes how they played.
+The flowers smell ___.|sweet|sweetly|After “smell”, an adjective describes the flowers.
+She answered the question ___.|correctly|correct|An adverb describes how she answered.
+It was a ___ decision.|wise|wisely|An adjective describes the noun.`.replace(/\|(?=[A-Z][^|]*$)/gm, "|__|"), "Adjective or adverb?").map(q => ({ ...q, options: q.options.filter(o => o !== "__") })));
+
+D.paragraphDesk.push(...rows(`
+Ask a teacher for an extension.|I am writing about the essay due on Monday.|I have been ill and could not finish it.|Would it be possible to submit it on Wednesday?|The library has new chairs.|Topic, reason, request.
+Thank a host.|Thank you for having me on Saturday.|The food was wonderful and I enjoyed meeting your family.|I hope you can visit us next time.|My car needs new tyres.|Thanks, details, return invitation.
+Cancel a booking.|I would like to cancel my room for 5 May.|My meeting has been moved to another city.|Please confirm that I will not be charged.|The hotel website is blue.|Request, reason, confirmation.`).map(([task, a, b, c, extra, why]) => ({ task, order: [a, b, c], extra, why })));
+
+D.evidenceHunter.push(...rows(`
+The museum is free on Sundays.|On other days, adults pay a small fee.|Children never pay.|When must adults pay?|Monday to Saturday|Sunday only|Never|1|Other days means every day except Sunday.
+Tom usually cycles to work.|Today his bicycle has a flat tyre.|He is waiting at the bus stop.|How will Tom probably travel today?|By bus|By bicycle|By plane|2|He is waiting at the bus stop.
+The shop opens at nine.|Staff arrive half an hour earlier.|They use this time to fill the shelves.|What time do staff arrive?|8:30|9:30|9:00|1|Half an hour before nine is 8:30.
+Sales rose in June.|The company had cut its prices in May.|Its advertising budget did not change.|What most likely helped sales?|Lower prices|More advertising|A new shop|1|Prices fell just before sales rose.`).map(r => ({ lines: r.slice(0, 3), q: r[3], opts: r.slice(4, 7), ans: r[4], proof: +r[7], why: r[8] })));
+
+D.writingStudio.push(
+  ["A1", "My room", "Describe your room. Use there is and there are."],
+  ["A2", "Last weekend", "Write about last weekend using the past simple."],
+  ["B1", "Advice to a friend", "A friend wants to improve their English. Give three pieces of advice."],
+  ["B2", "Remote work", "Discuss the advantages and disadvantages of working from home."],
+  ["C1", "Public funding of art", "Should governments fund the arts when budgets are tight? Argue a qualified position."]);
+})();
+
+/* ===== Added questions, batch 2 ===== */
+(() => {
+const D = window.GAME_DATA, rows = s => s.trim().split("\n").map(r => r.split("|"));
+const mc = (s, sub) => rows(s).map(([prompt, answer, a, b, why]) => ({ prompt, sub, answer, options: [answer, a, b], why }));
+
+D.tenseLab.push(...rows(`
+Water ___ at 100°C at sea level.|boils|is boiling|boiled|Present simple|A general fact.
+Look! It ___.|is snowing|snows|snowed|Present continuous|Happening as we look.
+I ___ my keys. I can't get in.|have lost|lose|was losing|Present perfect|A past event with a result now.
+It ___ since morning, and it has not stopped.|has been raining|rains|rained|Present perfect continuous|From the past until now.
+She ___ the report two days ago.|finished|has finished|finishes|Past simple|“Ago” marks a finished time.
+At eight last night, we ___ television.|were watching|have watched|watch|Past continuous|In progress at a past time.
+He was hungry because he ___ breakfast.|had skipped|skips|has skipped|Past perfect|It happened before he felt hungry.
+They were tired because they ___ all day.|had been walking|have been walking|are walking|Past perfect continuous|A long activity before a past state.
+Wait, I ___ you carry that.|will help|helped|have helped|Future simple|A decision made now.
+At noon tomorrow, she ___ to Surabaya.|will be flying|flew|has flown|Future continuous|In progress at a future moment.
+By next year, they ___ the bridge.|will have built|build|have built|Future perfect|Complete before a future time.
+By July, we ___ together for five years.|will have been working|are working|worked|Future perfect continuous|Length of an activity up to then.`).map(([prompt, answer, a, b, tense, why]) => ({ prompt, answer, options: [answer, a, b], tense, why })));
+
+D.grammarDrill.push(...mc(`
+The report must ___ by Friday.|be finished|finish|finishing|A passive after a modal.
+She is interested ___ learning Korean.|in|on|at|“Interested in” is the fixed pairing.
+Hardly ___ sat down when the phone rang.|had I|I had|I have|Inversion after “hardly”.
+The more you read, ___ you write.|the better|better|the best|“The more, the better” pattern.
+He asked me where ___.|I lived|did I live|do I live|Reported questions use statement order.
+This is the school ___ I studied.|where|which|who|“Where” refers to a place.
+If I had known, I ___ you.|would have called|will call|had called|Third conditional.
+There are only ___ seats left.|a few|a little|much|“Seats” is countable.`, "Complete the sentence."));
+
+D.sentenceRescue.push(...mc(`
+The flight was cancelled. We stayed another night.|The flight was cancelled, so we stayed another night.|The flight was cancelled, although we stayed another night.|Unless the flight was cancelled, we stayed another night.|It shows cause and result.
+The course is short. It is very useful.|The course is short, yet it is very useful.|The course is short, so it is very useful.|The course is short because it is very useful.|It shows a contrast.
+Bring a jacket. ___, you may feel cold.|Otherwise|Moreover|Similarly|It shows the result of not doing it.
+The app is free. ___, it works offline.|Moreover|However|Otherwise|It adds another advantage.`, "Choose the best option."));
+
+D.formLab.push(...mc(`
+The team played ___ yesterday.|well|good|“Well” is the adverb of “good”.
+This coffee tastes ___.|bitter|bitterly|After “taste”, an adjective describes the coffee.
+Please speak more ___.|slowly|slow|The adverb form is standard here.
+He is a ___ worker.|hard|hardly|“Hard” describes the noun. “Hardly” means almost not.`.replace(/^(.*)\|(.*)\|(.*)\|(.*)$/gm, "$1|$2|$3|__|$4"), "Choose the right form.").map(q => ({ ...q, options: q.options.filter(o => o !== "__") })));
+
+D.evidenceHunter.push(...rows(`
+The gym opens at six on weekdays.|At weekends it opens at eight.|Members can bring one guest.|When does the gym open on Saturday?|8:00|6:00|7:00|1|Saturday is part of the weekend.
+Dewi ordered a blue bag online.|A black one arrived.|She has contacted the shop.|Why did she contact the shop?|The colour was wrong|The bag was late|The price changed|1|She received black instead of blue.
+The lift is being repaired.|The meeting is on the fourth floor.|Visitors should allow extra time.|Why should visitors allow extra time?|They need to use the stairs|The meeting starts earlier|The building is closed|0|A lift under repair means using the stairs.`).map(r => ({ lines: r.slice(0, 3), q: r[3], opts: r.slice(4, 7), ans: r[4], proof: +r[7], why: r[8] })));
+
+D.paragraphDesk.push(...rows(`
+Report a broken air conditioner.|I am writing about the air conditioner in Room 12.|It has not worked since Monday.|Could you send a technician this week?|The canteen sells noodles.|Problem, detail, request.
+Invite a friend to a match.|I have two tickets for the match on Sunday.|It starts at four, so we could meet at three.|Let me know if you can come.|My shoes are old.|News, plan, request for a reply.`).map(([task, a, b, c, extra, why]) => ({ task, order: [a, b, c], extra, why })));
+})();
+
+/* ===== Fix and Build ===== */
+window.GAME_DATA.fixBuild = (() => {
+  // fix: before|weak word|after|better|wrong choice|why
+  const t = (level, title, fixes, para, extra, ask, model, checks) => ({ level, title, fixes: fixes.map(f => f.split("|")), para, extra, ask, model, checks });
+  return [
+    t("A2", "My favourite place",
+      ["The park is very |good|.|peaceful|peacefully|“Peaceful” says exactly why it is good.", "I go there |in| Sunday.|on|at|Use “on” with days.", "I like it, |so| it is small.|although|because of|A small size contrasts with liking it."],
+      ["My favourite place is the park near my house.", "I like it because it is quiet.", "For example, I can read under a big tree.", "That is why I go there every week."],
+      "My cousin has a new phone.", "Add one more example about your own favourite place.", "For example, I often walk there with my sister.", ["It starts with a capital and ends with a full stop.", "It is about the same place.", "It has a subject and a verb."]),
+    t("A2", "A healthy habit",
+      ["Walking is |a| easy habit.|an|the|Use “an” before a vowel sound.", "It |make| me feel fresh.|makes|making|“It” takes a verb with -s.", "I walk |to| thirty minutes.|for|since|Use “for” with a length of time."],
+      ["Walking is a good daily habit.", "It helps my body and my mind.", "For example, I sleep better after an evening walk.", "So I try to walk every day."],
+      "Shoes are sold in many shops.", "Write one example of a healthy habit you have.", "For example, I drink a glass of water when I wake up.", ["It gives a real example.", "The verb matches the subject.", "It ends with a full stop."]),
+    t("B1", "Online classes",
+      ["Online classes are |kind of| useful.|quite|quiet|“Kind of” is informal. “Quiet” means silent.", "Students can save |the| time on travel.|their|there|“Their time” means the students’ time.", "|But|, some learners feel alone.|However,|Although,|“However” links two sentences formally."],
+      ["Online classes can be a good choice for busy people.", "They remove the need to travel.", "For instance, a worker can join a lesson from home after work.", "Therefore, online study can fit a full schedule."],
+      "Computers were expensive in the past.", "Add one drawback of online classes.", "However, a weak internet connection can interrupt the lesson.", ["It starts with a linking word.", "It gives a drawback, not a benefit.", "It is one complete sentence."]),
+    t("B1", "Public transport",
+      ["Many |kids| take the bus to school.|children|childs|“Children” suits formal writing.", "Buses can |cut down| traffic.|reduce|reduction|A single formal verb is clearer.", "This is good |to| the environment.|for|at|The pattern is “good for”."],
+      ["Cities should improve public transport.", "A better service would take cars off the road.", "For example, frequent buses can persuade drivers to leave their cars at home.", "In this way, better transport would ease congestion."],
+      "Some buses are painted green.", "Add another reason to improve public transport.", "In addition, cheaper travel would help students and older people.", ["It adds a new reason.", "It begins with a linking word.", "It stays on transport."]),
+    t("B2", "Working from home",
+      ["Remote work has a |big| effect on families.|significant|significantly|An adjective is needed before “effect”.", "It |gives| people to plan their day.|allows|lets|The pattern is “allow someone to”.", "|A lot of| research is needed.|Further|Farther|“Further research” is the academic phrase."],
+      ["Remote work can improve employees’ quality of life.", "It removes hours of commuting each week.", "For instance, a parent may use that time to take a child to school.", "Consequently, flexibility can benefit both staff and families."],
+      "Many offices have large windows.", "Add a counterargument and answer it.", "Admittedly, some staff feel isolated, but regular office days can reduce this.", ["It admits an opposing point.", "It answers that point.", "It avoids words like “always”."]),
+    t("B2", "Social media and news",
+      ["Social media |proves| that news spreads fast.|shows|showing|“Proves” claims too much.", "|Everyone| believes what they read.|Some people|Every people|Avoid overgeneralising.", "This can |do| confusion.|cause|make up|“Cause confusion” is the natural pair."],
+      ["Social media has changed how people receive news.", "Information can now be shared before anyone checks it.", "For example, an old photo may be reposted as if it showed a new event.", "Readers therefore need to verify claims before sharing them."],
+      "Phones come in many sizes.", "Suggest one way readers can check a claim.", "One simple step is to see whether a trusted outlet reports the same story.", ["It gives a practical step.", "It links to checking claims.", "It uses careful language."])
+  ];
+})();
