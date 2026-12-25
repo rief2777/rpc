@@ -448,7 +448,7 @@ function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
   if (activeLevel === "All") return arr;
   const f = arr.filter(q => q && q.level === activeLevel);
-  return f.length ? f : arr;   // fallback to full pool if this level has none
+  return f.length ? f : arr;
 }
 
 function poolForGame(id) {
@@ -973,9 +973,19 @@ function quickPlay() {
   activeDiff = "normal";
   const mix = [];
   ["word-twins", "sentence-rescue", "grammar-drill", "form-lab", "survival-trip", "tense-lab"].forEach(id => {
-    const p = poolForGame(id);
-    shuf(p).slice(0, 2).forEach(q => mix.push(q));
+    try {
+      const p = poolForGame(id);
+      if (Array.isArray(p) && p.length) {
+        shuf(p).slice(0, 2).forEach(q => mix.push(q));
+      }
+    } catch (err) {
+      console.warn("poolForGame failed for", id, err);
+    }
   });
+  if (!mix.length) {
+    alert("No questions available for Quick Play.");
+    return;
+  }
   $("activeTitle").textContent = "Quick Play" + (activeLevel !== "All" ? " · " + activeLevel : "");
   $("xpToast").textContent = "";
   $("homeView").hidden = true;
@@ -986,6 +996,7 @@ function quickPlay() {
   try { localStorage.setItem(FIRST_RUN_KEY, "1"); } catch (e) {}
   runQuiz({ items: mix, heartsStart: heartsForDiff(), label: "Quick Play" });
 }
+window.quickPlay = quickPlay;
 
 function renderHomeList() {
   const list = $("gameList"); list.innerHTML = "";
