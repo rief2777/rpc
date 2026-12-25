@@ -2820,6 +2820,440 @@ window.GAME_DATA = {
   }
  ],
  "formLab": [
+    {
+   "prompt": "The ___ of the proposal took three weeks.",
+   "sub": "Choose the right form.",
+   "answer": "approval",
+   "options": ["approval", "approve", "approved"],
+   "why": "After 'The' and before 'of', use the noun 'approval'."
+  },
+  {
+   "prompt": "Clear ___ prevents costly misunderstandings.",
+   "sub": "Choose the right form.",
+   "answer": "communication",
+   "options": ["communication", "communicate", "communicative"],
+   "why": "An adjective ('Clear') modifies a noun subject."
+  },
+  {
+   "prompt": "Her ___ to detail stood out in the audit.",
+   "sub": "Choose the right form.",
+   "answer": "attention",
+   "options": ["attention", "attend", "attentive"],
+   "why": "Possessive 'Her' + noun slot."
+  },
+  {
+   "prompt": "There is growing ___ for hybrid schedules.",
+   "sub": "Choose the right form.",
+   "answer": "demand",
+   "options": ["demand", "demanding", "demanded"],
+   "why": "Singular noun slot after 'growing'."
+  },
+  {
+   "prompt": "The ___ of solar panels has dropped sharply.",
+   "sub": "Choose the right form.",
+   "answer": "cost",
+   "options": ["cost", "costly", "costing"],
+   "why": "The subject of 'has dropped' must be a noun."
+  },
+  {
+   "prompt": "We noticed a sharp ___ in retention.",
+   "sub": "Choose the right form.",
+   "answer": "decline",
+   "options": ["decline", "declining", "declined"],
+   "why": "Follows 'a sharp' before 'in'."
+  },
+  {
+   "prompt": "Their ___ was not enough to cover the overrun.",
+   "sub": "Choose the right form.",
+   "answer": "budget",
+   "options": ["budget", "budgetary", "budgeted"],
+   "why": "Possessive 'Their' needs a noun subject."
+  },
+  {
+   "prompt": "___ requires both patience and funding.",
+   "sub": "Choose the right form.",
+   "answer": "Innovation",
+   "options": ["Innovation", "Innovate", "Innovative"],
+   "why": "Clause subject before verb 'requires'."
+  },
+  {
+   "prompt": "You should ___ the figures before sending.",
+   "sub": "Choose the right form.",
+   "answer": "double-check",
+   "options": ["double-check", "double-checking", "double-checked"],
+   "why": "Modal 'should' takes a base verb."
+  },
+  {
+   "prompt": "They hope to ___ the prototype by May.",
+   "sub": "Choose the right form.",
+   "answer": "launch",
+   "options": ["launch", "launcher", "launched"],
+   "why": "Infinitive 'to' takes a base verb."
+  },
+  {
+   "prompt": "Did the board ___ the revised policy?",
+   "sub": "Choose the right form.",
+   "answer": "adopt",
+   "options": ["adopt", "adoption", "adoptive"],
+   "why": "Auxiliary 'Did' requires a base verb."
+  },
+  {
+   "prompt": "Please ___ me when the package lands.",
+   "sub": "Choose the right form.",
+   "answer": "notify",
+   "options": ["notify", "notification", "notified"],
+   "why": "Imperative clauses take a base verb."
+  },
+  {
+   "prompt": "We need to ___ the wording of that clause.",
+   "sub": "Choose the right form.",
+   "answer": "simplify",
+   "options": ["simplify", "simplification", "simple"],
+   "why": "Use the verb 'simplify' after 'to'."
+  },
+  {
+   "prompt": "The committee will ___ the finalists tomorrow.",
+   "sub": "Choose the right form.",
+   "answer": "announce",
+   "options": ["announce", "announcement", "announced"],
+   "why": "Future modal 'will' takes a base verb."
+  },
+  {
+   "prompt": "The delay was ___ for everyone on the call.",
+   "sub": "Choose the right form.",
+   "answer": "frustrating",
+   "options": ["frustrating", "frustrated", "frustrate"],
+   "why": "The delay causes the feeling, so use '-ing'."
+  },
+  {
+   "prompt": "The ___ passengers waited in the lounge.",
+   "sub": "Choose the right form.",
+   "answer": "stranded",
+   "options": ["stranded", "stranding", "strand"],
+   "why": "Past participle modifying 'passengers' in a passive sense."
+  },
+  {
+   "prompt": "We heard a very ___ rumour at lunch.",
+   "sub": "Choose the right form.",
+   "answer": "disturbing",
+   "options": ["disturbing", "disturbed", "disturb"],
+   "why": "Describes the quality of the rumour."
+  },
+  {
+   "prompt": "The ___ draft still needs citations.",
+   "sub": "Choose the right form.",
+   "answer": "submitted",
+   "options": ["submitted", "submitting", "submit"],
+   "why": "Participial adjective describing the draft's status."
+  },
+  {
+   "prompt": "I was ___ by how fast the queue moved.",
+   "sub": "Choose the right form.",
+   "answer": "amazed",
+   "options": ["amazed", "amazing", "amaze"],
+   "why": "Experiencer takes '-ed' after 'was'."
+  },
+  {
+   "prompt": "Only ___ users can edit the master sheet.",
+   "sub": "Choose the right form.",
+   "answer": "authorised",
+   "options": ["authorised", "authorising", "authorisation"],
+   "why": "Passive participle modifying 'users'."
+  },
+  {
+   "prompt": "She insisted on ___ the contract first.",
+   "sub": "Choose the right form.",
+   "answer": "reviewing",
+   "options": ["reviewing", "review", "reviewed"],
+   "why": "Preposition 'on' requires a gerund (-ing)."
+  },
+  {
+   "prompt": "They postponed ___ the office until autumn.",
+   "sub": "Choose the right form.",
+   "answer": "renovating",
+   "options": ["renovating", "renovate", "renovated"],
+   "why": "'Postpone' takes a gerund, not 'to' + verb."
+  },
+  {
+   "prompt": "He admitted ___ the attachment by mistake.",
+   "sub": "Choose the right form.",
+   "answer": "omitting",
+   "options": ["omitting", "omit", "omitted"],
+   "why": "'Admit' pairs naturally with '-ing'."
+  },
+  {
+   "prompt": "They are accustomed to ___ early shifts.",
+   "sub": "Choose the right form.",
+   "answer": "working",
+   "options": ["working", "work", "worked"],
+   "why": "'Accustomed to' uses 'to' as a preposition + -ing."
+  },
+  {
+   "prompt": "Before ___ a claim, check the source.",
+   "sub": "Choose the right form.",
+   "answer": "citing",
+   "options": ["citing", "cite", "cited"],
+   "why": "Preposition 'Before' + gerund."
+  },
+  {
+   "prompt": "We ended up ___ the train instead.",
+   "sub": "Choose the right form.",
+   "answer": "taking",
+   "options": ["taking", "take", "taken"],
+   "why": "'End up' takes a gerund."
+  },
+  {
+   "prompt": "This edition is ___ than the first print.",
+   "sub": "Choose the right form.",
+   "answer": "clearer",
+   "options": ["clearer", "clearest", "clearly"],
+   "why": "Comparative adjective before 'than'."
+  },
+  {
+   "prompt": "That was the ___ answer in the set.",
+   "sub": "Choose the right form.",
+   "answer": "concisest",
+   "options": ["concisest", "conciser", "concisely"],
+   "why": "Superlative adjective after 'the'."
+  },
+  {
+   "prompt": "We have ___ time left before boarding.",
+   "sub": "Choose the right form.",
+   "answer": "little",
+   "options": ["little", "few", "fewer"],
+   "why": "'Time' is uncountable here."
+  },
+  {
+   "prompt": "___ applicants met the language cutoff.",
+   "sub": "Choose the right form.",
+   "answer": "Fewer",
+   "options": ["Fewer", "Less", "Little"],
+   "why": "'Fewer' pairs with countable plural 'applicants'."
+  },
+  {
+   "prompt": "Each ___ received a printed handout.",
+   "sub": "Choose the right form.",
+   "answer": "attendee",
+   "options": ["attendee", "attendees", "attending"],
+   "why": "'Each' takes a singular countable noun."
+  },
+  {
+   "prompt": "Neither ___ was available for the call.",
+   "sub": "Choose the right form.",
+   "answer": "option",
+   "options": ["option", "options", "opting"],
+   "why": "'Neither' as a determiner takes a singular noun."
+  },
+  {
+   "prompt": "The ___ of the new system will take a month.",
+   "sub": "Choose the right form.",
+   "answer": "installation",
+   "options": ["installation", "install", "installed"],
+   "why": "The subject after 'The' before 'of' must be a noun."
+  },
+  {
+   "prompt": "Her ___ of the data was thorough.",
+   "sub": "Choose the right form.",
+   "answer": "analysis",
+   "options": ["analysis", "analyse", "analytical"],
+   "why": "Possessive + noun slot."
+  },
+  {
+   "prompt": "The ___ between the two offers is small.",
+   "sub": "Choose the right form.",
+   "answer": "difference",
+   "options": ["difference", "differ", "different"],
+   "why": "After 'The' before 'between', use the noun."
+  },
+  {
+   "prompt": "We need a clear ___ of the risks.",
+   "sub": "Choose the right form.",
+   "answer": "assessment",
+   "options": ["assessment", "assess", "assessed"],
+   "why": "Article + adjective + noun slot."
+  },
+  {
+   "prompt": "The ___ of the building was completed in May.",
+   "sub": "Choose the right form.",
+   "answer": "construction",
+   "options": ["construction", "construct", "constructive"],
+   "why": "Subject of 'was completed' must be a noun."
+  },
+  {
+   "prompt": "His ___ to the team was obvious.",
+   "sub": "Choose the right form.",
+   "answer": "contribution",
+   "options": ["contribution", "contribute", "contributory"],
+   "why": "Possessive + noun + 'to'."
+  },
+  {
+   "prompt": "She might ___ the meeting if she finishes early.",
+   "sub": "Choose the right form.",
+   "answer": "attend",
+   "options": ["attend", "attendance", "attended"],
+   "why": "Modal 'might' takes a base verb."
+  },
+  {
+   "prompt": "We must ___ the deadline seriously.",
+   "sub": "Choose the right form.",
+   "answer": "take",
+   "options": ["take", "taking", "taken"],
+   "why": "Modal 'must' takes a base verb."
+  },
+  {
+   "prompt": "They plan to ___ the office next year.",
+   "sub": "Choose the right form.",
+   "answer": "expand",
+   "options": ["expand", "expansion", "expansive"],
+   "why": "Infinitive 'to' takes a base verb."
+  },
+  {
+   "prompt": "Could you ___ the report by Friday?",
+   "sub": "Choose the right form.",
+   "answer": "finalise",
+   "options": ["finalise", "final", "finally"],
+   "why": "Modal 'could' takes a base verb."
+  },
+  {
+   "prompt": "He refused to ___ the offer.",
+   "sub": "Choose the right form.",
+   "answer": "accept",
+   "options": ["accept", "acceptance", "acceptable"],
+   "why": "Infinitive 'to' takes a base verb."
+  },
+  {
+   "prompt": "The team will ___ the results next week.",
+   "sub": "Choose the right form.",
+   "answer": "publish",
+   "options": ["publish", "publication", "public"],
+   "why": "Future modal 'will' takes a base verb."
+  },
+  {
+   "prompt": "The ___ results were announced this morning.",
+   "sub": "Choose the right form.",
+   "answer": "updated",
+   "options": ["updated", "updating", "update"],
+   "why": "Past participle describes the results passively."
+  },
+  {
+   "prompt": "The lecture was so ___ that half the class fell asleep.",
+   "sub": "Choose the right form.",
+   "answer": "boring",
+   "options": ["boring", "bored", "bore"],
+   "why": "The lecture causes the feeling, so use '-ing'."
+  },
+  {
+   "prompt": "The ___ candidate impressed everyone at the interview.",
+   "sub": "Choose the right form.",
+   "answer": "selected",
+   "options": ["selected", "selecting", "select"],
+   "why": "Passive participle modifying 'candidate'."
+  },
+  {
+   "prompt": "We were ___ to hear the news.",
+   "sub": "Choose the right form.",
+   "answer": "shocked",
+   "options": ["shocked", "shocking", "shock"],
+   "why": "Experiencer takes '-ed' after 'were'."
+  },
+  {
+   "prompt": "The ___ budget still needs approval.",
+   "sub": "Choose the right form.",
+   "answer": "proposed",
+   "options": ["proposed", "proposing", "propose"],
+   "why": "Passive participle modifying 'budget'."
+  },
+  {
+   "prompt": "The film was ___ from start to finish.",
+   "sub": "Choose the right form.",
+   "answer": "exciting",
+   "options": ["exciting", "excited", "excite"],
+   "why": "The film causes the feeling, so use '-ing'."
+  },
+  {
+   "prompt": "She apologised for ___ the meeting late.",
+   "sub": "Choose the right form.",
+   "answer": "joining",
+   "options": ["joining", "join", "joined"],
+   "why": "Preposition 'for' requires a gerund."
+  },
+  {
+   "prompt": "We are looking forward to ___ the new office.",
+   "sub": "Choose the right form.",
+   "answer": "seeing",
+   "options": ["seeing", "see", "seen"],
+   "why": "'Look forward to' + gerund."
+  },
+  {
+   "prompt": "He kept ___ during the whole presentation.",
+   "sub": "Choose the right form.",
+   "answer": "talking",
+   "options": ["talking", "talk", "talked"],
+   "why": "'Keep' takes a gerund."
+  },
+  {
+   "prompt": "They decided against ___ the contract.",
+   "sub": "Choose the right form.",
+   "answer": "signing",
+   "options": ["signing", "sign", "signed"],
+   "why": "Preposition 'against' requires a gerund."
+  },
+  {
+   "prompt": "I don't mind ___ the report again.",
+   "sub": "Choose the right form.",
+   "answer": "checking",
+   "options": ["checking", "check", "checked"],
+   "why": "'Mind' takes a gerund."
+  },
+  {
+   "prompt": "She is capable of ___ the task alone.",
+   "sub": "Choose the right form.",
+   "answer": "finishing",
+   "options": ["finishing", "finish", "finished"],
+   "why": "Preposition 'of' requires a gerund."
+  },
+  {
+   "prompt": "This route is ___ than the one on the map.",
+   "sub": "Choose the right form.",
+   "answer": "shorter",
+   "options": ["shorter", "shortest", "shortly"],
+   "why": "Comparative before 'than'."
+  },
+  {
+   "prompt": "That was the ___ presentation of the day.",
+   "sub": "Choose the right form.",
+   "answer": "best",
+   "options": ["best", "better", "well"],
+   "why": "Superlative after 'the'."
+  },
+  {
+   "prompt": "We have ___ options than we thought.",
+   "sub": "Choose the right form.",
+   "answer": "fewer",
+   "options": ["fewer", "less", "little"],
+   "why": "'Options' is countable plural, so use 'fewer'."
+  },
+  {
+   "prompt": "There isn't ___ space in the car.",
+   "sub": "Choose the right form.",
+   "answer": "much",
+   "options": ["much", "many", "few"],
+   "why": "'Space' is uncountable here."
+  },
+  {
+   "prompt": "___ of the two candidates was suitable.",
+   "sub": "Choose the right form.",
+   "answer": "Neither",
+   "options": ["Neither", "Both", "All"],
+   "why": "'Neither' refers to two."
+  },
+  {
+   "prompt": "___ employee must sign the form.",
+   "sub": "Choose the right form.",
+   "answer": "Every",
+   "options": ["Every", "All", "Each of"],
+   "why": "'Every' + singular noun."
+  }
   {
    "prompt": "She is a fast runner.",
    "sub": "Is “fast” an adjective or an adverb here?",
