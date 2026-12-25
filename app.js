@@ -378,7 +378,16 @@ function poolForGame(id) {
     return [...items, ...idDrills];
   }
   if (id === "paragraph-desk") return (D.paragraphDesk || []).map(t => ({ prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?", answer: t.extra, options: [t.extra, ...t.order], why: t.why }));
-  if (id === "evidence-hunter") return (D.evidenceHunter || []).map(c => ({ prompt: c.q, sub: c.lines.join(" "), answer: c.ans, options: c.opts, why: `${c.why} Evidence: "${c.lines[c.proof]}"` }));
+  if (id === "evidence-hunter") {
+    const catMapped = getMergedCATBank();
+    return catMapped.map(c => ({
+      prompt: c.prompt,
+      sub: c.sentences.join(" "),
+      answer: c.options[c.correctOptionIndex],
+      options: c.options,
+      why: `${c.receipt} Evidence: "${c.sentences[c.proofIndex]}"`
+    }));
+  }
   if (id === "writing-studio") {
     const prompts = D.writingStudio || [];
     return prompts.map(([lvl, title, task]) => {
@@ -387,6 +396,32 @@ function poolForGame(id) {
     });
   }
   return [];
+}
+
+/* ===== MERGED EVIDENCE HUNTER POOLS (Option A) ===== */
+const DEFAULT_OLD_DIFFICULTY = 1.2; // default difficulty for legacy evidenceHunter items
+
+function getMergedCATBank() {
+  const bank = Array.isArray(D.evidenceHunterCAT) ? [...D.evidenceHunterCAT] : [];
+  const old = Array.isArray(D.evidenceHunter) ? D.evidenceHunter : [];
+  
+  old.forEach((item, index) => {
+    // check if it already exists in CAT (avoid duplicates by prompt)
+    if (bank.some(c => c.prompt === item.q)) return;
+    bank.push({
+      id: `EH-OLD-${index}`,
+      topic: "Legacy",
+      difficulty: DEFAULT_OLD_DIFFICULTY,
+      languageNote: "Classic Evidence Hunter",
+      sentences: item.lines,
+      prompt: item.q,
+      options: item.opts,
+      correctOptionIndex: item.opts.indexOf(item.ans),
+      proofIndex: item.proof,
+      receipt: item.why
+    });
+  });
+  return bank;
 }
 
 function runQuiz({ items, heartsStart, label, isRetry = false }) {
@@ -431,7 +466,6 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     btn("Play again", () => runQuiz({ items, heartsStart, label }), missed.length ? "" : "primary", stage);
   };
 
-  // ... (Rest of runQuiz unchanged, except list is already capped)
   if (isAttack) {
     sessionTimer = setInterval(() => {
       left--;
@@ -502,8 +536,8 @@ function ehPickNext(bank, seenIds, theta) {
 
 function runEvidenceHunter() {
   if (activeMode === "attack") return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
-  const catBank = Array.isArray(D.evidenceHunterCAT) && D.evidenceHunterCAT.length ? D.evidenceHunterCAT : null;
-  if (!catBank) return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter" });
+  const catBank = getMergedCATBank();
+  if (!catBank.length) return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter" });
 
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
@@ -590,7 +624,6 @@ function runParagraphDesk() {
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
   
-  // Apply session cap (A.2 / C.8)
   const cap = getSessionCap(activeGameId);
   const allTasks = D.paragraphDesk || [];
   const tasks = shuf([...allTasks]).slice(0, cap);
