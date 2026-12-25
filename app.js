@@ -38,6 +38,31 @@ const SESSION_CAPS = {
 const DEFAULT_CAP = 10;
 const getSessionCap = id => SESSION_CAPS[id] || DEFAULT_CAP;
 
+/* ===== CEFR LEVEL FILTER ===== */
+const LEVEL_KEY = "riefcourse-level";
+const LEVELS = ["All", "A1-A2", "B1-B2", "C1-C2"];
+let activeLevel = "All";
+try {
+  const saved = localStorage.getItem(LEVEL_KEY);
+  if (saved && LEVELS.includes(saved)) activeLevel = saved;
+} catch (e) {}
+
+function renderLevelFilter() {
+  const wrap = $("levelFilter");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  LEVELS.forEach(level => {
+    const b = btn(level === "All" ? "All levels" : level, () => {
+      activeLevel = level;
+      try { localStorage.setItem(LEVEL_KEY, level); } catch (e) {}
+      renderLevelFilter();
+      renderHomeList();
+    }, level === activeLevel ? "primary" : "", wrap);
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(level === activeLevel));
+  });
+}
+
 /* ----- Theme ----- */
 const THEME_KEY = "riefcourse-theme";
 function applyTheme(t) {
@@ -368,7 +393,11 @@ const ehExpected = (theta, b) => 1 / (1 + Math.exp(-(theta - b) * 1.4));
 const ehUpdateTheta = (theta, b, score, k = 0.55) => Math.max(0.5, Math.min(2.7, theta + k * (score - ehExpected(theta, b))));
 
 function estimateDifficulty(q, gameId) {
+  if (q.level === "A1-A2") return 1.0;
+  if (q.level === "B1-B2") return 1.7;
+  if (q.level === "C1-C2") return 2.3;
   if (typeof q.difficulty === "number") return q.difficulty;
+
   const text = `${q.prompt || ""} ${q.sub || ""} ${q.answer || ""} ${q.why || ""}`;
   const words = text.trim().split(/\s+/).filter(Boolean);
   const avgWord = words.length ? words.reduce((a, w) => a + w.length, 0) / words.length : 5;
@@ -414,46 +443,56 @@ function tagPool(items) {
   return items.map((q, i) => ({ ...q, __id: `${q.prompt || ""}::${q.answer || ""}::${i}` }));
 }
 
-/* ----- Pools & Quiz Engine ----- */
+/* ===== LEVEL-AWARE POOL BUILDER ===== */
+function filterLevel(arr) {
+  if (!Array.isArray(arr)) return [];
+  if (activeLevel === "All") return arr;
+  const f = arr.filter(q => q && q.level === activeLevel);
+  return f.length ? f : arr;   // fallback to full pool if this level has none
+}
+
 function poolForGame(id) {
   if (id === "word-twins") {
     const pairs = D.wordTwins || [], allTwins = pairs.map(p => p[1]);
     return pairs.map(([hard, twin, why]) => ({
       prompt: hard, sub: "Pick the everyday phrasal verb twin.", answer: twin,
       options: [twin, ...shuf(allTwins.filter(t => t !== twin)).slice(0, 3)],
-      why: `${hard} = ${twin}. ${why}`
+      why: `${hard} = ${twin}. ${why}`, level: "mixed"
     }));
   }
-  if (id === "sentence-rescue") return D.sentenceRescue || [];
-  if (id === "grammar-drill") return D.grammarDrill || [];
-  if (id === "survival-trip") return D.survivalTrip || [];
-  if (id === "form-lab") return D.formLab || [];
+  if (id === "sentence-rescue") return filterLevel(D.sentenceRescue);
+  if (id === "grammar-drill") return filterLevel(D.grammarDrill);
+  if (id === "survival-trip") return filterLevel(D.survivalTrip);
+  if (id === "form-lab") return filterLevel(D.formLab);
   if (id === "tense-lab") {
-    const items = D.tenseLab || [], allTenses = [...new Set(items.map(x => x.tense).filter(Boolean))];
+    const items = filterLevel(D.tenseLab);
+    const allTenses = [...new Set(items.map(x => x.tense).filter(Boolean))];
     const idDrills = items.filter(x => x.tense).map(x => ({
       prompt: x.prompt.replace("___", `[${x.answer}]`), sub: "Which Azar tense label matches this sentence?", answer: x.tense,
-      options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)], why: x.why
+      options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)], why: x.why, level: x.level || "mixed"
     }));
     return [...items, ...idDrills];
   }
-  if (id === "paragraph-desk") return (D.paragraphDesk || []).map(t => ({ prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?", answer: t.extra, options: [t.extra, ...t.order], why: t.why }));
+  if (id === "paragraph-desk") return filterLevel((D.paragraphDesk || []).map(t => ({ prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?", answer: t.extra, options: [t.extra, ...t.order], why: t.why, level: "mixed" })));
   if (id === "evidence-hunter") {
-    const catMapped = getMergedCATBank();
-    return catMapped.map(c => ({
+    const mapped = getMergedCATBank().map(c => ({
       prompt: c.prompt,
       sub: c.sentences.join(" "),
       answer: c.options[c.correctOptionIndex],
       options: c.options,
       why: `${c.receipt} Evidence: "${c.sentences[c.proofIndex]}"`,
-      difficulty: c.difficulty
+      difficulty: c.difficulty, level: "mixed"
     }));
+    return filterLevel(mapped);
   }
   if (id === "writing-studio") {
     const prompts = D.writingStudio || [];
-    return prompts.map(([lvl, title, task]) => {
+    const mapped = prompts.map(([lvl, title, task]) => {
       const right = `${lvl}: ${title}`;
-      return { prompt: task, sub: "Which unit matches this writing prompt?", answer: right, options: [right, ...shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`)], why: `This belongs to ${right}.` };
+      const lvlTag = (lvl === "A1" || lvl === "A2") ? "A1-A2" : (lvl === "B1" || lvl === "B2") ? "B1-B2" : "C1-C2";
+      return { prompt: task, sub: "Which unit matches this writing prompt?", answer: right, options: [right, ...shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`)], why: `This belongs to ${right}.`, level: lvlTag };
     });
+    return filterLevel(mapped);
   }
   return [];
 }
@@ -916,7 +955,7 @@ function startGameInstant(gameId) {
   $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
   const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
   if (typeBtn) typeBtn.style.display = gameId === "word-twins" ? "" : "none";
-  $("activeTitle").textContent = g.title;
+  $("activeTitle").textContent = g.title + (activeLevel !== "All" ? " · " + activeLevel : "");
   $("xpToast").textContent = "";
   $("homeView").hidden = true;
   $("floatControls").hidden = true;
@@ -937,7 +976,7 @@ function quickPlay() {
     const p = poolForGame(id);
     shuf(p).slice(0, 2).forEach(q => mix.push(q));
   });
-  $("activeTitle").textContent = "Quick Play";
+  $("activeTitle").textContent = "Quick Play" + (activeLevel !== "All" ? " · " + activeLevel : "");
   $("xpToast").textContent = "";
   $("homeView").hidden = true;
   $("floatControls").hidden = true;
@@ -973,8 +1012,11 @@ function renderHomeList() {
     const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
     const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
     const top = el("div", "", "", b);
-    el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
-    el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
+    el("small", g.laneLabel || "Practice", "lane-pill", top);
+    el("strong", g.title, "", top);
+    el("span", g.blurb, "", top);
+    const levelTag = activeLevel !== "All" ? ` · ${activeLevel}` : "";
+    el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag + levelTag, "", b);
     b.onclick = () => startGameInstant(g.id);
   });
 }
@@ -1000,10 +1042,10 @@ $("difficultyView").addEventListener("click", e => {
 });
 if ($("diffRecordsBtn")) $("diffRecordsBtn").onclick = () => { $("difficultyView").hidden = true; $("stage").hidden = false; showGrammarRecords(); };
 
-/* first-run hint */
 try {
   if (!localStorage.getItem(FIRST_RUN_KEY)) $("firstRunHint").hidden = false;
 } catch (e) {}
 
+renderLevelFilter();
 renderPassport();
 renderHomeList();
