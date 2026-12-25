@@ -135,7 +135,7 @@ function lessonCodeFor(q) {
   if (text.includes("pay by card") || text.includes("say that again") || text.includes("call a doctor")) return "PRAG-03";
   if (activeGameId === "survival-trip") return text.includes("mind") || text.includes("reactivate") ? "PRAG-02" : "PRAG-01";
   if (activeGameId === "form-lab") return text.includes("sound") || text.includes("smell") || text.includes("taste") || text.includes("linking") ? "F-01" : "F-02";
-  if (text.includes("comma splice") || text.includes("however") && text.includes("comma") || text.includes("therefore") && text.includes("comma")) return "P-02";
+  if (text.includes("comma splice") || (text.includes("however") && text.includes("comma")) || (text.includes("therefore") && text.includes("comma"))) return "P-02";
   if (text.includes("semicolon") || text.includes("list")) return "P-03";
   if (text.includes("colon")) return "P-04";
   if (text.includes("quotation") || text.includes("quote") || text.includes("dialogue")) return "P-05";
@@ -144,7 +144,7 @@ function lessonCodeFor(q) {
   if (text.includes("passive") || text.includes("participle") || text.includes("build") || text.includes("wrote") || text.includes("boring")) return "V-01";
   if (text.includes("whose") || text.includes("where") || text.includes("who she") || text.includes("non-defining")) return "R-01";
   if (text.includes("embedded") || text.includes("reported") || text.includes("was i") || text.includes("statement order")) return "Q-01";
-  if (text.includes("although") && text.includes("but") || text.includes("news") || text.includes("each")) return "A-03";
+  if ((text.includes("although") && text.includes("but")) || text.includes("news") || text.includes("each")) return "A-03";
   if (text.includes("number of")) return "A-02";
   if (text.includes("head noun") || text.includes("along with") || text.includes("list of")) return "A-01";
   if (text.includes("subjunctive") || text.includes("essential that") || text.includes("demanded that")) return "M-01";
@@ -812,11 +812,16 @@ function runWritingStudio() {
     let fixIdx = 0, fixedCount = 0, extraCleared = false, modelShown = false, showDiff = true;
     const fixedLog = [];
 
-    const appendSentenceDiff = (parent, before, weak, after, better) => {
+    const appendSentenceDiff = (parent, before, weak, after, better, isSolved) => {
       const row = el("div", "", "diff-row", parent);
       if (before) el("span", before, "", row);
-      if (showDiff) { el("span", weak, "diff-old", row); el("span", better, "diff-new", row); }
-      else el("span", better, "ref-fix", row);
+      if (showDiff) {
+        el("span", weak, "diff-old", row);
+        if (isSolved) el("span", better, "diff-new", row);
+        else el("span", "___", "diff-new", row);
+      } else {
+        el("span", isSolved ? better : "___", isSolved ? "ref-fix" : "diff-old", row);
+      }
       if (after) el("span", after, "", row);
     };
 
@@ -833,12 +838,12 @@ function runWritingStudio() {
 
       if (fixedLog.length) {
         const doneBox = el("div", "", "ref-pair", s1);
-        fixedLog.forEach(([before, weak, after, better]) => appendSentenceDiff(doneBox, "✓ " + before, weak, after, better));
+        fixedLog.forEach(([before, weak, after, better]) => appendSentenceDiff(doneBox, "✓ " + before, weak, after, better, true));
       }
       if (fixIdx < u.fixes.length) {
         const [before, weak, after, better, wrong, why] = u.fixes[fixIdx];
         const curBox = el("div", "", "ref-pair", s1);
-        appendSentenceDiff(curBox, before, weak, after, better);
+        appendSentenceDiff(curBox, before, weak, after, better, false);
         el("p", "Pick the cleaner replacement:", "muted", s1);
         const grid = el("div", "", "opt-grid", s1);
         shuf([better, wrong]).forEach(choice => btn(choice, () => {
