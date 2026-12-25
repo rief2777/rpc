@@ -1,492 +1,261 @@
-/* =====================================================================
-   Riefcourse Proficiency Corner — Post-Mistake Lesson Bank (lessons.js)
-   Drop-in micro-lessons keyed by grammarRecord / lesson code.
-   ===================================================================== */
-
 window.LESSON_BANK = {
   "T-01": {
-    code: "T-01",
-    area: "Tenses",
-    title: "Past Perfect vs. Simple Past",
-    rule: "Use Past Perfect (had + V3) for the earlier finished action; use Simple Past for the later one.",
-    mistakeCue: "You put 'had + V3' on the second event or used two Simple Past verbs when order matters.",
-    payAttentionTo: [
-      "Time markers like 'by the time', 'before', and 'after'.",
-      "Ask: Which event finished first on a timeline?"
-    ],
-    example: {
-      trap: "✗ After she finished the test, she had gone home.",
-      fix: "✓ By the time she arrived, the train had left."
-    }
+    code: "T-01", area: "Tenses", title: "Past Perfect vs. Simple Past",
+    rule: "Use had + V3 for the earlier finished action; use Simple Past for the later one.",
+    mistakeCue: "You put had + V3 on the second event, or used two Simple Past verbs when the order matters.",
+    payAttentionTo: ["Ask: which event finished first?", "Triggers: by the time, before, after, already.", "Two past events? The earlier one takes had."],
+    example: { trap: "✗ When we arrived, the film started.", fix: "✓ When we arrived, the film had started.", why: "The film started before we arrived." }
   },
   "T-02": {
-    code: "T-02",
-    area: "Tenses",
-    title: "Future Perfect for Deadlines",
-    rule: "Use Future Perfect (will have + V3) for an action completed before a stated future time.",
-    mistakeCue: "You used Simple Present or Simple Future after 'by' or 'by next June'.",
-    payAttentionTo: [
-      "Look for 'by + deadline' or 'by the time + present clause'.",
-      "Check whether the focus is completion before that cutoff."
-    ],
-    example: {
-      trap: "✗ By Friday, I finish the draft.",
-      fix: "✓ By December, she will have finished all twelve tense modules."
-    }
+    code: "T-02", area: "Tenses", title: "Future Perfect for Deadlines",
+    rule: "Use will have + V3 for an action completed before a stated future time.",
+    mistakeCue: "You used Present Simple or Future Simple after by + deadline.",
+    payAttentionTo: ["Trigger: by Friday / by next June / by the time.", "Focus is completion before a cutoff.", "Not for ongoing actions — that's Future Perfect Continuous."],
+    example: { trap: "✗ By Friday, I finish the draft.", fix: "✓ By Friday, I will have finished the draft.", why: "The draft will be complete before Friday arrives." }
   },
   "T-03": {
-    code: "T-03",
-    area: "Tenses",
-    title: "Present Perfect vs. Simple Past",
-    rule: "Use Present Perfect for experience or unfinished periods up to now; use Simple Past for finished timestamps.",
-    mistakeCue: "You paired 'have/has + V3' with a finished time like 'yesterday' or 'last night'.",
-    payAttentionTo: [
-      "Finished past markers (yesterday, in 2022, two days ago) lock in Simple Past.",
-      "Open markers (so far, since April, ever) favor Present Perfect."
-    ],
-    example: {
-      trap: "✗ I have seen that film last night.",
-      fix: "✓ We published the rubric two days before the exam."
-    }
+    code: "T-03", area: "Tenses", title: "Present Perfect vs. Simple Past",
+    rule: "Present Perfect for experience or unfinished time; Simple Past for finished timestamps.",
+    mistakeCue: "You paired have/has + V3 with yesterday, last night, ago, or a specific date.",
+    payAttentionTo: ["Finished markers → Simple Past (yesterday, in 2022, ago).", "Open markers → Present Perfect (so far, since, ever, never).", "Present Perfect never takes a finished time word."],
+    example: { trap: "✗ I have seen him yesterday.", fix: "✓ I saw him yesterday.", why: "Yesterday is a finished time — Simple Past." }
   },
   "T-04": {
-    code: "T-04",
-    area: "Tenses",
-    title: "Past Perfect Progressive",
-    rule: "Use 'had been + -ing' to emphasise ongoing duration leading up to a past event or result.",
-    mistakeCue: "You used Simple Past when the sentence highlights how long an effort continued before another past moment.",
-    payAttentionTo: [
-      "Look for 'for + duration' or 'all morning' tied to a past checkpoint.",
-      "Contrast with Past Perfect when completion matters more than duration."
-    ],
-    example: {
-      trap: "✗ She was tired because she studied all night.",
-      fix: "✓ She had been revising for two hours before she took a break."
-    }
+    code: "T-04", area: "Tenses", title: "Past Perfect Progressive",
+    rule: "Use had been + -ing to show duration leading up to a past moment.",
+    mistakeCue: "You used Simple Past when the sentence highlights how long something had continued.",
+    payAttentionTo: ["Trigger: for + duration + past checkpoint.", "Focus is duration, not completion.", "Contrast with Past Perfect when the action finished."],
+    example: { trap: "✗ She was tired because she studied all night.", fix: "✓ She was tired because she had been studying all night.", why: "The studying continued up to the point she became tired." }
   },
   "T-05": {
-    code: "T-05",
-    area: "Tenses",
-    title: "Progressive vs. Stative Verbs",
-    rule: "Avoid progressive forms with core stative verbs (know, belong, need, seem) in their state meanings.",
-    mistakeCue: "You treated a mental state or possession as an active action in progress.",
-    payAttentionTo: [
-      "Check whether the verb describes a state or a shift in meaning.",
-      "Remember 'think' is stative for opinions, active for deliberating."
-    ],
-    example: {
-      trap: "✗ I am knowing the answer now.",
-      fix: "✓ I know the answer now."
-    }
+    code: "T-05", area: "Tenses", title: "Progressive vs. Stative Verbs",
+    rule: "Do not use -ing with stative verbs (know, belong, need, seem, understand) in their state meaning.",
+    mistakeCue: "You treated a mental state or possession as an action in progress.",
+    payAttentionTo: ["Stative: know, believe, own, belong, need, seem, prefer.", "Some verbs shift meaning: think = opinion (stative) vs. consider (active).", "If you can replace with is/are, it's stative."],
+    example: { trap: "✗ I am knowing the answer.", fix: "✓ I know the answer.", why: "Knowing is a state, not an action." }
   },
   "T-06": {
-    code: "T-06",
-    area: "Tenses",
-    title: "Future Time Clauses",
-    rule: "Use Simple Present (not 'will') inside time clauses starting with when, before, after, or as soon as.",
-    mistakeCue: "You repeated 'will' inside the subordinate time clause.",
-    payAttentionTo: [
-      "Put 'will' in the main clause, not after 'by the time' or 'when'.",
-      "Check whether the clause sets the boundary rather than the prediction."
-    ],
-    example: {
-      trap: "✗ By the time the seminar will begin, we will be ready.",
-      fix: "✓ By the time the seminar begins, the speakers will have finalised their slides."
-    }
-  },
-  "A-01": {
-    code: "A-01",
-    area: "Agreement",
-    title: "Intervention Phrases",
-    rule: "Make the verb agree with the grammatical head noun, not a noun inside a prepositional phrase.",
-    mistakeCue: "You matched the verb to the nearest plural noun after 'of', 'with', or 'along with'.",
-    payAttentionTo: [
-      "Mentally cross out phrases like 'of flashcards' or 'along with the charts'.",
-      "Verify singular vs. plural on the true subject."
-    ],
-    example: {
-      trap: "✗ The box of flashcards are missing.",
-      fix: "✓ The dataset, along with the appendix charts, was verified twice."
-    }
-  },
-  "A-02": {
-    code: "A-02",
-    area: "Agreement",
-    title: "A Number vs. The Number",
-    rule: "'A number of + plural noun' takes a plural verb; 'the number of + plural noun' takes a singular verb.",
-    mistakeCue: "You swapped the two idioms because both contain a plural noun.",
-    payAttentionTo: [
-      "'A number of' means 'several' -> plural verb.",
-      "'The number of' means 'the count/rate' -> singular verb."
-    ],
-    example: {
-      trap: "✗ The number of applicants are rising.",
-      fix: "✓ The number of retakes has declined steadily over the term."
-    }
-  },
-  "A-03": {
-    code: "A-03",
-    area: "Agreement & Determiners",
-    title: "Uncountables, 'Each', & Connectors",
-    rule: "Treat uncountable nouns ('news', 'information', 'advice') and 'each/every' distributive subjects as singular; never pair 'although' with 'but'.",
-    mistakeCue: "You matched the verb to a plural-looking noun ('news') or doubled up contrast markers.",
-    payAttentionTo: [
-      "Swap 'although' + 'but' into one contrast device.",
-      "Use 'much/little' for mass nouns; 'many/few' for countables."
-    ],
-    example: {
-      trap: "✗ Although he was tired, but he finished. / The news are surprising.",
-      fix: "✓ Although he was tired, he finished. / The news is surprising."
-    }
-  },
-  "F-01": {
-    code: "F-01",
-    area: "Word Forms",
-    title: "Linking Verbs + Adjectives",
-    rule: "Use an adjective—not an adverb—after linking verbs like sound, feel, smell, taste, and seem.",
-    mistakeCue: "You added '-ly' because the verb looked like an action.",
-    payAttentionTo: [
-      "Test if you can substitute 'is/are' without losing the core meaning.",
-      "Keep adverbs for how an action is performed (e.g., 'speak clearly')."
-    ],
-    example: {
-      trap: "✗ The plan sounds differently now.",
-      fix: "✓ The new policy sounds fair."
-    }
-  },
-  "F-02": {
-    code: "F-02",
-    area: "Word Forms",
-    title: "Word-Family Slot Clues",
-    rule: "Match the suffix (-tion, -ity, -ise/-ize, -ive, -ly) to the grammatical slot around the blank.",
-    mistakeCue: "You picked a familiar root word without checking articles, prepositions, or modals.",
-    payAttentionTo: [
-      "Articles (a, the) and prepositions (of) usually point to a noun.",
-      "'To' or modals (will, must) usually point to a base verb."
-    ],
-    example: {
-      trap: "✗ Lack of consistent slows down revision.",
-      fix: "✓ Lack of consistency slows down revision."
-    }
-  },
-  "M-01": {
-    code: "M-01",
-    area: "Modals & Mood",
-    title: "Mandative Subjunctive",
-    rule: "Use the base verb (or 'be + V3') after formal demand/recommendation clauses like 'essential that'.",
-    mistakeCue: "You added '-s' in third-person singular or used 'was/is' in a passive recommendation.",
-    payAttentionTo: [
-      "Spot trigger verbs/adjectives: insist, demand, recommend, essential, vital.",
-      "Keep the verb uninflected regardless of subject number."
-    ],
-    example: {
-      trap: "✗ The tutor insists he arrives early.",
-      fix: "✓ It is essential that every candidate arrive on time."
-    }
-  },
-  "I-01": {
-    code: "I-01",
-    area: "Inversion",
-    title: "Negative Fronting & Inversion",
-    rule: "Invert auxiliary and subject when negative or restrictive adverbs open the sentence.",
-    mistakeCue: "You kept normal statement order ('subject + verb') after fronting a negative opener.",
-    payAttentionTo: [
-      "Watch openers: rarely, never, hardly, scarcely, no sooner, not only, little.",
-      "Use do-support (did/does) when there is no existing auxiliary."
-    ],
-    example: {
-      trap: "✗ Never I have seen such a trick.",
-      fix: "✓ Not only did she draft the essay, she also edited it twice."
-    }
-  },
-  "C-01": {
-    code: "C-01",
-    area: "Conditionals",
-    title: "Mixed Conditionals",
-    rule: "Align unreal condition and result tenses across past and present timelines deliberately.",
-    mistakeCue: "You mismatched the time reference between the 'if' clause and the result clause.",
-    payAttentionTo: [
-      "Check whether the condition is a past fact ('had + V3') or a present state ('were/had').",
-      "Check whether the consequence is now ('would + V1') or earlier ('would have + V3')."
-    ],
-    example: {
-      trap: "✗ If I studied harder, I would have passed.",
-      fix: "✓ Had I seen the warning, I would have stayed home."
-    }
-  },
-  "P-01": {
-    code: "P-01",
-    area: "Sentence Structure",
-    title: "Parallelism in Lists & Pairs",
-    rule: "Match grammatical forms across items joined by 'and', 'or', 'but', or correlative pairs ('not only... but also', 'both... and').",
-    mistakeCue: "You mixed a noun, a gerund (-ing), or an infinitive (to + verb) in the same list.",
-    payAttentionTo: [
-      "Check the word right after each connector.",
-      "Balance both sides of 'not only X, but also Y'."
-    ],
-    example: {
-      trap: "✗ He enjoys reading, writing, and to paint landscapes.",
-      fix: "✓ He enjoys reading, writing, and painting landscapes."
-    }
-  },
-  "V-01": {
-    code: "V-01",
-    area: "Voice & Participles",
-    title: "Active vs. Passive Participles",
-    rule: "Use '-ing' for what causes a feeling/action; use '-ed' / V3 for what receives it or in passive clauses.",
-    mistakeCue: "You wrote a base verb ('build', 'write') after 'was/were', or swapped '-ing' and '-ed' adjectives.",
-    payAttentionTo: [
-      "Ask: Does the subject do the action or receive it?",
-      "After modals ('must', 'should'), passive takes 'be + V3'."
-    ],
-    example: {
-      trap: "✗ The temple was build centuries ago. / The report was bored.",
-      fix: "✓ The temple was built centuries ago. / The report was boring."
-    }
-  },
-  "R-01": {
-    code: "R-01",
-    area: "Clauses",
-    title: "Relative Pronouns & Double Subjects",
-    rule: "Use 'whose' for possession, 'where' (or 'in which') for places, and never repeat the subject pronoun after 'who/which'.",
-    mistakeCue: "You added 'she/he/it' right after a relative pronoun, or used 'which' for a location.",
-    payAttentionTo: [
-      "Delete any extra pronoun before the main verb.",
-      "Use commas with non-defining clauses ('which', not 'that')."
-    ],
-    example: {
-      trap: "✗ Marie Curie, who she won two prizes, ... / The city which I was born...",
-      fix: "✓ Marie Curie, who won two prizes, ... / The city where I was born..."
-    }
-  },
-  "Q-01": {
-    code: "Q-01",
-    area: "Word Order",
-    title: "Embedded & Reported Questions",
-    rule: "Keep normal statement order (subject + verb) inside indirect questions; do not invert to 'do/did/was + subject'.",
-    mistakeCue: "You kept direct-question inversion after 'knows where', 'asked what', or 'can tell me'.",
-    payAttentionTo: [
-      "Spot lead-ins: 'No one knows...', 'She asked me...', 'Tell me...'.",
-      "Drop auxiliary 'do/does/did' unless emphatic."
-    ],
-    example: {
-      trap: "✗ She asked me what was I doing.",
-      fix: "✓ She asked me what I was doing."
-    }
-  },
-  "PRAG-01": {
-    code: "PRAG-01",
-    area: "Functional Grammar",
-    title: "Softening Refusals & Delays",
-    rule: "Pair brief acknowledgment with a concrete constraint and a low-friction next step.",
-    mistakeCue: "You gave a blunt 'no' or an evasive brush-off without managing expectations.",
-    payAttentionTo: [
-      "Name the clash or limit plainly.",
-      "Offer an alternative (async notes, another slot, or partial help)."
-    ],
-    example: {
-      trap: "✗ Can't make it. Figure it out.",
-      fix: "✓ I have a clash with client testing, so I cannot join live; I will leave notes in the doc."
-    }
-  },
-  "PRAG-02": {
-    code: "PRAG-02",
-    area: "Functional Grammar",
-    title: "Register Calibration",
-    rule: "Match directness, hedging, and politeness markers to the stakes and relationship.",
-    mistakeCue: "You picked a line that was grammatically valid but sounded demanding, robotic, or off-topic.",
-    payAttentionTo: [
-      "Use 'Not at all' to accept 'Would you mind...?'.",
-      "State the exact issue and preferred fix in service or travel turns."
-    ],
-    example: {
-      trap: "✗ Fix door. I am locked.",
-      fix: "✓ Could you reactivate my room key for me, please?"
-    }
-  },
-  "PRAG-03": {
-    code: "PRAG-03",
-    area: "Functional Grammar",
-    title: "Clear, Polite Requests & Clarifications",
-    rule: "Use 'Could you + base verb' or 'Would you mind + -ing' for requests, and state the concrete fix rather than a fragment.",
-    mistakeCue: "You stacked two prepositions ('with by'), used '-ing' after 'could you', or gave an abrupt command.",
-    payAttentionTo: [
-      "'Would you mind opening...?' -> 'Not at all' means yes, I will.",
-      "Pair a brief apology with one clear next step."
-    ],
-    example: {
-      trap: "✗ Can I pay with by card? / Could you calling a doctor?",
-      fix: "✓ Can I pay by card, please? / Could you call a doctor, please?"
-    }
-  },
-  "SFL-ID-01": {
-    code: "SFL-ID-01",
-    area: "SFL · Ideational",
-    title: "Transitivity: Processes, Participants & Circumstances",
-    rule: "Analyze clauses by experiential role: Participants (actors/carriers), Process types (material, mental, relational, verbal, behavioural, existential), and Circumstances (time, place, manner).",
-    mistakeCue: "You labeled a clause by traditional tense alone without identifying what kind of experience it construes.",
-    payAttentionTo: [
-      "Relational clauses link identity/attributes (be, become, seem); material clauses construe physical action/change.",
-      "Mental clauses involve sensing/cognition (know, prefer, notice); verbal clauses project speech."
-    ],
-    example: {
-      trap: "✗ Treating 'The results seem clear' as a material action.",
-      fix: "✓ Relational attributive: Carrier ('The results') + Process ('seem') + Attribute ('clear')."
-    }
-  },
-  "SFL-IP-01": {
-    code: "SFL-IP-01",
-    area: "SFL · Interpersonal",
-    title: "Mood, Speech Roles & Modality",
-    rule: "Calibrate interpersonal stance through Mood choices (declarative, interrogative, imperative) and modality (probability/usuality modalization; obligation/inclination modulation).",
-    mistakeCue: "You picked a literal form that clashes with speaker/listener status or creates unnecessary friction.",
-    payAttentionTo: [
-      "Check whether the exchange is goods-and-services (offer/command) or information (statement/question).",
-      "Soften directives with modalization/hedging when power distance is high."
-    ],
-    example: {
-      trap: "✗ Send the revised deck now.",
-      fix: "✓ Could you share the revised deck by noon if that works?"
-    }
-  },
-  "SFL-TX-01": {
-    code: "SFL-TX-01",
-    area: "SFL · Textual",
-    title: "Theme, Rheme & Method of Development",
-    rule: "Track the departure point of each clause (Theme) and how it is developed (Rheme) so clauses stay cohesive across a paragraph.",
-    mistakeCue: "You fronted an unrelated detail or broke topic continuity without a textual signpost.",
-    payAttentionTo: [
-      "Unmarked Theme matches default mood (subject in declaratives); marked Theme fronts adjuncts/complements for focus.",
-      "Textual Themes (however, moreover, by contrast) signal logical transitions."
-    ],
-    example: {
-      trap: "✗ Drifting from transit emissions into a clock's accuracy mid-paragraph.",
-      fix: "✓ Keep topical Themes anchored to the thesis or explicitly mark contrast/shift."
-    }
-  }
-};
-/* =====================================================================
-   Batch 2 SFL & Grammar Micro-Lessons (append to lessons.js)
-   ===================================================================== */
-Object.assign(window.LESSON_BANK, {
-  "SFL-ID-04": {
-    code: "SFL-ID-04",
-    area: "SFL · Ideational (Grammatical Metaphor)",
-    title: "Ideational Grammatical Metaphor & Nominalization",
-    rule: "Unpack dense noun phrases into congruent clause roles (Actor + Process) when checking logic, and re-pack them deliberately for academic conciseness.",
-    mistakeCue: "You kept a nominalized headline ('budget reduction') as a vague noun instead of verifying who cut what or whether the verb still agrees.",
-    payAttentionTo: [
-      "Check whether nominalization hides causality ('the implementation of X' omits who implemented X).",
-      "Watch verb agreement when a gerund or deverbal noun heads the clause."
-    ],
-    example: {
-      trap: "✗ The rapid expansion of urban campuses have caused parking shortages.",
-      fix: "✓ The rapid expansion of urban campuses has caused parking shortages. (Or: Expanding urban campuses strained parking.)"
-    }
-  },
-  "SFL-ID-05": {
-    code: "SFL-ID-05",
-    area: "SFL · Ideational (Agency & Voice)",
-    title: "Agentless Passives & Rhetorical Responsibility",
-    rule: "Distinguish foregrounded Medium/Goal clauses (passive without 'by') from explicit Agentive clauses when evaluating scientific or policy claims.",
-    mistakeCue: "You treated an agentless passive ('errors were observed') as proof of a neutral, faultless process when responsibility was actually omitted.",
-    payAttentionTo: [
-      "Use agentless passive when the process or result is New information.",
-      "Restore the Agent ('by + NP') when accountability or method contrast matters."
-    ],
-    example: {
-      trap: "✗ Mistakes were made in the dataset. (Leaves methodology unexamined.)",
-      fix: "✓ Two annotators misclassified edge cases under the unrevised rubric."
-    }
-  },
-  "SFL-IP-03": {
-    code: "SFL-IP-03",
-    area: "SFL · Interpersonal (Speech Functions)",
-    title: "Offers, Commands, Statements & Questions",
-    rule: "Match grammatical Mood to the speech function—and use polite congruence shifts (interrogative/modalized declaratives) rather than bare imperatives in high-stakes turns.",
-    mistakeCue: "You gave a blunt imperative to a supervisor or client, or answered a confirmation check with a mismatching auxiliary.",
-    payAttentionTo: [
-      "Goods-and-services (offer/command) often shifts to 'Could you...' or 'Would you mind...'.",
-      "Information exchanges (statement/question) match polarity tags and auxiliaries ('Did you...?' → 'Yes, I did.')."
-    ],
-    example: {
-      trap: "✗ Send me the revised invoice before noon.",
-      fix: "✓ Could you send over the revised invoice before noon if that's feasible?"
-    }
-  },
-  "SFL-IP-04": {
-    code: "SFL-IP-04",
-    area: "SFL · Interpersonal (Polarity & Tags)",
-    title: "Modal Polarity, Negation Scope & Tag Questions",
-    rule: "Place negation on the clause/modal that carries the scope—and invert polarity cleanly in tag questions and negative replies.",
-    mistakeCue: "You stacked double negatives or misread 'Do you mind...?' / 'Isn't it...?' in short answers.",
-    payAttentionTo: [
-      "With 'think/believe/expect', English normally negates the matrix verb ('I don't think it will rain').",
-      "Negative/restrictive openers ('hardly', 'rarely') take positive tags."
-    ],
-    example: {
-      trap: "✗ I think it won't not work.",
-      fix: "✓ I don't think the patch will hold under peak load."
-    }
-  },
-  "SFL-TX-03": {
-    code: "SFL-TX-03",
-    area: "SFL · Textual (Cohesion)",
-    title: "Substitution, Ellipsis & Lexical Chains",
-    rule: "Use 'one/ones', 'do so', or clean ellipsis to avoid repetition—only when the omitted element is unambiguously recoverable from the prior clause.",
-    mistakeCue: "You dropped the head noun or verb auxiliary when two different antecedents were active.",
-    payAttentionTo: [
-      "Use 'so/not' after 'hope/suppose/think' for clausal substitution.",
-      "Keep lexical chains consistent (synonyms, meronyms, superordinates) across sentences."
-    ],
-    example: {
-      trap: "✗ I ordered the blue mug and the green, and they said no.",
-      fix: "✓ I ordered the blue mug and the green one, and the shop was out of both."
-    }
-  },
-  "SFL-TX-04": {
-    code: "SFL-TX-04",
-    area: "SFL · Textual (Thematic Progression)",
-    title: "Zig-Zag, Constant & Split Theme Patterns",
-    rule: "Build paragraph flow by chaining Rheme → Theme (zig-zag), repeating a stable Theme (constant), or unpacking a plural Rheme into separate Themes (split).",
-    mistakeCue: "Every sentence started with a brand-new, unanchored noun phrase, forcing the reader to rebuild the link.",
-    payAttentionTo: [
-      "Zig-zag works best for cause-and-effect explanations.",
-      "Constant Theme works well for profiles, specs, or side-by-side comparisons."
-    ],
-    example: {
-      trap: "✗ Spaced reviews aid recall. Cafés sell espresso. Flashcards have backs.",
-      fix: "✓ Spaced reviews aid recall. Such intervals catch forgetting right before the curve flattens."
-    }
-  },
-  "G-01": {
-    code: "G-01",
-    area: "Sentence Boundaries",
-    title: "Comma Splices & Run-On Clauses",
-    rule: "Join two independent clauses with a semicolon, a period, or a coordinating conjunction + comma—never a comma alone.",
-    mistakeCue: "You stitched two full sentences together with only a comma or 'however' between commas.",
-    payAttentionTo: [
-      "Conjunctive adverbs ('however', 'therefore') need a semicolon/period before them or a new sentence.",
-      "Subordinators ('although', 'because') turn one clause into a dependent opener."
-    ],
-    example: {
-      trap: "✗ The server timed out, we retried the upload.",
-      fix: "✓ The server timed out; therefore, we retried the upload."
-    }
+    code: "T-06", area: "Tenses", title: "Future Time Clauses",
+    rule: "Use Present Simple (not will) inside time clauses starting with when, before, after, until, as soon as.",
+    mistakeCue: "You repeated will inside the subordinate time clause.",
+    payAttentionTo: ["Will goes in the main clause only.", "Inside when/before/after/by the time → Present Simple.", "Same rule for if (first conditional)."],
+    example: { trap: "✗ By the time the seminar will begin, we will be ready.", fix: "✓ By the time the seminar begins, we will be ready.", why: "The time clause uses Present Simple." }
   },
   "T-07": {
-    code: "T-07",
-    area: "Tenses & Reported Speech",
-    title: "Backshift & Still-True Exceptions",
-    rule: "Backshift tenses after a past reporting verb ('said', 'asked') in indirect speech—unless reporting a general truth or an unchanged current fact.",
-    mistakeCue: "You kept direct-speech 'will/can/have' after a past reporting verb without a valid 'still-true' reason.",
-    payAttentionTo: [
-      "Direct 'will' → 'would'; 'can' → 'could'; 'Present Perfect' → 'Past Perfect'.",
-      "Keep embedded word order (subject before verb) after backshifting."
-    ],
-    example: {
-      trap: "✗ He told me he has finished the draft yesterday.",
-      fix: "✓ He told me he had finished the draft the previous afternoon."
-    }
+    code: "T-07", area: "Tenses", title: "Backshift & Still-True Exceptions",
+    rule: "Backshift tenses after a past reporting verb (said, asked) unless stating a general truth.",
+    mistakeCue: "You kept will/can/have after a past reporting verb without a valid still-true reason.",
+    payAttentionTo: ["will → would, can → could, Present Perfect → Past Perfect.", "Keep statement word order inside the reported clause.", "General truths stay in Present Simple."],
+    example: { trap: "✗ He told me he has finished the draft yesterday.", fix: "✓ He told me he had finished the draft the previous afternoon.", why: "Past reporting verb triggers backshift." }
+  },
+  "A-01": {
+    code: "A-01", area: "Agreement", title: "Intervention Phrases",
+    rule: "The verb agrees with the head noun, not a noun inside a prepositional phrase.",
+    mistakeCue: "You matched the verb to the noun closest to it after of / with / along with.",
+    payAttentionTo: ["Cross out the phrase between the subject and the verb.", "Head noun = the word before of/along with.", "The list of names is long — head noun is list."],
+    example: { trap: "✗ The list of names are long.", fix: "✓ The list of names is long.", why: "The subject is list, not names." }
+  },
+  "A-02": {
+    code: "A-02", area: "Agreement", title: "A Number vs. The Number",
+    rule: "'A number of' = several → plural verb. 'The number of' = the count → singular verb.",
+    mistakeCue: "You swapped the two idioms because both include a plural noun.",
+    payAttentionTo: ["A number of students are absent (several).", "The number of students is rising (the count).", "Swap 'a' for 'the' and the verb changes."],
+    example: { trap: "✗ The number of applicants are rising.", fix: "✓ The number of applicants is rising.", why: "The number of = the count → singular." }
+  },
+  "A-03": {
+    code: "A-03", area: "Agreement", title: "Uncountables, 'Each' & Connectors",
+    rule: "Uncountables (news, information, advice) and each/every are singular. Never use although + but together.",
+    mistakeCue: "You matched the verb to a plural-looking noun (news) or doubled the contrast marker.",
+    payAttentionTo: ["news / information / advice → singular verb.", "Each / every / neither → singular verb.", "although OR but — never both."],
+    example: { trap: "✗ Although he was tired, but he finished. / The news are surprising.", fix: "✓ Although he was tired, he finished. / The news is surprising.", why: "One contrast marker; news is singular." }
+  },
+  "F-01": {
+    code: "F-01", area: "Word Forms", title: "Linking Verbs + Adjectives",
+    rule: "Use an adjective—not an adverb—after linking verbs (sound, feel, smell, taste, seem, be).",
+    mistakeCue: "You added -ly because the verb looked like an action.",
+    payAttentionTo: ["If you can replace the verb with 'is', use an adjective.", "Adverbs describe how an action happens (speak clearly).", "Linking verbs: be, seem, feel, look, sound, smell, taste."],
+    example: { trap: "✗ The plan sounds differently now.", fix: "✓ The plan sounds fair.", why: "Sound is a linking verb here → adjective." }
+  },
+  "F-02": {
+    code: "F-02", area: "Word Forms", title: "Word-Family Slot Clues",
+    rule: "Match suffix (-tion, -ity, -ment, -ive, -ly, -ise) to the grammatical slot around the blank.",
+    mistakeCue: "You picked a familiar root word without checking articles, prepositions, or modals.",
+    payAttentionTo: ["a / the / of → noun slot.", "to / will / must → base verb.", "very / quite → adjective or adverb.", "How the action happens → adverb."],
+    example: { trap: "✗ Lack of consistent slows down revision.", fix: "✓ Lack of consistency slows down revision.", why: "After 'of' → noun slot → consistency." }
+  },
+  "M-01": {
+    code: "M-01", area: "Modals & Mood", title: "Mandative Subjunctive",
+    rule: "Use the base verb after formal demand/recommendation clauses (essential that, recommend that, demand that).",
+    mistakeCue: "You added -s in third person singular or used was/is inside the demand clause.",
+    payAttentionTo: ["Trigger verbs: insist, demand, recommend, suggest, require.", "Trigger adjectives: essential, vital, necessary, important.", "Verb stays base form regardless of subject."],
+    example: { trap: "✗ The tutor insists he arrives early.", fix: "✓ The tutor insists that he arrive early.", why: "Subjunctive uses base verb: arrive, not arrives." }
+  },
+  "M-02": {
+    code: "M-02", area: "Modifiers", title: "Dangling & Misplaced Modifiers",
+    rule: "A modifier must sit next to the word it describes. If a sentence opens with an -ing or -ed phrase, the subject of the main clause must be the one doing or receiving that action.",
+    mistakeCue: "The opening phrase describes one thing, but the subject of the main clause is a different thing — so it sounds like the bell was running down the street.",
+    payAttentionTo: ["After 'Running down the street,' the very next noun must be the runner.", "Place adverbs (nearly, only, just) right before the word they limit.", "Move a misplaced modifier next to the noun it describes."],
+    example: { trap: "✗ Running down the street, the school bell rang.", fix: "✓ Running down the street, the boy heard the school bell ring.", why: "The boy is the one running, not the bell." }
+  },
+  "I-01": {
+    code: "I-01", area: "Inversion", title: "Negative Fronting & Inversion",
+    rule: "Invert auxiliary and subject when a negative or restrictive adverb opens the sentence.",
+    mistakeCue: "You kept normal statement order (subject + verb) after fronting rarely, never, hardly, scarcely, no sooner, not only.",
+    payAttentionTo: ["Auxiliary + subject + verb: Rarely have I seen...", "Use did/does/do when there is no existing auxiliary.", "Not until 1928 was penicillin discovered."],
+    example: { trap: "✗ Rarely I have seen this.", fix: "✓ Rarely have I seen this.", why: "Negative adverb at start → invert auxiliary and subject." }
+  },
+  "C-01": {
+    code: "C-01", area: "Conditionals", title: "Mixed Conditionals",
+    rule: "Align the if-clause and the result clause to the correct timeline: past fact = had + V3; present state = were/had; consequence now = would + V1; consequence then = would have + V3.",
+    mistakeCue: "You mismatched the time reference between the condition and the result.",
+    payAttentionTo: ["Past condition + present result: If I had studied, I would know.", "Present condition + past result: If I were taller, I could have reached it.", "Never put 'would' inside the if-clause."],
+    example: { trap: "✗ If I would know, I would tell you.", fix: "✓ If I knew, I would tell you.", why: "No 'would' in the if-clause." }
+  },
+  "P-01": {
+    code: "P-01", area: "Sentence Structure", title: "Parallelism in Lists & Pairs",
+    rule: "Match grammatical forms across items joined by and, or, but, or correlative pairs (not only... but also, both... and).",
+    mistakeCue: "You mixed a noun, a gerund (-ing), or an infinitive (to + verb) in the same list.",
+    payAttentionTo: ["Check the word right after each connector.", "All items must be the same shape: all nouns, all -ing, all infinitives.", "Balance both sides of not only X but also Y."],
+    example: { trap: "✗ He enjoys reading, writing, and to paint.", fix: "✓ He enjoys reading, writing, and painting.", why: "All items are -ing forms." }
+  },
+  "P-02": {
+    code: "P-02", area: "Punctuation", title: "Comma Splices & Run-On Clauses",
+    rule: "Two independent clauses cannot be joined by a comma alone. Use a coordinating conjunction + comma, a semicolon, or a period.",
+    mistakeCue: "You joined two full sentences with just a comma (or with a comma + however), creating a comma splice.",
+    payAttentionTo: ["Before however / therefore / nevertheless → use a semicolon or a period.", "Before but / so / and / yet → a comma is fine.", "Look for two complete subject-verb ideas separated only by a comma."],
+    example: { trap: "✗ I wanted to go, however I fell asleep.", fix: "✓ I wanted to go; however, I fell asleep.", why: "A semicolon before the conjunctive adverb fixes the splice." }
+  },
+  "P-03": {
+    code: "P-03", area: "Punctuation", title: "Semicolons vs. Commas in Lists",
+    rule: "Use commas for simple lists. Use semicolons only when list items themselves contain commas, or before conjunctive adverbs joining independent clauses.",
+    mistakeCue: "You put a semicolon in a plain list, or used a comma where a semicolon was needed before however / therefore.",
+    payAttentionTo: ["Simple list: eggs, flour, milk, and sugar — commas only.", "Complex list: Monday, May 5; Tuesday, May 6; and Wednesday, May 7 — semicolons.", "Semicolon + adverb + comma: It was cold; therefore, we stayed inside."],
+    example: { trap: "✗ The recipe calls for eggs, flour, milk; and sugar.", fix: "✓ The recipe calls for eggs, flour, milk, and sugar.", why: "A simple list needs only commas." }
+  },
+  "P-04": {
+    code: "P-04", area: "Punctuation", title: "Colons Before Lists & Quotations",
+    rule: "Use a colon after a complete clause to introduce a list, explanation, or formal quotation.",
+    mistakeCue: "You used a comma or semicolon before a list instead of a colon, or placed a colon after an incomplete clause.",
+    payAttentionTo: ["The words before the colon must form a complete sentence.", "Do not use a colon after include, such as, or for example.", "A colon can replace a comma before a formal quotation."],
+    example: { trap: "✗ She bought three things at the market, cheese, bread, and apples.", fix: "✓ She bought three things at the market: cheese, bread, and apples.", why: "A complete clause before a list → colon." }
+  },
+  "P-05": {
+    code: "P-05", area: "Punctuation", title: "Quotation Marks & Dialogue Punctuation",
+    rule: "In American English, periods and commas always go inside the closing quotation mark. Question marks and exclamation marks go inside if they belong to the quote, outside if they belong to the whole sentence.",
+    mistakeCue: "You put the comma or period outside the quote, or put a question mark outside when the quote itself is the question.",
+    payAttentionTo: ["Comma/period inside: \"I'm leaving,\" she said.", "Question mark inside if the quote is the question: He asked, \"Does anyone want soda?\"", "Question mark outside if the whole sentence is a question: Did she say, \"I'm leaving\"?", "Use single quotes for a quotation inside a quotation."],
+    example: { trap: "✗ Mark asked, \"Does anyone want soda\"?", fix: "✓ Mark asked, \"Does anyone want soda?\"", why: "The question belongs to the quote → mark goes inside." }
+  },
+  "V-01": {
+    code: "V-01", area: "Voice & Participles", title: "Active vs. Passive Participles",
+    rule: "Use -ing for what causes a feeling or does the action; use -ed / V3 for what receives it or in passive clauses.",
+    mistakeCue: "You wrote a base verb after was/were, or swapped -ing and -ed adjectives.",
+    payAttentionTo: ["Ask: does the subject do the action or receive it?", "After modals (must, should), passive takes be + V3.", "The report was boring (it causes boredom). The reader was bored (they experience it)."],
+    example: { trap: "✗ The temple was build centuries ago.", fix: "✓ The temple was built centuries ago.", why: "Passive requires the past participle." }
+  },
+  "R-01": {
+    code: "R-01", area: "Clauses", title: "Relative Pronouns & Double Subjects",
+    rule: "Use whose for possession, where (or in which) for places, and never repeat the subject pronoun after who/which.",
+    mistakeCue: "You added she/he/it right after a relative pronoun, or used which for a location.",
+    payAttentionTo: ["Delete any extra pronoun before the main verb.", "Use commas with non-defining clauses (which, not that).", "The city where I was born — not which."],
+    example: { trap: "✗ Marie Curie, who she won two prizes, ...", fix: "✓ Marie Curie, who won two prizes, ...", why: "Remove the redundant subject 'she'." }
+  },
+  "Q-01": {
+    code: "Q-01", area: "Word Order", title: "Embedded & Reported Questions",
+    rule: "Keep normal statement order (subject + verb) inside indirect questions. Do not invert to do/did/was + subject.",
+    mistakeCue: "You kept direct-question inversion after knows where, asked what, or can tell me.",
+    payAttentionTo: ["Lead-ins: No one knows..., She asked me..., Tell me...", "Drop auxiliary do/does/did unless emphatic.", "She asked me what I was doing — not what was I doing."],
+    example: { trap: "✗ She asked me what was I doing.", fix: "✓ She asked me what I was doing.", why: "Embedded question keeps statement order." }
+  },
+  "PRAG-01": {
+    code: "PRAG-01", area: "Functional Grammar", title: "Softening Refusals & Delays",
+    rule: "Pair brief acknowledgment with a concrete constraint and a low-friction next step.",
+    mistakeCue: "You gave a blunt no or an evasive brush-off without managing expectations.",
+    payAttentionTo: ["Name the clash or limit plainly.", "Offer an alternative: async notes, another slot, partial help.", "Never leave the other person without a next step."],
+    example: { trap: "✗ Can't make it. Figure it out.", fix: "✓ I have a client clash, so I can't join live; I'll leave notes in the doc.", why: "Acknowledges + constrains + offers a path forward." }
+  },
+  "PRAG-02": {
+    code: "PRAG-02", area: "Functional Grammar", title: "Register Calibration",
+    rule: "Match directness, hedging, and politeness markers to the stakes and relationship.",
+    mistakeCue: "You picked a line that was grammatically valid but sounded demanding, robotic, or off-topic.",
+    payAttentionTo: ["Use Not at all to accept Would you mind...?", "State the exact issue and preferred fix in service or travel turns.", "Soften imperatives with could you / would you mind."],
+    example: { trap: "✗ Fix door. I am locked.", fix: "✓ Could you reactivate my room key, please?", why: "Polite request instead of a bare command." }
+  },
+  "PRAG-03": {
+    code: "PRAG-03", area: "Functional Grammar", title: "Clear, Polite Requests & Clarifications",
+    rule: "Use Could you + base verb or Would you mind + -ing for requests. State the concrete fix, not a fragment.",
+    mistakeCue: "You stacked two prepositions (with by), used -ing after could you, or gave an abrupt command.",
+    payAttentionTo: ["Could you call a doctor? — base verb.", "Would you mind opening...? → Not at all = yes, I will.", "Pair a brief apology with one clear next step."],
+    example: { trap: "✗ Can I pay with by card?", fix: "✓ Can I pay by card, please?", why: "Use one preposition: pay by card." }
+  },
+  "SFL-ID-01": {
+    code: "SFL-ID-01", area: "SFL · Ideational", title: "Transitivity: Processes, Participants & Circumstances",
+    rule: "Analyze clauses by experiential role: Participants, Process types (material, mental, relational, verbal, behavioural, existential), and Circumstances (time, place, manner).",
+    mistakeCue: "You labeled a clause by tense alone without identifying what kind of experience it construes.",
+    payAttentionTo: ["Relational clauses link identity/attributes (be, become, seem).", "Material clauses construe physical action/change.", "Mental clauses involve sensing (know, prefer, notice)."],
+    example: { trap: "✗ Treating 'The results seem clear' as a material action.", fix: "✓ Relational attributive: Carrier (The results) + Process (seem) + Attribute (clear).", why: "Seem is a relational process, not action." }
+  },
+  "SFL-IP-01": {
+    code: "SFL-IP-01", area: "SFL · Interpersonal", title: "Mood, Speech Roles & Modality",
+    rule: "Calibrate interpersonal stance through Mood choices and modality (probability/usuality vs. obligation/inclination).",
+    mistakeCue: "You picked a literal form that clashes with speaker/listener status or creates unnecessary friction.",
+    payAttentionTo: ["Goods-and-services (offer/command) vs. information (statement/question).", "Soften directives with modalization or hedging when power distance is high.", "Check who has authority to command."],
+    example: { trap: "✗ Send the revised deck now.", fix: "✓ Could you share the revised deck by noon if that works?", why: "High-stakes turn → modalized interrogative." }
+  },
+  "SFL-TX-01": {
+    code: "SFL-TX-01", area: "SFL · Textual", title: "Theme, Rheme & Method of Development",
+    rule: "Track the departure point of each clause (Theme) and how it develops (Rheme) so clauses stay cohesive.",
+    mistakeCue: "You fronted an unrelated detail or broke topic continuity without a textual signpost.",
+    payAttentionTo: ["Unmarked Theme = subject of declarative.", "Marked Theme = fronted adjunct or complement.", "Textual Themes (however, moreover, by contrast) signal transitions."],
+    example: { trap: "✗ Drifting from transit emissions to a clock's accuracy mid-paragraph.", fix: "✓ Keep topical Themes anchored to the thesis or mark the shift explicitly.", why: "Cohesion breaks without a linking Theme." }
+  },
+  "SFL-ID-04": {
+    code: "SFL-ID-04", area: "SFL · Ideational", title: "Grammatical Metaphor & Nominalization",
+    rule: "Unpack dense noun phrases into congruent clause roles (Actor + Process) when checking logic; re-pack them deliberately for academic conciseness.",
+    mistakeCue: "You kept a nominalized headline (budget reduction) vague instead of verifying who did what or whether the verb still agrees.",
+    payAttentionTo: ["Nominalization can hide causality.", "Watch verb agreement when a deverbal noun heads the clause.", "Expansion of X have caused — expansion is singular."],
+    example: { trap: "✗ The rapid expansion of urban campuses have caused shortages.", fix: "✓ The rapid expansion of urban campuses has caused shortages.", why: "Head noun expansion is singular." }
+  },
+  "SFL-ID-05": {
+    code: "SFL-ID-05", area: "SFL · Ideational", title: "Agentless Passives & Rhetorical Responsibility",
+    rule: "Distinguish foregrounded Medium/Goal clauses (passive without by) from explicit Agentive clauses when evaluating claims.",
+    mistakeCue: "You treated an agentless passive (errors were observed) as proof of a neutral process when responsibility was omitted.",
+    payAttentionTo: ["Use agentless passive when the process or result is new information.", "Restore the Agent (by + NP) when accountability matters.", "Ask: who actually did this?"],
+    example: { trap: "✗ Mistakes were made in the dataset.", fix: "✓ Two annotators misclassified edge cases under the unrevised rubric.", why: "Naming the agent reveals accountability." }
+  },
+  "SFL-IP-03": {
+    code: "SFL-IP-03", area: "SFL · Interpersonal", title: "Offers, Commands, Statements & Questions",
+    rule: "Match grammatical Mood to the speech function; use polite congruence shifts in high-stakes turns.",
+    mistakeCue: "You gave a blunt imperative to a supervisor or client, or answered a confirmation check with the wrong auxiliary.",
+    payAttentionTo: ["Goods-and-services often shifts to Could you... or Would you mind...", "Information exchanges match polarity tags and auxiliaries.", "Did you...? → Yes, I did — not Yes, I am."],
+    example: { trap: "✗ Send me the revised invoice before noon.", fix: "✓ Could you send over the revised invoice before noon?", why: "Interrogative + modal softens the directive." }
+  },
+  "SFL-IP-04": {
+    code: "SFL-IP-04", area: "SFL · Interpersonal", title: "Modal Polarity, Negation Scope & Tag Questions",
+    rule: "Place negation on the clause or modal that carries the scope; invert polarity cleanly in tags and short answers.",
+    mistakeCue: "You stacked double negatives or misread Do you mind...? in short answers.",
+    payAttentionTo: ["With think/believe/expect, negate the matrix verb: I don't think it will rain.", "Negative openers (hardly, rarely) take positive tags.", "Do you mind...? → No = it's fine."],
+    example: { trap: "✗ I think it won't not work.", fix: "✓ I don't think the patch will hold.", why: "Negate the matrix verb, not the complement." }
+  },
+  "SFL-TX-03": {
+    code: "SFL-TX-03", area: "SFL · Textual", title: "Substitution, Ellipsis & Lexical Chains",
+    rule: "Use one/ones, do so, or clean ellipsis to avoid repetition—only when the omitted element is unambiguously recoverable.",
+    mistakeCue: "You dropped the head noun or verb auxiliary when two different antecedents were active.",
+    payAttentionTo: ["Use so/not after hope/suppose/think.", "Keep lexical chains consistent across sentences.", "Check that one/ones points to a clear antecedent."],
+    example: { trap: "✗ I ordered the blue mug and the green, and they said no.", fix: "✓ I ordered the blue mug and the green one, and the shop was out of both.", why: "one substitutes cleanly for mug." }
+  },
+  "SFL-TX-04": {
+    code: "SFL-TX-04", area: "SFL · Textual", title: "Zig-Zag, Constant & Split Theme Patterns",
+    rule: "Build paragraph flow by chaining Rheme → Theme (zig-zag), repeating a stable Theme (constant), or unpacking a plural Rheme into separate Themes (split).",
+    mistakeCue: "Every sentence started with a brand-new noun phrase, forcing the reader to rebuild the link.",
+    payAttentionTo: ["Zig-zag for cause and effect.", "Constant Theme for profiles or comparisons.", "Split for unpacking a plural claim."],
+    example: { trap: "✗ Spaced reviews aid recall. Cafés sell espresso. Flashcards have backs.", fix: "✓ Spaced reviews aid recall. Such intervals catch forgetting right before the curve flattens.", why: "Rheme becomes the next Theme." }
+  },
+  "G-01": {
+    code: "G-01", area: "Sentence Boundaries", title: "Comma Splices & Run-On Clauses",
+    rule: "Join two independent clauses with a semicolon, a period, or a coordinating conjunction + comma—never a comma alone.",
+    mistakeCue: "You stitched two full sentences together with only a comma or with however between commas.",
+    payAttentionTo: ["Conjunctive adverbs need a semicolon or period before them.", "Subordinators (although, because) make one clause dependent.", "Two independent clauses need a real connector."],
+    example: { trap: "✗ The server timed out, we retried the upload.", fix: "✓ The server timed out; therefore, we retried the upload.", why: "Semicolon + conjunctive adverb." }
   }
-});
+};
