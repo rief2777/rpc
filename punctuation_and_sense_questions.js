@@ -18,7 +18,7 @@
     { prompt: "Mark asked, (A) “Does anyone (B) want more (C) soda”? (D)", sub: "Which part is wrong?", answer: "soda”?", options: ["“Does anyone", "want more", "soda”?"], why: "When the quote itself is a question, the question mark goes inside the quotation marks: 'soda?'", level: "B1-B2" },
     { prompt: "It was cold, (A) therefore (B) we stayed (C) inside (D) all day.", sub: "Which part is wrong?", answer: "therefore", options: ["It was cold,", "therefore", "inside"], why: "A comma splice. Use a semicolon: 'It was cold; therefore, we stayed inside.'", level: "B1-B2" },
     { prompt: "(A) Who's notebook (B) is this (C) lying (D) on the desk?", sub: "Which part is wrong?", answer: "Who's notebook", options: ["Who's notebook", "is this", "lying"], why: "Use 'Whose' (possessive) instead of 'Who's' (who is).", level: "B1-B2" },
-    { prompt: "(A) The books' pages (B) were scattered (C) across the floor (D) after the storm.", sub: "Which part is wrong?", answer: "across the floor", options: ["The books' pages", "were scattered", "across the floor"], why: "Distractor — this sentence is actually correct; 'books' plural possessive takes just an apostrophe. (Replace with a genuine error or remove.)", level: "C1-C2" },
+    { prompt: "She wanted to visit Rome, (A) Paris, and (B) to see (C) the Eiffel Tower (D) in France.", sub: "Which part is wrong?", answer: "to see", options: ["Paris, and", "to see", "in France"], why: "Faulty parallelism in the list: 'Rome, Paris' are nouns, so use 'the Eiffel Tower' or 'seeing the Eiffel Tower' instead of 'to see'.", level: "B1-B2" },
 
     // --- Misplaced & Dangling Modifiers (B1-B2 / C1-C2) ---
     { prompt: "Running down the street, (A) the school bell (B) rang (C) loudly (D) in the wind.", sub: "Which part is wrong?", answer: "the school bell", options: ["Running down the street,", "the school bell", "loudly"], why: "Dangling modifier: the school bell wasn't running down the street. Name the person/thing that was.", level: "B1-B2" },
@@ -37,11 +37,7 @@
     { prompt: "(A) Each of the students (B) have (C) a printed (D) handout.", sub: "Which part is wrong?", answer: "have", options: ["Each of the students", "have", "a printed"], why: "'Each' is singular, so use 'has'.", level: "B1-B2" },
     { prompt: "(A) The number of applicants (B) are (C) rising (D) sharply this year.", sub: "Which part is wrong?", answer: "are", options: ["The number of applicants", "are", "rising"], why: "'The number of' takes a singular verb: 'is'.", level: "B1-B2" },
     { prompt: "(A) A number of students (B) is (C) absent (D) today.", sub: "Which part is wrong?", answer: "is", options: ["A number of students", "is", "absent"], why: "'A number of' means 'several' and takes a plural verb: 'are'.", level: "B1-B2" },
-    { prompt: "(A) The list of approved courses (B) are (C) online (D) today.", sub: "Which part is wrong?", answer: "are", options: ["The list of approved courses", "are", "online"], why: "The head noun is 'list' (singular), so use 'is'.", level: "B1-B2" },
-
-    // --- Quotation Marks (B1-B2 / C1-C2) ---
-    { prompt: "(A) “I'm going on vacation next week,” (B) said Tanya (C) packing her (D) bags.", sub: "Which part is wrong?", answer: "said Tanya", options: ["“I'm going on vacation next week,”", "said Tanya", "packing her"], why: "Actually correct — the comma is inside the closing quote. Distractor item.", level: "B1-B2" },
-    { prompt: "Melissa screamed “Help!” (A) when her bicycle's (B) rain-soaked (C) brakes (D) unexpectedly failed.", sub: "Which part is wrong?", answer: "“Help!”", options: ["“Help!”", "rain-soaked", "unexpectedly failed"], why: "Correct: the exclamation mark goes inside the quote when it belongs to the quoted word.", level: "C1-C2" }
+    { prompt: "(A) The list of approved courses (B) are (C) online (D) today.", sub: "Which part is wrong?", answer: "are", options: ["The list of approved courses", "are", "online"], why: "The head noun is 'list' (singular), so use 'is'.", level: "B1-B2" }
   ];
 
   /* =========================================================
