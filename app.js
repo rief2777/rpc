@@ -114,16 +114,51 @@ function sfx(kind) {
   try {
     audioCtx = audioCtx || new AudioContext();
     audioCtx.resume();
-    const tone = (f, start, len, type) => {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + start;
+    const now = audioCtx.currentTime;
+
+    const tone = (f, start, len, type, vol = 0.1) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = now + start;
       o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(0.1, t);
+      g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + len);
       o.connect(g).connect(audioCtx.destination);
       o.start(t); o.stop(t + len);
     };
+
+    const boom = () => {
+      // Low boom + noise burst for bomb explosion
+      const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
+      o1.type = "sine";
+      o1.frequency.setValueAtTime(90, now);
+      o1.frequency.exponentialRampToValueAtTime(25, now + 0.7);
+      g1.gain.setValueAtTime(0.45, now);
+      g1.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      o1.connect(g1).connect(audioCtx.destination);
+      o1.start(now); o1.stop(now + 0.8);
+
+      // Noise layer
+      const bufferSize = audioCtx.sampleRate * 0.5;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+      const noise = audioCtx.createBufferSource();
+      const noiseGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(600, now);
+      filter.frequency.exponentialRampToValueAtTime(80, now + 0.5);
+      noise.buffer = buffer;
+      noiseGain.gain.setValueAtTime(0.35, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      noise.connect(filter).connect(noiseGain).connect(audioCtx.destination);
+      noise.start(now);
+    };
+
     if (kind === "good") { tone(660, 0, 0.12, "sine"); tone(990, 0.09, 0.18, "sine"); }
     else if (kind === "bad") { tone(170, 0, 0.25, "sawtooth"); }
+    else if (kind === "tick") { tone(880, 0, 0.04, "square", 0.06); }
+    else if (kind === "defuse") { tone(520, 0, 0.08, "triangle", 0.12); tone(780, 0.07, 0.12, "triangle", 0.12); }
+    else if (kind === "explode") { boom(); }
     else { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, "triangle")); }
   } catch (e) {}
 }
@@ -555,6 +590,7 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       left--;
       const tEl = stage.querySelector("[data-timer]");
       if (tEl) tEl.textContent = fmtTime(Math.max(0, left));
+      if (left <= 5 && left > 0) sfx("tick");
       if (left <= 0) {
         hearts--; breakStreak();
         if (currentQ) { missed.push(currentQ); addToVault(currentQ); }
@@ -979,12 +1015,13 @@ function runBombParty() {
         tEl.textContent = fmtTime(Math.max(0, timeLeft));
         if (timeLeft <= 5) tEl.style.color = "var(--bad)";
       }
+      if (timeLeft <= 5 && timeLeft > 0) sfx("tick");
       if (timeLeft <= 0) {
         clearInterval(timer);
         hearts--;
         streak = 0;
         breakStreak();
-        sfx("bad");
+        sfx("explode");
         if (hearts <= 0) { finishBomb(); return; }
         toast = "💥 Time's up! Lost a heart.";
         currentCombo = null;
@@ -995,7 +1032,7 @@ function runBombParty() {
 
   const finishBomb = () => {
     clearInterval(timer); clearTimers();
-    sfx("stamp");
+    sfx("explode");
     stage.innerHTML = "";
     el("p", "💥 Boom! Out of hearts.", "big", stage);
     el("p", `Survived ${score} correct · Best streak ${bestStreak}`, "muted", stage);
@@ -1067,7 +1104,7 @@ function runBombParty() {
       streak++;
       if (streak > bestStreak) bestStreak = streak;
       awardXP(5);
-      sfx("good");
+      sfx("defuse");
       currentCombo = null;
       clearInterval(timer);
       draw();
@@ -1079,7 +1116,7 @@ function runBombParty() {
       hearts--;
       streak = 0;
       breakStreak();
-      sfx("bad");
+      sfx("explode");
       currentCombo = null;
       clearInterval(timer);
       if (hearts <= 0) finishBomb();
