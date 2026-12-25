@@ -4541,45 +4541,51 @@ window.GAME_DATA.evidenceHunterCAT = [
   { id: "EH-11", topic: "Science", difficulty: 2.35, languageNote: "C1 · Confounding variables.", sentences: ["Observational data linked dog ownership with lower one-year hospital readmission rates.", "In the underlying cohort, however, dog owners averaged twelve years younger and walked daily.", "Standardized discharge instructions were identical across both groups."], prompt: "What precludes treating pet ownership as an independent clinical intervention?", options: ["Baseline age and mobility disparities likely confound the observed association", "Discharge protocols varied substantially by hospital ward", "Readmission metrics bear no relation to post-acute recovery"], correctOptionIndex: 0, proofIndex: 1, receipt: "Age and activity differences confound the link between dog ownership and readmission." },
   { id: "EH-12", topic: "Economics", difficulty: 2.5, languageNote: "C1 · Margin trade-off.", sentences: ["Following the elimination of baggage fees, the regional carrier’s passenger volume surged 22%.", "Yet ancillary revenue contracted while fuel-hedging losses widened over the same quarter.", "Consequently, the carrier’s operating margin remained slightly negative."], prompt: "Why did robust passenger growth fail to yield a profitable quarter?", options: ["Eroding ancillary fees and fuel-hedging losses offset the incremental volume", "Eliminating baggage fees drove a 22% contraction in passenger demand", "The carrier suspended operations across its regional network"], correctOptionIndex: 0, proofIndex: 1, receipt: "Lower ancillary revenue plus hedging losses outweighed higher traffic." }
 ];
-// Nouns & nominalization slots
-  { prompt: "The ___ of the proposal took three weeks.", sub: "Choose the right form.", answer: "approval", options: ["approval", "approve", "approved"], why: "After 'The' and before 'of', use the noun 'approval'." },
-  { prompt: "Clear ___ prevents costly misunderstandings.", sub: "Choose the right form.", answer: "communication", options: ["communication", "communicate", "communicative"], why: "An adjective ('Clear') modifies a noun subject." },
-  { prompt: "Her ___ to detail stood out in the audit.", sub: "Choose the right form.", answer: "attention", options: ["attention", "attend", "attentive"], why: "Possessive 'Her' + noun slot." },
-  { prompt: "There is growing ___ for hybrid schedules.", sub: "Choose the right form.", answer: "demand", options: ["demand", "demanding", "demanded"], why: "Singular noun slot after 'growing'." },
-  { prompt: "The ___ of solar panels has dropped sharply.", sub: "Choose the right form.", answer: "cost", options: ["cost", "costly", "costing"], why: "The subject of 'has dropped' must be a noun." },
-  { prompt: "We noticed a sharp ___ in retention.", sub: "Choose the right form.", answer: "decline", options: ["decline", "declining", "declined"], why: "Follows 'a sharp' before 'in'." },
-  { prompt: "Their ___ was not enough to cover the overrun.", sub: "Choose the right form.", answer: "budget", options: ["budget", "budgetary", "budgeted"], why: "Possessive 'Their' needs a noun subject." },
-  { prompt: "___ requires both patience and funding.", sub: "Choose the right form.", answer: "Innovation", options: ["Innovation", "Innovate", "Innovative"], why: "Clause subject before verb 'requires'." },
 
-  // Verbs & modal/infinitive slots
-  { prompt: "You should ___ the figures before sending.", sub: "Choose the right form.", answer: "double-check", options: ["double-check", "double-checking", "double-checked"], why: "Modal 'should' takes a base verb." },
-  { prompt: "They hope to ___ the prototype by May.", sub: "Choose the right form.", answer: "launch", options: ["launch", "launcher", "launched"], why: "Infinitive 'to' takes a base verb." },
-  { prompt: "Did the board ___ the revised policy?", sub: "Choose the right form.", answer: "adopt", options: ["adopt", "adoption", "adoptive"], why: "Auxiliary 'Did' requires a base verb." },
-  { prompt: "Please ___ me when the package lands.", sub: "Choose the right form.", answer: "notify", options: ["notify", "notification", "notified"], why: "Imperative clauses take a base verb." },
-  { prompt: "We need to ___ the wording of that clause.", sub: "Choose the right form.", answer: "simplify", options: ["simplify", "simplification", "simple"], why: "Use the verb 'simplify' after 'to'." },
-  { prompt: "The committee will ___ the finalists tomorrow.", sub: "Choose the right form.", answer: "announce", options: ["announce", "announcement", "announced"], why: "Future modal 'will' takes a base verb." },
+/* ===== Word-form drills (appended to grammarDrill) ===== */
+(() => {
+  const D = window.GAME_DATA;
+  D.grammarDrill.push(
+    // Nouns & nominalization slots
+    { prompt: "The ___ of the proposal took three weeks.", sub: "Choose the right form.", answer: "approval", options: ["approval", "approve", "approved"], why: "After 'The' and before 'of', use the noun 'approval'." },
+    { prompt: "Clear ___ prevents costly misunderstandings.", sub: "Choose the right form.", answer: "communication", options: ["communication", "communicate", "communicative"], why: "An adjective ('Clear') modifies a noun subject." },
+    { prompt: "Her ___ to detail stood out in the audit.", sub: "Choose the right form.", answer: "attention", options: ["attention", "attend", "attentive"], why: "Possessive 'Her' + noun slot." },
+    { prompt: "There is growing ___ for hybrid schedules.", sub: "Choose the right form.", answer: "demand", options: ["demand", "demanding", "demanded"], why: "Singular noun slot after 'growing'." },
+    { prompt: "The ___ of solar panels has dropped sharply.", sub: "Choose the right form.", answer: "cost", options: ["cost", "costly", "costing"], why: "The subject of 'has dropped' must be a noun." },
+    { prompt: "We noticed a sharp ___ in retention.", sub: "Choose the right form.", answer: "decline", options: ["decline", "declining", "declined"], why: "Follows 'a sharp' before 'in'." },
+    { prompt: "Their ___ was not enough to cover the overrun.", sub: "Choose the right form.", answer: "budget", options: ["budget", "budgetary", "budgeted"], why: "Possessive 'Their' needs a noun subject." },
+    { prompt: "___ requires both patience and funding.", sub: "Choose the right form.", answer: "Innovation", options: ["Innovation", "Innovate", "Innovative"], why: "Clause subject before verb 'requires'." },
 
-  // Participles (-ing vs. -ed / V3)
-  { prompt: "The delay was ___ for everyone on the call.", sub: "Choose the right form.", answer: "frustrating", options: ["frustrating", "frustrated", "frustrate"], why: "The delay causes the feeling, so use '-ing'." },
-  { prompt: "The ___ passengers waited in the lounge.", sub: "Choose the right form.", answer: "stranded", options: ["stranded", "stranding", "strand"], why: "Past participle modifying 'passengers' in a passive sense." },
-  { prompt: "We heard a very ___ rumour at lunch.", sub: "Choose the right form.", answer: "disturbing", options: ["disturbing", "disturbed", "disturb"], why: "Describes the quality of the rumour." },
-  { prompt: "The ___ draft still needs citations.", sub: "Choose the right form.", answer: "submitted", options: ["submitted", "submitting", "submit"], why: "Participial adjective describing the draft's status." },
-  { prompt: "I was ___ by how fast the queue moved.", sub: "Choose the right form.", answer: "amazed", options: ["amazed", "amazing", "amaze"], why: "Experiencer takes '-ed' after 'was'." },
-  { prompt: "Only ___ users can edit the master sheet.", sub: "Choose the right form.", answer: "authorised", options: ["authorised", "authorising", "authorisation"], why: "Passive participle modifying 'users'." },
+    // Verbs & modal/infinitive slots
+    { prompt: "You should ___ the figures before sending.", sub: "Choose the right form.", answer: "double-check", options: ["double-check", "double-checking", "double-checked"], why: "Modal 'should' takes a base verb." },
+    { prompt: "They hope to ___ the prototype by May.", sub: "Choose the right form.", answer: "launch", options: ["launch", "launcher", "launched"], why: "Infinitive 'to' takes a base verb." },
+    { prompt: "Did the board ___ the revised policy?", sub: "Choose the right form.", answer: "adopt", options: ["adopt", "adoption", "adoptive"], why: "Auxiliary 'Did' requires a base verb." },
+    { prompt: "Please ___ me when the package lands.", sub: "Choose the right form.", answer: "notify", options: ["notify", "notification", "notified"], why: "Imperative clauses take a base verb." },
+    { prompt: "We need to ___ the wording of that clause.", sub: "Choose the right form.", answer: "simplify", options: ["simplify", "simplification", "simple"], why: "Use the verb 'simplify' after 'to'." },
+    { prompt: "The committee will ___ the finalists tomorrow.", sub: "Choose the right form.", answer: "announce", options: ["announce", "announcement", "announced"], why: "Future modal 'will' takes a base verb." },
 
-  // Gerunds, prepositions & verb patterns
-  { prompt: "She insisted on ___ the contract first.", sub: "Choose the right form.", answer: "reviewing", options: ["reviewing", "review", "reviewed"], why: "Preposition 'on' requires a gerund (-ing)." },
-  { prompt: "They postponed ___ the office until autumn.", sub: "Choose the right form.", answer: "renovating", options: ["renovating", "renovate", "renovated"], why: "'Postpone' takes a gerund, not 'to' + verb." },
-  { prompt: "He admitted ___ the attachment by mistake.", sub: "Choose the right form.", answer: "omitting", options: ["omitting", "omit", "omitted"], why: "'Admit' pairs naturally with '-ing'." },
-  { prompt: "They are accustomed to ___ early shifts.", sub: "Choose the right form.", answer: "working", options: ["working", "work", "worked"], why: "'Accustomed to' uses 'to' as a preposition + -ing." },
-  { prompt: "Before ___ a claim, check the source.", sub: "Choose the right form.", answer: "citing", options: ["citing", "cite", "cited"], why: "Preposition 'Before' + gerund." },
-  { prompt: "We ended up ___ the train instead.", sub: "Choose the right form.", answer: "taking", options: ["taking", "take", "taken"], why: "'End up' takes a gerund." },
+    // Participles (-ing vs. -ed / V3)
+    { prompt: "The delay was ___ for everyone on the call.", sub: "Choose the right form.", answer: "frustrating", options: ["frustrating", "frustrated", "frustrate"], why: "The delay causes the feeling, so use '-ing'." },
+    { prompt: "The ___ passengers waited in the lounge.", sub: "Choose the right form.", answer: "stranded", options: ["stranded", "stranding", "strand"], why: "Past participle modifying 'passengers' in a passive sense." },
+    { prompt: "We heard a very ___ rumour at lunch.", sub: "Choose the right form.", answer: "disturbing", options: ["disturbing", "disturbed", "disturb"], why: "Describes the quality of the rumour." },
+    { prompt: "The ___ draft still needs citations.", sub: "Choose the right form.", answer: "submitted", options: ["submitted", "submitting", "submit"], why: "Participial adjective describing the draft's status." },
+    { prompt: "I was ___ by how fast the queue moved.", sub: "Choose the right form.", answer: "amazed", options: ["amazed", "amazing", "amaze"], why: "Experiencer takes '-ed' after 'was'." },
+    { prompt: "Only ___ users can edit the master sheet.", sub: "Choose the right form.", answer: "authorised", options: ["authorised", "authorising", "authorisation"], why: "Passive participle modifying 'users'." },
 
-  // Comparatives, superlatives & quantifiers
-  { prompt: "This edition is ___ than the first print.", sub: "Choose the right form.", answer: "clearer", options: ["clearer", "clearest", "clearly"], why: "Comparative adjective before 'than'." },
-  { prompt: "That was the ___ answer in the set.", sub: "Choose the right form.", answer: "concisest", options: ["concisest", "conciser", "concisely"], why: "Superlative adjective after 'the'." },
-  { prompt: "We have ___ time left before boarding.", sub: "Choose the right form.", answer: "little", options: ["little", "few", "fewer"], why: "'Time' is uncountable here." },
-  { prompt: "___ applicants met the language cutoff.", sub: "Choose the right form.", answer: "Fewer", options: ["Fewer", "Less", "Little"], why: "'Fewer' pairs with countable plural 'applicants'." },
-  { prompt: "Each ___ received a printed handout.", sub: "Choose the right form.", answer: "attendee", options: ["attendee", "attendees", "attending"], why: "'Each' takes a singular countable noun." },
-  { prompt: "Neither ___ was available for the call.", sub: "Choose the right form.", answer: "option", options: ["option", "options", "opting"], why: "'Neither' as a determiner takes a singular noun." }
-);
+    // Gerunds, prepositions & verb patterns
+    { prompt: "She insisted on ___ the contract first.", sub: "Choose the right form.", answer: "reviewing", options: ["reviewing", "review", "reviewed"], why: "Preposition 'on' requires a gerund (-ing)." },
+    { prompt: "They postponed ___ the office until autumn.", sub: "Choose the right form.", answer: "renovating", options: ["renovating", "renovate", "renovated"], why: "'Postpone' takes a gerund, not 'to' + verb." },
+    { prompt: "He admitted ___ the attachment by mistake.", sub: "Choose the right form.", answer: "omitting", options: ["omitting", "omit", "omitted"], why: "'Admit' pairs naturally with '-ing'." },
+    { prompt: "They are accustomed to ___ early shifts.", sub: "Choose the right form.", answer: "working", options: ["working", "work", "worked"], why: "'Accustomed to' uses 'to' as a preposition + -ing." },
+    { prompt: "Before ___ a claim, check the source.", sub: "Choose the right form.", answer: "citing", options: ["citing", "cite", "cited"], why: "Preposition 'Before' + gerund." },
+    { prompt: "We ended up ___ the train instead.", sub: "Choose the right form.", answer: "taking", options: ["taking", "take", "taken"], why: "'End up' takes a gerund." },
+
+    // Comparatives, superlatives & quantifiers
+    { prompt: "This edition is ___ than the first print.", sub: "Choose the right form.", answer: "clearer", options: ["clearer", "clearest", "clearly"], why: "Comparative adjective before 'than'." },
+    { prompt: "That was the ___ answer in the set.", sub: "Choose the right form.", answer: "concisest", options: ["concisest", "conciser", "concisely"], why: "Superlative adjective after 'the'." },
+    { prompt: "We have ___ time left before boarding.", sub: "Choose the right form.", answer: "little", options: ["little", "few", "fewer"], why: "'Time' is uncountable here." },
+    { prompt: "___ applicants met the language cutoff.", sub: "Choose the right form.", answer: "Fewer", options: ["Fewer", "Less", "Little"], why: "'Fewer' pairs with countable plural 'applicants'." },
+    { prompt: "Each ___ received a printed handout.", sub: "Choose the right form.", answer: "attendee", options: ["attendee", "attendees", "attending"], why: "'Each' takes a singular countable noun." },
+    { prompt: "Neither ___ was available for the call.", sub: "Choose the right form.", answer: "option", options: ["option", "options", "opting"], why: "'Neither' as a determiner takes a singular noun." }
+  );
+})();
