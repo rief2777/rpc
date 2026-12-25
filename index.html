@@ -69,7 +69,6 @@ body {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-/* Background photo layer (River Thames) */
 body::before {
   content: "";
   position: fixed;
@@ -83,10 +82,7 @@ body::before {
   pointer-events: none;
   transition: opacity 0.15s ease;
 }
-
-:root[data-theme="dark"] body::before {
-  opacity: 0.07;
-}
+:root[data-theme="dark"] body::before { opacity: 0.07; }
 
 @media (prefers-reduced-motion: reduce) {
   body, button { transition: none; }
@@ -123,7 +119,17 @@ p { margin: 0 0 12px; }
   margin-bottom: 16px;
 }
 
-/* ===== COMPACT TILES ===== */
+#firstRunHint {
+  background: var(--card);
+  border: 2px dashed var(--lane-lexis);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+#firstRunHint strong { color: var(--hard); }
+
 .game-list {
   list-style: none;
   margin: 0;
@@ -132,10 +138,7 @@ p { margin: 0 0 12px; }
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
-.game-list li {
-  aspect-ratio: auto;
-  min-height: 0;
-}
+.game-list li { aspect-ratio: auto; min-height: 0; }
 .game-list button {
   display: flex;
   flex-direction: column;
@@ -189,6 +192,26 @@ p { margin: 0 0 12px; }
 @media (min-width: 640px) {
   .game-list li { aspect-ratio: 1 / 1; }
 }
+
+.quick-play {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--ink);
+  color: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.quick-play:hover { opacity: 0.92; background: var(--ink); }
+.quick-play small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+.quick-play span { font-size: 1.6rem; line-height: 1; }
 
 #playBar {
   display: flex;
@@ -288,7 +311,17 @@ footer a { color: var(--hard); font-weight: 600; }
 <main id="homeView">
   <h1>Riefcourse Proficiency Corner</h1>
   <p class="lead">Free English practice for phones and laptops. No installs, no paywalls.</p>
-  <section class="card" id="passportCard" aria-live="polite"></section>
+
+  <div id="firstRunHint" hidden>
+    <strong>New here?</strong> Tap <em>Quick Play</em> for a fast adaptive mix — or pick any game below. You can switch difficulty and mode from ⚙️ inside a session.
+  </div>
+
+  <button type="button" class="quick-play" id="quickPlayBtn">
+    <div>▶ Quick Play<small>10 adaptive questions, mixed skills</small></div>
+    <span aria-hidden="true">→</span>
+  </button>
+
+  <section class="card" id="passportCard" aria-live="polite" hidden></section>
   <ul class="game-list" id="gameList"></ul>
   <footer>
     Follow us on Instagram:
@@ -301,14 +334,15 @@ footer a { color: var(--hard); font-weight: 600; }
     <button type="button" id="backHome">← All games</button>
     <b id="activeTitle"></b>
     <span id="xpToast" aria-live="polite"></span>
+    <button type="button" id="optionsBtn" aria-label="Session options">⚙️</button>
     <button type="button" id="sfxBtn" aria-label="Toggle sound effects">🔔 SFX</button>
-    <button type="button" id="barThemeBtn" aria-label="Toggle theme">🌑 Blackout</button>
+    <button type="button" id="barThemeBtn" aria-label="Switch theme">🌑 Dark</button>
   </header>
 
   <main>
-    <section class="card" id="difficultyView">
-      <h2>Choose your difficulty</h2>
-      <p class="muted">Changes lives, Time Attack clocks (20s / 15s / 10s per question), and writing targets. ⌨️ Type It (Word Twins) hides the choices — type the phrasal verb from memory.</p>
+    <section class="card" id="difficultyView" hidden>
+      <h2>Session options</h2>
+      <p class="muted">Difficulty changes lives, Time Attack clocks (20s / 15s / 10s), and writing targets.</p>
       <div class="opt-grid">
         <button type="button" data-diff="easy"><strong>Easy</strong><br><span class="muted">More lives, more time, gentler targets.</span></button>
         <button type="button" data-diff="normal"><strong>Normal</strong><br><span class="muted">Balanced default settings.</span></button>
@@ -324,6 +358,7 @@ footer a { color: var(--hard); font-weight: 600; }
       </div>
       <div class="row" style="margin-top:14px">
         <button type="button" id="diffRecordsBtn">📘 View Rules &amp; Examples First</button>
+        <button type="button" id="closeOptionsBtn">Close</button>
       </div>
     </section>
     <section class="card" id="stage" hidden aria-live="polite"></section>
@@ -331,7 +366,7 @@ footer a { color: var(--hard); font-weight: 600; }
 </div>
 
 <div id="floatControls">
-  <button type="button" id="homeThemeBtn" aria-label="Toggle theme">🌑 Blackout</button>
+  <button type="button" id="homeThemeBtn" aria-label="Switch theme">🌑 Dark</button>
   <button type="button" id="musicBtn" aria-label="Toggle music" aria-pressed="false">🔇 Music Off</button>
 </div>
 
