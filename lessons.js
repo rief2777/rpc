@@ -365,3 +365,128 @@ window.LESSON_BANK = {
     }
   }
 };
+/* =====================================================================
+   Batch 2 SFL & Grammar Micro-Lessons (append to lessons.js)
+   ===================================================================== */
+Object.assign(window.LESSON_BANK, {
+  "SFL-ID-04": {
+    code: "SFL-ID-04",
+    area: "SFL · Ideational (Grammatical Metaphor)",
+    title: "Ideational Grammatical Metaphor & Nominalization",
+    rule: "Unpack dense noun phrases into congruent clause roles (Actor + Process) when checking logic, and re-pack them deliberately for academic conciseness.",
+    mistakeCue: "You kept a nominalized headline ('budget reduction') as a vague noun instead of verifying who cut what or whether the verb still agrees.",
+    payAttentionTo: [
+      "Check whether nominalization hides causality ('the implementation of X' omits who implemented X).",
+      "Watch verb agreement when a gerund or deverbal noun heads the clause."
+    ],
+    example: {
+      trap: "✗ The rapid expansion of urban campuses have caused parking shortages.",
+      fix: "✓ The rapid expansion of urban campuses has caused parking shortages. (Or: Expanding urban campuses strained parking.)"
+    }
+  },
+  "SFL-ID-05": {
+    code: "SFL-ID-05",
+    area: "SFL · Ideational (Agency & Voice)",
+    title: "Agentless Passives & Rhetorical Responsibility",
+    rule: "Distinguish foregrounded Medium/Goal clauses (passive without 'by') from explicit Agentive clauses when evaluating scientific or policy claims.",
+    mistakeCue: "You treated an agentless passive ('errors were observed') as proof of a neutral, faultless process when responsibility was actually omitted.",
+    payAttentionTo: [
+      "Use agentless passive when the process or result is New information.",
+      "Restore the Agent ('by + NP') when accountability or method contrast matters."
+    ],
+    example: {
+      trap: "✗ Mistakes were made in the dataset. (Leaves methodology unexamined.)",
+      fix: "✓ Two annotators misclassified edge cases under the unrevised rubric."
+    }
+  },
+  "SFL-IP-03": {
+    code: "SFL-IP-03",
+    area: "SFL · Interpersonal (Speech Functions)",
+    title: "Offers, Commands, Statements & Questions",
+    rule: "Match grammatical Mood to the speech function—and use polite congruence shifts (interrogative/modalized declaratives) rather than bare imperatives in high-stakes turns.",
+    mistakeCue: "You gave a blunt imperative to a supervisor or client, or answered a confirmation check with a mismatching auxiliary.",
+    payAttentionTo: [
+      "Goods-and-services (offer/command) often shifts to 'Could you...' or 'Would you mind...'.",
+      "Information exchanges (statement/question) match polarity tags and auxiliaries ('Did you...?' → 'Yes, I did.')."
+    ],
+    example: {
+      trap: "✗ Send me the revised invoice before noon.",
+      fix: "✓ Could you send over the revised invoice before noon if that's feasible?"
+    }
+  },
+  "SFL-IP-04": {
+    code: "SFL-IP-04",
+    area: "SFL · Interpersonal (Polarity & Tags)",
+    title: "Modal Polarity, Negation Scope & Tag Questions",
+    rule: "Place negation on the clause/modal that carries the scope—and invert polarity cleanly in tag questions and negative replies.",
+    mistakeCue: "You stacked double negatives or misread 'Do you mind...?' / 'Isn't it...?' in short answers.",
+    payAttentionTo: [
+      "With 'think/believe/expect', English normally negates the matrix verb ('I don't think it will rain').",
+      "Negative/restrictive openers ('hardly', 'rarely') take positive tags."
+    ],
+    example: {
+      trap: "✗ I think it won't not work.",
+      fix: "✓ I don't think the patch will hold under peak load."
+    }
+  },
+  "SFL-TX-03": {
+    code: "SFL-TX-03",
+    area: "SFL · Textual (Cohesion)",
+    title: "Substitution, Ellipsis & Lexical Chains",
+    rule: "Use 'one/ones', 'do so', or clean ellipsis to avoid repetition—only when the omitted element is unambiguously recoverable from the prior clause.",
+    mistakeCue: "You dropped the head noun or verb auxiliary when two different antecedents were active.",
+    payAttentionTo: [
+      "Use 'so/not' after 'hope/suppose/think' for clausal substitution.",
+      "Keep lexical chains consistent (synonyms, meronyms, superordinates) across sentences."
+    ],
+    example: {
+      trap: "✗ I ordered the blue mug and the green, and they said no.",
+      fix: "✓ I ordered the blue mug and the green one, and the shop was out of both."
+    }
+  },
+  "SFL-TX-04": {
+    code: "SFL-TX-04",
+    area: "SFL · Textual (Thematic Progression)",
+    title: "Zig-Zag, Constant & Split Theme Patterns",
+    rule: "Build paragraph flow by chaining Rheme → Theme (zig-zag), repeating a stable Theme (constant), or unpacking a plural Rheme into separate Themes (split).",
+    mistakeCue: "Every sentence started with a brand-new, unanchored noun phrase, forcing the reader to rebuild the link.",
+    payAttentionTo: [
+      "Zig-zag works best for cause-and-effect explanations.",
+      "Constant Theme works well for profiles, specs, or side-by-side comparisons."
+    ],
+    example: {
+      trap: "✗ Spaced reviews aid recall. Cafés sell espresso. Flashcards have backs.",
+      fix: "✓ Spaced reviews aid recall. Such intervals catch forgetting right before the curve flattens."
+    }
+  },
+  "G-01": {
+    code: "G-01",
+    area: "Sentence Boundaries",
+    title: "Comma Splices & Run-On Clauses",
+    rule: "Join two independent clauses with a semicolon, a period, or a coordinating conjunction + comma—never a comma alone.",
+    mistakeCue: "You stitched two full sentences together with only a comma or 'however' between commas.",
+    payAttentionTo: [
+      "Conjunctive adverbs ('however', 'therefore') need a semicolon/period before them or a new sentence.",
+      "Subordinators ('although', 'because') turn one clause into a dependent opener."
+    ],
+    example: {
+      trap: "✗ The server timed out, we retried the upload.",
+      fix: "✓ The server timed out; therefore, we retried the upload."
+    }
+  },
+  "T-07": {
+    code: "T-07",
+    area: "Tenses & Reported Speech",
+    title: "Backshift & Still-True Exceptions",
+    rule: "Backshift tenses after a past reporting verb ('said', 'asked') in indirect speech—unless reporting a general truth or an unchanged current fact.",
+    mistakeCue: "You kept direct-speech 'will/can/have' after a past reporting verb without a valid 'still-true' reason.",
+    payAttentionTo: [
+      "Direct 'will' → 'would'; 'can' → 'could'; 'Present Perfect' → 'Past Perfect'.",
+      "Keep embedded word order (subject before verb) after backshifting."
+    ],
+    example: {
+      trap: "✗ He told me he has finished the draft yesterday.",
+      fix: "✓ He told me he had finished the draft the previous afternoon."
+    }
+  }
+});
