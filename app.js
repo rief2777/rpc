@@ -386,7 +386,6 @@ function estimateDifficulty(q, gameId) {
   }
   if (gameId === "evidence-hunter") return typeof q.difficulty === "number" ? q.difficulty : 1.3;
 
-  // generic
   let base = 1.1;
   if (q.sub) base += 0.15;
   if (words.length > 24) base += 0.25;
@@ -831,15 +830,15 @@ function runWritingStudio() {
 }
 
 const GAMES = [
-  { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Formal to phrasal.", run: runWordTwins },
-  { id: "sentence-rescue", title: "Sentence Rescue", lane: "lexis", laneLabel: "Flow", blurb: "Linkers and flow.", run: runSentenceRescue },
-  { id: "grammar-drill", title: "Grammar Drill", lane: "grammar", laneLabel: "Grammar", blurb: "TOEFL structure drills.", run: runGrammarDrill },
-  { id: "paragraph-desk", title: "Paragraph Desk", lane: "discourse", laneLabel: "Structure", blurb: "Order and trim.", run: runParagraphDesk },
-  { id: "evidence-hunter", title: "Evidence Hunter", lane: "discourse", laneLabel: "Reading", blurb: "Spot the proof.", run: runEvidenceHunter },
-  { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "A1–C1 drafts.", run: runWritingStudio },
-  { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Travel replies.", run: runSurvivalTrip },
-  { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Word families.", run: runFormLab },
-  { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "12 Azar tenses.", run: runTenseLab }
+  { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Match formal words to everyday phrasal twins.", run: runWordTwins },
+  { id: "sentence-rescue", title: "Sentence Rescue", lane: "lexis", laneLabel: "Flow", blurb: "Join ideas with the right linker — contrast, cause, or condition.", run: runSentenceRescue },
+  { id: "grammar-drill", title: "Grammar Drill", lane: "grammar", laneLabel: "Grammar", blurb: "TOEFL-style agreement, tense, and error-spotting drills.", run: runGrammarDrill },
+  { id: "paragraph-desk", title: "Paragraph Desk", lane: "discourse", laneLabel: "Structure", blurb: "Order a paragraph and cut the off-topic sentence.", run: runParagraphDesk },
+  { id: "evidence-hunter", title: "Evidence Hunter", lane: "discourse", laneLabel: "Reading", blurb: "Answer the inference question and tap the proof line.", run: runEvidenceHunter },
+  { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "Fix weak sentences, then draft your own paragraph.", run: runWritingStudio },
+  { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Real travel situations — pick the reply that works.", run: runSurvivalTrip },
+  { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Pick the right noun, verb, adjective, or participle.", run: runFormLab },
+  { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "Fill the gap, then name the tense.", run: runTenseLab }
 ];
 
 function renderHomeList() {
