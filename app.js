@@ -118,41 +118,7 @@ function renderLessonCard(q, parent, compact = false) {
  const entry = code ? L[code] : null;
  if (!entry) return;
  const box = el("div", "", "slot", parent);
- const cues = Array.isArray(entry.payAttentionTo) ? entry.payAttentionTo.map(c => `${c}
-`).join("") : "";
- const exTrap = entry.example?.trap ? `
-
-Trap: ${entry.example.trap}` : "";
- const exFix = entry.example?.fix ? `
-
-Fix: ${entry.example.fix}` : "";
- box.innerHTML =
- ` **Micro-lesson · ${entry.code} · ${entry.title}** ` +
- `
-
-${entry.area || "Practice"}
-
-` +
- `
-
-${entry.rule}
-
-` +
- (compact ? "" : `
-
-${entry.mistakeCue || ""}
-
-`) +
- (!compact && cues ? `
-
-${cues}
-
-` : "") +
- (exTrap || exFix ? `
-
-${exTrap}${exFix}
-
-` : "");
+  el("strong", entry.title, "", box); el("p", entry.rule, "", box);
 }
 
 function showGrammarRecords() {
@@ -167,12 +133,8 @@ function showGrammarRecords() {
  } else {
  recs.forEach(([code, area, rule, trap, fix]) => {
  const box = el("div", "", "slot", stage);
- box.innerHTML = ` **${code} · ${area} — ${rule}**
-
-Trap: ${trap}
-
-Fix: ${fix}`;
- });
+ el("strong", `${code} · ${area}: ${rule}`, "", box); el("p", "Trap: " + trap, "", box); el("p", "Fix: " + fix, "", box);
+    });
  }
  btn("Back to game", () => {
  const g = GAMES.find(x => x.id === activeGameId);
@@ -312,30 +274,13 @@ function renderPassport() {
  ["🏆 1500 XP", passport.xp >= 1500]
  ];
  const card = $("passportCard");
- card.innerHTML =
- ` **Your learning passport**
-
-` +
- `Earn 50 XP in a game to stamp that stop.
-
-` +
- `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps` +
- `` +
- badges.map(([label, ok]) =>
- `${label}${ok ? "" : " (locked)"}`
- ).join("") +
- `
-
-` +
-`Saved in this browser.` +
-`` +
-`` +
-`` +
-`` +
-`
-
-`;
- $("exportPass").onclick = () => {
+ card.innerHTML = "";
+  el("h2", "Your learning passport", "", card);
+  el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0} · 🧩 Vault ${getVaultItems().length} · ${stamps} of 9 stamps`, "", card);
+  el("p", badges.map(([label, ok]) => ok ? label : label + " (locked)").join("  ·  "), "muted", card);
+  const row = el("div", "", "row", card);
+  [["exportPass","Export"],["importPass","Import"],["recordsHomeBtn","📘 Grammar records"],["resetPass","Reset passport"]].forEach(([id,t]) => { btn(t, null, "", row).id = id; });
+  $("exportPass").onclick = () => {
  const payload = JSON.stringify(passport);
  copyText(payload, $("exportPass"));
  };
@@ -581,4 +526,263 @@ const runFormLab = () => runQuiz({ items: poolForGame("form-lab"), heartsStart: 
 
 function runParagraphDesk() {
  if (activeMode === "attack") {
- return runQuiz({ items: poolForGame("paragraph-des
+ return runQuiz({ items: poolForGame("paragraph-desk"), heartsStart: heartsForDiff(), label: "Paragraph Desk · Time Attack" });
+ }
+ clearTimers();
+ elapsedSecs = 0;
+ elapsedTimer = setInterval(() => {
+ elapsedSecs++;
+ const tEl = $("stage").querySelector("[data-timer]");
+ if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+ }, 1000);
+ const tasks = D.paragraphDesk || [];
+ let idx = 0, pick = [], pool = [];
+ const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
+ const draw = (msg = "") => {
+ const stage = $("stage");
+ stage.innerHTML = "";
+ if (idx >= tasks.length) {
+ clearTimers();
+ sfx("stamp");
+ el("p", "All messages sent!", "big", stage);
+ el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+ btn("Play again", () => { idx = 0; runParagraphDesk(); }, "primary", stage);
+ return;
+ }
+ const t = tasks[idx];
+ const stat = el("div", "", "stat", stage);
+ stat.innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+ el("p", t.task, "big", stage);
+ el("p", "Tap 3 sentences in order. Leave out the off-topic one.", "muted", stage);
+ ["1. Opening", "2. Support", "3. Closing"].forEach((lbl, i) => {
+ const slot = el("div", "", "slot", stage);
+ el("small", lbl, "muted", slot);
+ if (pick[i]) btn(pick[i], () => { pick.splice(i, 1); draw(); }, "", slot);
+ });
+ const grid = el("div", "", "opt-grid", stage);
+ pool.filter(s => !pick.includes(s)).forEach(s => btn(s, () => { if (pick.length < 3) { pick.push(s); draw(); } }, "", grid));
+ if (msg) el("p", msg, "bad", stage);
+ if (pick.length === 3) {
+ btn("📨 Send", () => {
+ if (pick.every((s, i) => s === t.order[i])) {
+ awardXP(15);
+ stage.innerHTML = "";
+ el("p", "Sent!", "big", stage);
+ el("p", t.order.join(" "), "", stage);
+ el("p", t.why, "muted", stage);
+ btn("Next", () => { idx++; load(); }, "primary", stage);
+ } else {
+ sfx("bad");
+ draw(pick.includes(t.extra) ? "One sentence is off topic." : "Right sentences, check the order.");
+ }
+ }, "primary", stage);
+ }
+ };
+ load();
+}
+
+function runEvidenceHunter() {
+ if (activeMode === "attack") {
+ return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
+ }
+ clearTimers();
+ elapsedSecs = 0;
+ elapsedTimer = setInterval(() => {
+ elapsedSecs++;
+ const tEl = $("stage").querySelector("[data-timer]");
+ if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+ }, 1000);
+ const cases = D.evidenceHunter || [];
+ let idx = 0, step = 0;
+ const draw = (msg = "") => {
+ const stage = $("stage");
+ stage.innerHTML = "";
+ if (idx >= cases.length) {
+ clearTimers();
+ sfx("stamp");
+ el("p", "Cases closed!", "big", stage);
+ el("p", `Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
+ btn("Play again", () => { idx = 0; step = 0; runEvidenceHunter(); }, "primary", stage);
+ return;
+ }
+ const c = cases[idx];
+ const stat = el("div", "", "stat", stage);
+ stat.innerHTML = `Evidence Hunter · Case ${idx + 1}/${cases.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+ el("p", c.lines.join(" "), "", stage);
+ el("p", c.q, "big", stage);
+ if (msg) el("p", msg, "bad", stage);
+ const grid = el("div", "", "opt-grid", stage);
+ if (step === 0) {
+ shuf(c.opts).forEach(o => btn(o, () => {
+ if (o === c.ans) { step = 1; draw(); }
+ else { sfx("bad"); draw("Look again at the message."); }
+ }, "", grid));
+ } else {
+ el("p", "Now tap the sentence that proves it:", "muted", stage);
+ c.lines.forEach((line, i) => btn(line, () => {
+ if (i === c.proof) {
+ awardXP(15);
+ stage.innerHTML = "";
+ el("p", "Case solved!", "big", stage);
+ el("p", `Evidence: "${c.lines[c.proof]}"`, "", stage);
+ el("p", c.why, "muted", stage);
+ btn("Next case", () => { idx++; step = 0; draw(); }, "primary", stage);
+ } else {
+ sfx("bad");
+ draw("That sentence doesn't prove it.");
+ }
+ }, "", grid));
+ }
+ };
+ draw();
+}
+
+function runWritingStudio() {
+ if (activeMode === "attack") {
+ return runQuiz({ items: poolForGame("writing-studio"), heartsStart: heartsForDiff(), label: "Writing Studio · Time Attack" });
+ }
+ clearTimers();
+ elapsedSecs = 0;
+ elapsedTimer = setInterval(() => {
+ elapsedSecs++;
+ const tEl = $("stage").querySelector("[data-timer]");
+ if (tEl) tEl.textContent = fmtTime(elapsedSecs);
+ }, 1000);
+ const prompts = D.writingStudio || [];
+ const wordGoal = { easy: 40, normal: 90, hard: 180 }[activeDiff] || 90;
+ const pickUnit = () => {
+ const [lvl, title, task] = prompts[Math.floor(Math.random() * prompts.length)];
+ const stage = $("stage");
+ stage.innerHTML = "";
+ const stat = el("div", "", "stat", stage);
+ stat.innerHTML = `${lvl} · Writing Studio · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
+ el("h2", title, "", stage);
+ el("p", task, "", stage);
+ const ta = el("textarea", "", "", stage);
+ ta.placeholder = "Start writing your draft here...";
+ const goal = el("p", `Target: about ${wordGoal} words (0 written)`, "muted", stage);
+ const fb = el("p", "", "", stage);
+ ta.oninput = () => {
+ const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+ goal.textContent = `Target: about ${wordGoal} words (${n} written)`;
+ };
+ const row = el("div", "", "row", stage);
+ btn("Check my draft", () => {
+ const v = ta.value.trim();
+ const words = v ? v.split(/\s+/).length : 0;
+ if (!v) { fb.textContent = "Write a first draft before checking it."; fb.className = "bad"; return; }
+ fb.className = "";
+ fb.textContent = `Your draft has ${words} words.` + (words < wordGoal ? ` Aim for about ${wordGoal}.` : " Great length!");
+ if (words >= wordGoal && !ta.dataset.awarded) { ta.dataset.awarded = "1"; awardXP(30); }
+ $("checklist")?.remove();
+ const box = el("div", "", "slot", stage);
+ box.id = "checklist";
+ el("strong", "Revision checklist", "", box);
+      ["Does your opening answer the task?","Does every sentence support the main point?","Are your examples specific?","Have you checked spelling and punctuation?"].forEach(x => el("p", "• " + x, "", box));
+    }, "primary", row);
+ btn("Another prompt", pickUnit, "", row);
+ };
+ pickUnit();
+}
+
+const runTenseLab = () => runQuiz({ items: poolForGame("tense-lab"), heartsStart: heartsForDiff(), label: "Tense Lab (12 Tenses)" });
+const GAMES = [
+ { id: "word-twins", title: "Word Twins", lane: "lexis", laneLabel: "Lexis", blurb: "Formal to phrasal.", run: runWordTwins },
+ { id: "sentence-rescue", title: "Sentence Rescue", lane: "lexis", laneLabel: "Flow", blurb: "Linkers and flow.", run: runSentenceRescue },
+ { id: "grammar-drill", title: "Grammar Drill", lane: "grammar", laneLabel: "Grammar", blurb: "TOEFL structure drills.", run: runGrammarDrill },
+ { id: "paragraph-desk", title: "Paragraph Desk", lane: "discourse", laneLabel: "Structure", blurb: "Order and trim.", run: runParagraphDesk },
+ { id: "evidence-hunter", title: "Evidence Hunter", lane: "discourse", laneLabel: "Reading", blurb: "Spot the proof.", run: runEvidenceHunter },
+ { id: "writing-studio", title: "Writing Studio", lane: "discourse", laneLabel: "Writing", blurb: "A1–C1 drafts.", run: runWritingStudio },
+ { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Travel replies.", run: runSurvivalTrip },
+ { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Word families.", run: runFormLab },
+ { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "12 Azar tenses.", run: runTenseLab }
+];
+
+function renderHomeList() {
+ const list = $("gameList");
+ list.innerHTML = "";
+ const vaultItems = getVaultItems();
+ if (vaultItems.length) {
+ const li = el("li", "", "", list);
+ li.dataset.lane = "vault";
+ const b = el("button", "", "", li);
+ b.type = "button";
+ el("strong", "🧩 Fix My Weak Spots", "", b); el("span", "Clear misses twice.", "", b); el("em", vaultItems.length + " queued", "", b);
+    b.onclick = () => {
+ clearTimers();
+ activeGameId = "weak-spots";
+ activeMode = "standard";
+ activeDiff = "normal";
+ $("activeTitle").textContent = "Weak-Spot Vault";
+ $("xpToast").textContent = "";
+ $("homeView").hidden = true;
+ $("floatControls").hidden = true;
+ $("playView").hidden = false;
+ $("difficultyView").hidden = true;
+ $("stage").hidden = false;
+ runQuiz({ items: vaultItems, heartsStart: heartsForDiff(), label: "Weak-Spot Vault", isRetry: true });
+ const hintWrap = el("div", "", "", $("stage"));
+ vaultItems.slice(0, 2).forEach(item => renderLessonCard(item, hintWrap, true));
+ };
+ }
+ GAMES.forEach(g => {
+ const li = el("li", "", "", list);
+ li.dataset.lane = g.lane || "grammar";
+ const b = el("button", "", "", li);
+ b.type = "button";
+ const xp = passport.games[g.id] || 0;
+ const bestStd = (passport.bests && passport.bests[`${g.id}:standard:${activeDiff}`]) || 0;
+ const bestAtk = (passport.bests && passport.bests[`${g.id}:attack:${activeDiff}`]) || 0;
+ const bestTag = (bestStd || bestAtk) ? ` · Best ${Math.max(bestStd, bestAtk)}` : "";
+ const top = el("div", "", "", b);
+    el("small", g.laneLabel || "Practice", "lane-pill", top); el("strong", g.title, "", top); el("span", g.blurb, "", top);
+    el("em", (xp >= 50 ? "✅ Stamped · " + xp + " XP" : xp + " / 50 XP to stamp") + bestTag, "", b);
+    b.onclick = () => {
+ clearTimers();
+ activeGameId = g.id;
+ activeMode = "standard";
+ $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
+ const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
+ if (typeBtn) typeBtn.style.display = g.id === "word-twins" ? "" : "none";
+ $("activeTitle").textContent = g.title;
+ $("xpToast").textContent = "";
+ $("homeView").hidden = true;
+ $("floatControls").hidden = true;
+ $("playView").hidden = false;
+ $("difficultyView").hidden = false;
+ $("stage").hidden = true;
+ };
+ });
+}
+
+$("backHome").onclick = () => {
+ clearTimers();
+ activeGameId = null;
+ $("playView").hidden = true;
+ $("homeView").hidden = false;
+ $("floatControls").hidden = false;
+ renderPassport();
+ renderHomeList();
+};
+
+$("modePicker").addEventListener("click", e => {
+ const m = e.target.closest("[data-mode]");
+ if (!m) return;
+ activeMode = m.dataset.mode;
+ $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m));
+});
+
+$("difficultyView").addEventListener("click", e => {
+ const b = e.target.closest("[data-diff]");
+ if (!b) return;
+ activeDiff = b.dataset.diff;
+ if (activeMode === "typeit" && activeGameId !== "word-twins") activeMode = "standard";
+ const g = GAMES.find(x => x.id === activeGameId);
+ if (!g) return;
+ $("difficultyView").hidden = true;
+ $("stage").hidden = false;
+ g.run();
+});
+
+renderPassport();
+renderHomeList();
