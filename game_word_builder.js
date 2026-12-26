@@ -59,6 +59,8 @@ window.runWordBuilder = async function() {
   clearTimers();
   stage.innerHTML = "";
 
+  renderCompartmentHeader(window.GAME_REGISTRY["word-builder"]);
+
   el("p", "Loading dictionary…", "big", stage);
   const dict = await loadWbWords();
   stage.innerHTML = "";
