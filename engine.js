@@ -31,6 +31,7 @@ function runQuiz({ items, label, meta }) {
     clearTimers();
     sfx("stamp");
     stage.innerHTML = "";
+    renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
     el("p", reason, "big", stage);
     el("p", `Score: ${score} / ${pool.length} · Level ${ehCefr(theta)}`, "", stage);
     btn("Play again", () => runQuiz({ items, label, meta }), "primary", stage);
@@ -41,30 +42,48 @@ function runQuiz({ items, label, meta }) {
     if (hearts <= 0 || idx >= pool.length) {
       return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
     }
+
     const q = pool[idx];
     stage.innerHTML = "";
     renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
 
-    el("div", "", "stat", stage).innerHTML = `${label} · ${"❤️".repeat(hearts)} · ⭐ ${score} · Level ${ehCefr(theta)}`;
+    /* Dimmed HUD separated from the question */
+    const hud = el("div", "", "hud-bar", stage);
+    hud.innerHTML = `<span>${label}</span><span>${"❤️".repeat(hearts)}</span><span>⭐ ${score}</span><span>Level ${ehCefr(theta)}</span>`;
+
     const prog = el("progress", "", "", stage);
     prog.max = pool.length || 1;
     prog.value = idx;
 
-    el("p", q.prompt, "big", stage);
-    if (q.sub) el("p", q.sub, "muted", stage);
+    /* Distinct Question Box */
+    const qBox = el("div", "", "question-box", stage);
+    if (q.sub) el("div", q.sub, "question-sub", qBox);
+    el("div", q.prompt, "question-main", qBox);
 
     const grid = el("div", "", "opt-grid", stage);
-    shuf(q.options).forEach(opt => btn(opt, () => {
-      const ok = norm(opt) === norm(q.answer);
-      theta = ehUpdateTheta(theta, estimateDifficulty(q), ok ? 1 : 0);
-      stage.innerHTML = "";
-      renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
-      if (ok) { score++; awardXP(); } else { hearts--; breakStreak(); sfx("bad"); }
-      el("p", ok ? "Correct!" : `Not quite — answer: ${q.answer}`, "big", stage);
-      if (q.why) el("p", q.why, "muted", stage);
-      btn(idx + 1 < pool.length && hearts > 0 ? "Next" : "See results", () => { idx++; next(); }, "primary", stage);
-    }, "", grid));
+    shuf(q.options).forEach((opt, i) => {
+      const b = btn(`${i + 1}. ${opt}`, () => {
+        const ok = norm(opt) === norm(q.answer);
+        theta = ehUpdateTheta(theta, estimateDifficulty(q), ok ? 1 : 0);
+
+        stage.innerHTML = "";
+        renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
+
+        if (ok) { score++; awardXP(); } else { hearts--; breakStreak(); sfx("bad"); }
+
+        const resBox = el("div", "", "question-box", stage);
+        el("div", ok ? "✓ Correct!" : `✗ Answer: ${q.answer}`, "question-main", resBox);
+        if (q.why) el("div", q.why, "question-sub", resBox);
+
+        btn(idx + 1 < pool.length && hearts > 0 ? "Next →" : "See results", () => {
+          idx++;
+          next();
+        }, "primary", stage);
+      }, "", grid);
+      b.style.fontWeight = "700";
+    });
   };
+
   next();
 }
 
