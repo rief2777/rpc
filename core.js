@@ -153,7 +153,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* Secret 2: tap the title 5 times */
+/* Secret 2: tap title 5 times */
 let titleTapCount = 0, titleTapTimer = null;
 function bindTitleSecret() {
   const h1 = document.querySelector("#homeView h1");
@@ -177,6 +177,8 @@ function applyTheme(t) {
   const label = t === "dark" ? "☀️ Light" : "🌑 Dark";
   if ($("homeThemeBtn")) $("homeThemeBtn").textContent = label;
   if ($("barThemeBtn")) $("barThemeBtn").textContent = label;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#1e2129" : "#fffbe6");
   try { localStorage.setItem("riefcourse-theme", t); } catch (e) {}
 }
 if ($("homeThemeBtn")) $("homeThemeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -233,7 +235,7 @@ if ($("musicBtn") && bgm) {
   };
 }
 
-/* ===== NAVIGATION & PASSPORT UI ===== */
+/* ===== NAVIGATION & UI ===== */
 function showHome() {
   clearTimers();
   activeGameId = null;
@@ -313,5 +315,6 @@ function bootCore() {
   if ($("backHome")) $("backHome").onclick = showHome;
   if ($("quickPlayBtn")) $("quickPlayBtn").onclick = () => window.quickPlay();
 }
+
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootCore);
 else bootCore();
