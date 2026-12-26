@@ -1180,6 +1180,47 @@ function highlightCombo(word, combo) {
   return w.slice(0, idx) + `<span class="combo-match" style="color:#6ee76e;font-weight:800">${w.slice(idx, idx + c.length)}</span>` + w.slice(idx + c.length);
 }
 
+/* ===== BOMB PARTY (RADIAL 4-SEAT VS BOTS) ===== */
+const BOT_PROFILES = {
+  "LOW A2":  { reaction: [6.0, 9.0], maxWordLen: 4, accuracy: 0.50, badge: "#60a5fa" },
+  "HIGH A2": { reaction: [5.0, 7.5], maxWordLen: 5, accuracy: 0.58, badge: "#3b82f6" },
+  "LOW B1":  { reaction: [3.8, 5.6], maxWordLen: 6, accuracy: 0.67, badge: "#2563eb" },
+  "HIGH B1": { reaction: [2.8, 4.2], maxWordLen: 7, accuracy: 0.74, badge: "#1d4ed8" },
+  "LOW B2":  { reaction: [2.1, 3.2], maxWordLen: 9, accuracy: 0.82, badge: "#7c3aed" },
+  "HIGH B2": { reaction: [1.5, 2.3], maxWordLen: 11, accuracy: 0.88, badge: "#6d28d9" },
+  "LOW C1":  { reaction: [1.1, 1.6], maxWordLen: 14, accuracy: 0.93, badge: "#db2777" },
+  "HIGH C1": { reaction: [0.75, 1.15], maxWordLen: 99, accuracy: 0.97, badge: "#be123c" }
+};
+
+function botLineupForDifficulty(diff) {
+  const lineups = {
+    easy: [
+      { name: "Dani",   avatar: "🦊", cefr: "LOW A2" },
+      { name: "Destia", avatar: "🐰", cefr: "HIGH A2" },
+      { name: "Adam",   avatar: "🐼", cefr: "LOW B1" }
+    ],
+    normal: [
+      { name: "Adam",   avatar: "🐼", cefr: "LOW B1" },
+      { name: "Annisa", avatar: "🦉", cefr: "HIGH B1" },
+      { name: "Barrack", avatar: "🧑‍🎤", cefr: "LOW B2" }
+    ],
+    hard: [
+      { name: "Annisa", avatar: "🦉", cefr: "HIGH B1" },
+      { name: "Barrack", avatar: "🧑‍🎤", cefr: "LOW B2" },
+      { name: "Brittney", avatar: "🐱", cefr: "HIGH B2" }
+    ]
+  };
+  return lineups[diff] || lineups.normal;
+}
+
+function highlightCombo(word, combo) {
+  const w = String(word || "");
+  const c = String(combo || "").toLowerCase();
+  const idx = w.toLowerCase().indexOf(c);
+  if (!c || idx === -1) return w;
+  return w.slice(0, idx) + `<span class="combo-match" style="color:#6ee76e;font-weight:800">${w.slice(idx, idx + c.length)}</span>` + w.slice(idx + c.length);
+}
+
 function runBombParty() {
   const stage = $("stage");
   clearTimers(); elapsedSecs = 0;
@@ -1232,16 +1273,6 @@ function runBombParty() {
   }
 
   let lineup = botLineupForDifficulty(activeDiff);
-  if (activeLevel === "C1-C2" || teacherUnlocked) {
-    if (activeLevel === "C1-C2") {
-      lineup = [
-        { name: "Brittney", avatar: "🐱", cefr: "HIGH B2" },
-        { name: "Riefky", avatar: "🐙", cefr: "LOW C1" },
-        { name: "Scatt", avatar: "🦇", cefr: "HIGH C1" }
-      ];
-    }
-  }
-
   const bots = lineup.map((b, i) => ({
     ...b,
     seatClass: ["top", "right", "left"][i] || "left",
@@ -1265,18 +1296,15 @@ function runBombParty() {
   let currentCombo = null, timeLeft = secondsForDiff, roundTimer = null, activeSeat = null, usedCombos = new Set(), roundScore = 0, playing = true;
 
   const seatPositions = {
-    "top": { left: "48%", top: "18%" },
-    "right": { left: "82%", top: "48%" },
-    "left": { left: "18%", top: "48%" },
-    "bottom-left": { left: "30%", top: "82%" }
+    "top": { left: "50%", top: "16%" },
+    "right": { left: "80%", top: "48%" },
+    "left": { left: "20%", top: "48%" },
+    "bottom-left": { left: "32%", top: "82%" }
   };
 
   const shell = el("div", "ba-shell", "", stage);
   const topBar = el("div", "ba-top", "", shell);
   el("span", "Bomb Party · vs Bots", "", topBar);
-  btn("Show rules", () => {
-    alert("Bomb Party vs Bots:\n- Type a valid English word containing the center combo before the timer hits 0.\n- Matching combo letters highlight in green.\n- Bots scale by CEFR (Low A2 → High C1): higher CEFR = faster reaction + longer/rarer words.\n- Lose a heart on wrong word or timeout. Last player standing wins!");
-  }, "ba-pill", topBar);
 
   const arena = el("div", "ba-arena", "", shell);
   const bombEl = el("div", "ba-bomb", "", arena);
@@ -1393,7 +1421,6 @@ function runBombParty() {
       bot.timer = setTimeout(() => {
         if (!playing || !bot.alive || !currentCombo) return;
         const candidates = wordsContaining(currentCombo.combo, prof.maxWordLen);
-        // Bot accuracy scales down with candidate scarcity
         const scarcityFactor = candidates.length ? Math.min(1, candidates.length / 5) : 0;
         const effectiveAccuracy = prof.accuracy * scarcityFactor;
         if (candidates.length && Math.random() <= effectiveAccuracy) {
