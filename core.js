@@ -311,7 +311,7 @@ function bootCore() {
   renderHomeList();
   bindTitleSecret();
   if ($("backHome")) $("backHome").onclick = showHome;
+  if ($("quickPlayBtn")) $("quickPlayBtn").onclick = () => window.quickPlay();
 }
-
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootCore);
 else bootCore();
