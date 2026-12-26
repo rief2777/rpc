@@ -57,20 +57,17 @@ function clearCountForLevel(level) {
   });
   return count;
 }
-
 function isLevelUnlocked(level) {
   if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
   if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
   if (level === "C1-C2") return clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
   return false;
 }
-
 function maxUnlockedOrder() {
   if (teacherUnlocked || isLevelUnlocked("C1-C2")) return 3;
   if (isLevelUnlocked("B1-B2")) return 2;
   return 1;
 }
-
 function recordLevelPerformance(level, gameId, score, total) {
   if (!level || level === "All" || level === "mixed" || !total) return;
   const pct = score / total;
@@ -83,27 +80,23 @@ function recordLevelPerformance(level, gameId, score, total) {
     if (pct >= CLEAR_PCT && gameId !== "quick-play") {
       if (level === "A1-A2" && clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED && !(passport.unlockedNotice || []).includes("B1-B2")) {
         passport.unlockedNotice = [...(passport.unlockedNotice || []), "B1-B2"];
-        savePassport();
-        sfx("stamp");
+        savePassport(); sfx("stamp");
         if ($("xpToast")) $("xpToast").textContent = "🎉 B1–B2 unlocked!";
         renderLevelFilter();
       }
       if (level === "B1-B2" && clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED && !(passport.unlockedNotice || []).includes("C1-C2")) {
         passport.unlockedNotice = [...(passport.unlockedNotice || []), "C1-C2"];
-        savePassport();
-        sfx("stamp");
+        savePassport(); sfx("stamp");
         if ($("xpToast")) $("xpToast").textContent = "🎉 C1–C2 unlocked!";
         renderLevelFilter();
       }
     }
   }
 }
-
 function toggleTeacherUnlock() {
   teacherUnlocked = !teacherUnlocked;
   try { localStorage.setItem(UNLOCK_KEY, teacherUnlocked ? "1" : "0"); } catch (e) {}
-  renderLevelFilter();
-  renderHomeList();
+  renderLevelFilter(); renderHomeList();
   if ($("xpToast")) $("xpToast").textContent = teacherUnlocked ? "🔓 Teacher unlock active — all levels open" : "🔒 Teacher unlock removed";
   sfx("stamp");
 }
@@ -125,15 +118,11 @@ function renderLevelFilter() {
       }
       activeLevel = level;
       try { localStorage.setItem(LEVEL_KEY, level); } catch (e) {}
-      renderLevelFilter();
-      renderHomeList();
+      renderLevelFilter(); renderHomeList();
     }, level === activeLevel ? "primary" : "", wrap);
     b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", String(level === activeLevel));
-    if (!unlocked) {
-      b.style.opacity = "0.55";
-      b.title = "Locked — clear previous level first";
-    }
+    if (!unlocked) { b.style.opacity = "0.55"; b.title = "Locked — clear previous level first"; }
   });
 }
 
@@ -142,13 +131,10 @@ let secretBuffer = "";
 document.addEventListener("keydown", e => {
   if (e.key.length !== 1) return;
   secretBuffer = (secretBuffer + e.key.toLowerCase()).slice(-20);
-  if (secretBuffer.endsWith("september")) {
-    secretBuffer = "";
-    toggleTeacherUnlock();
-  }
+  if (secretBuffer.endsWith("september")) { secretBuffer = ""; toggleTeacherUnlock(); }
 });
 
-/* Secret code #2: tap the home title 5 times quickly */
+/* Secret code #2: tap title 5 times */
 let titleTapCount = 0, titleTapTimer = null;
 function bindTitleSecret() {
   const h1 = document.querySelector("#homeView h1");
@@ -157,11 +143,7 @@ function bindTitleSecret() {
   h1.addEventListener("click", () => {
     titleTapCount++;
     clearTimeout(titleTapTimer);
-    if (titleTapCount >= 5) {
-      titleTapCount = 0;
-      toggleTeacherUnlock();
-      return;
-    }
+    if (titleTapCount >= 5) { titleTapCount = 0; toggleTeacherUnlock(); return; }
     titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2500);
   });
 }
@@ -189,16 +171,12 @@ if ($("musicBtn")) {
     if (!bgm) return;
     if (!musicOn) {
       try {
-        await bgm.play();
-        musicOn = true;
+        await bgm.play(); musicOn = true;
         $("musicBtn").textContent = "🔊 Music On";
         $("musicBtn").setAttribute("aria-pressed", "true");
-      } catch {
-        $("musicBtn").textContent = "⚠️ Audio unavailable";
-      }
+      } catch { $("musicBtn").textContent = "⚠️ Audio unavailable"; }
     } else {
-      bgm.pause();
-      musicOn = false;
+      bgm.pause(); musicOn = false;
       $("musicBtn").textContent = "🔇 Music Off";
       $("musicBtn").setAttribute("aria-pressed", "false");
     }
@@ -223,7 +201,6 @@ function sfx(kind) {
     audioCtx = audioCtx || new AudioContext();
     audioCtx.resume();
     const now = audioCtx.currentTime;
-
     const tone = (f, start, len, type, vol = 0.1) => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = now + start;
       o.type = type; o.frequency.value = f;
@@ -232,7 +209,6 @@ function sfx(kind) {
       o.connect(g).connect(audioCtx.destination);
       o.start(t); o.stop(t + len);
     };
-
     const boom = () => {
       const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
       o1.type = "sine";
@@ -597,7 +573,6 @@ function filterLevel(arr) {
   const ceiling = maxUnlockedOrder();
 
   if (activeLevel === "All") {
-    // Cap to unlocked bands only; keep "mixed" legacy items
     const allowed = arr.filter(q => {
       const ord = levelOrderOf(q);
       return ord === 0 || ord <= ceiling;
@@ -605,12 +580,10 @@ function filterLevel(arr) {
     return allowed.length ? allowed : arr;
   }
 
-  // Specific level selected
   const levelOrd = LEVEL_ORDER[activeLevel] || 1;
   const exact = arr.filter(q => q && q.level === activeLevel);
   if (exact.length) return exact;
 
-  // Fallback: only up to the selected level's order (never above)
   const capped = arr.filter(q => {
     const ord = levelOrderOf(q);
     return ord === 0 || ord <= Math.min(levelOrd, ceiling);
@@ -1088,8 +1061,8 @@ function runWritingStudio() {
   pickUnit();
 }
 
-/* ===== BOMB PARTY ===== */
-let BOMB_WORDS = null, BOMB_WORDS_LOADING = false;
+/* ===== BOMB PARTY WORD ENGINE ===== */
+let BOMB_WORDS = null, BOMB_WORDS_LOADING = false, BOMB_INDEX = null;
 
 async function loadBombWords() {
   if (BOMB_WORDS) return BOMB_WORDS;
@@ -1098,16 +1071,70 @@ async function loadBombWords() {
   try {
     const res = await fetch("words.txt");
     const text = await res.text();
-    BOMB_WORDS = new Set(
-      text.split(/\s+/).map(w => w.trim().toLowerCase()).filter(w => w.length >= 2)
-    );
+    const list = text.split(/\s+/).map(w => w.trim().toLowerCase()).filter(w => w.length >= 2 && /^[a-z]+$/.test(w));
+    BOMB_WORDS = new Set(list);
+    BOMB_INDEX = list;
     return BOMB_WORDS;
   } catch (err) {
     BOMB_WORDS = new Set();
+    BOMB_INDEX = [];
     return BOMB_WORDS;
   } finally {
     BOMB_WORDS_LOADING = false;
   }
+}
+
+function wordsContaining(combo, maxLen = 99) {
+  if (!BOMB_INDEX) return [];
+  const c = combo.toLowerCase();
+  const out = [];
+  for (let i = 0; i < BOMB_INDEX.length; i++) {
+    const w = BOMB_INDEX[i];
+    if (w.length > maxLen || w.length < c.length + 1) continue;
+    if (w.includes(c)) out.push(w);
+  }
+  return out;
+}
+
+/* ===== BOMB PARTY (RADIAL 4-SEAT VS BOTS) ===== */
+const BOT_PROFILES = {
+  "LOW A2":  { reaction: [6.0, 9.0], maxWordLen: 4, accuracy: 0.50, badge: "#60a5fa" },
+  "HIGH A2": { reaction: [5.0, 7.5], maxWordLen: 5, accuracy: 0.58, badge: "#3b82f6" },
+  "LOW B1":  { reaction: [3.8, 5.6], maxWordLen: 6, accuracy: 0.67, badge: "#2563eb" },
+  "HIGH B1": { reaction: [2.8, 4.2], maxWordLen: 7, accuracy: 0.74, badge: "#1d4ed8" },
+  "LOW B2":  { reaction: [2.1, 3.2], maxWordLen: 9, accuracy: 0.82, badge: "#7c3aed" },
+  "HIGH B2": { reaction: [1.5, 2.3], maxWordLen: 11, accuracy: 0.88, badge: "#6d28d9" },
+  "LOW C1":  { reaction: [1.1, 1.6], maxWordLen: 14, accuracy: 0.93, badge: "#db2777" },
+  "HIGH C1": { reaction: [0.75, 1.15], maxWordLen: 99, accuracy: 0.97, badge: "#be123c" }
+};
+
+function botLineupForDifficulty(diff) {
+  const lineups = {
+    easy: [
+      { name: "Dani",   avatar: "🦊", cefr: "LOW A2" },
+      { name: "Destia", avatar: "🐰", cefr: "HIGH A2" },
+      { name: "Adam",   avatar: "🐼", cefr: "LOW B1" }
+    ],
+    normal: [
+      { name: "Adam",   avatar: "🐼", cefr: "LOW B1" },
+      { name: "Annisa", avatar: "🦉", cefr: "HIGH B1" },
+      { name: "Barrack", avatar: "🧑‍🎤", cefr: "LOW B2" }
+    ],
+    hard: [
+      { name: "Annisa", avatar: "🦉", cefr: "HIGH B1" },
+      { name: "Barrack", avatar: "🧑‍🎤", cefr: "LOW B2" },
+      { name: "Brittney", avatar: "🐱", cefr: "HIGH B2" }
+    ]
+  };
+  return lineups[diff] || lineups.normal;
+}
+
+function highlightCombo(word, combo) {
+  const w = String(word || "");
+  const c = String(combo || "").toLowerCase();
+  const idx = w.toLowerCase().indexOf(c);
+  if (!c || idx === -1) return w;
+  return w.slice(0, idx) + `<span class="combo-match" style="color:#6ee76e;font-weight:800">${w.slice(idx, idx + c.length)}</span>` + w.slice(idx + c.length);
 }
 
 function runBombParty() {
@@ -1136,132 +1163,271 @@ function runBombParty() {
     return;
   }
 
-  const heartsStart = heartsForDiff();
-  const secondsForDiff = { easy: 20, normal: 15, hard: 10 }[activeDiff] || 15;
+  if (!document.getElementById("bomb-arena-css")) {
+    const style = document.createElement("style");
+    style.id = "bomb-arena-css";
+    style.textContent = `
+      .ba-shell { background:#4c423d; color:#f4f0ea; border-radius:18px; padding:14px; position:relative; overflow:hidden; font-family:system-ui,sans-serif; }
+      .ba-top { display:flex; justify-content:center; align-items:center; gap:10px; font-size:0.85rem; color:#e6dfd7; margin-bottom:6px; }
+      .ba-pill { border:1.5px solid rgba(255,255,255,0.45); border-radius:999px; padding:4px 12px; font-weight:700; background:transparent; color:#fff; }
+      .ba-arena { position:relative; width:100%; height:440px; max-width:460px; margin:0 auto; }
+      .ba-seat { position:absolute; width:110px; text-align:center; transform:translate(-50%,-50%); transition:opacity 0.2s; }
+      .ba-seat.dead { opacity:0.35; filter:grayscale(1); }
+      .ba-name { font-size:0.92rem; font-weight:700; margin-bottom:2px; }
+      .ba-hearts { font-size:0.78rem; letter-spacing:1px; margin-bottom:3px; height:16px; }
+      .ba-avatar { width:58px; height:58px; border-radius:10px; background:#7a726c; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto; border:2px solid rgba(255,255,255,0.2); }
+      .ba-cefr { font-size:0.62rem; font-weight:800; letter-spacing:0.06em; margin-top:3px; padding:2px 6px; border-radius:999px; display:inline-block; color:#fff; }
+      .ba-word { font-size:0.84rem; margin-top:3px; min-height:20px; font-weight:700; letter-spacing:0.04em; }
+      .ba-bomb { position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); width:78px; height:78px; border-radius:50%; background:#242220; border:4px solid #3c3835; display:flex; align-items:center; justify-content:center; font-size:1.25rem; font-weight:900; color:#fff; letter-spacing:0.08em; box-shadow:0 0 0 6px rgba(0,0,0,0.18); z-index:4; }
+      .ba-fuse { position:absolute; left:50%; top:48%; width:88px; height:88px; transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
+      .ba-timerbar { text-align:center; font-weight:800; margin:8px 0 4px; font-size:1rem; }
+      .ba-inputrow { display:flex; gap:8px; margin-top:6px; }
+      .ba-inputrow input { flex:1; padding:11px; border-radius:10px; border:2px solid #7a726c; background:#2b2826; color:#fff; font-size:1rem; text-align:center; }
+      .ba-inputrow button { padding:10px 14px; border-radius:10px; border:none; background:#f4f0ea; color:#2b2826; font-weight:800; cursor:pointer; }
+    `;
+    document.head.appendChild(style);
+  }
 
-  let hearts = heartsStart, score = 0, streak = 0, bestStreak = 0, used = new Set();
-  let currentCombo = null, timeLeft = secondsForDiff, timer = null;
-  let toast = "";
+  let lineup = botLineupForDifficulty(activeDiff);
+  if (activeLevel === "C1-C2" || teacherUnlocked) {
+    if (activeLevel === "C1-C2") {
+      lineup = [
+        { name: "Brittney", avatar: "🐱", cefr: "HIGH B2" },
+        { name: "Riefky", avatar: "🐙", cefr: "LOW C1" },
+        { name: "Scatt", avatar: "🦇", cefr: "HIGH C1" }
+      ];
+    }
+  }
 
-  const startCountdown = () => {
-    clearInterval(timer);
-    timer = setInterval(() => {
+  const bots = lineup.map((b, i) => ({
+    ...b,
+    seatClass: ["top", "right", "left"][i] || "left",
+    hearts: heartsForDiff(),
+    word: "",
+    alive: true,
+    timer: null
+  }));
+
+  const player = {
+    name: "You",
+    cefr: activeLevel === "All" ? "YOUR LEVEL" : activeLevel,
+    avatar: "🙂",
+    seatClass: "bottom-left",
+    hearts: heartsForDiff(),
+    word: "",
+    alive: true
+  };
+
+  const secondsForDiff = { easy: 18, normal: 14, hard: 10 }[activeDiff] || 14;
+  let currentCombo = null, timeLeft = secondsForDiff, roundTimer = null, activeSeat = null, usedCombos = new Set(), roundScore = 0, playing = true;
+
+  const seatPositions = {
+    "top": { left: "48%", top: "18%" },
+    "right": { left: "82%", top: "48%" },
+    "left": { left: "18%", top: "48%" },
+    "bottom-left": { left: "30%", top: "82%" }
+  };
+
+  const shell = el("div", "ba-shell", "", stage);
+  const topBar = el("div", "ba-top", "", shell);
+  el("span", "Bomb Party · vs Bots", "", topBar);
+  btn("Show rules", () => {
+    alert("Bomb Party vs Bots:\n- Type a valid English word containing the center combo before the timer hits 0.\n- Matching combo letters highlight in green.\n- Bots scale by CEFR (Low A2 → High C1): higher CEFR = faster reaction + longer/rarer words.\n- Lose a heart on wrong word or timeout. Last player standing wins!");
+  }, "ba-pill", topBar);
+
+  const arena = el("div", "ba-arena", "", shell);
+  const bombEl = el("div", "ba-bomb", "", arena);
+  const fuseSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  fuseSvg.setAttribute("class", "ba-fuse");
+  fuseSvg.setAttribute("viewBox", "0 0 100 100");
+  fuseSvg.innerHTML = `<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffd43b"/></marker></defs><line id="fuseLine" x1="50" y1="50" x2="50" y2="18" stroke="#ffd43b" stroke-width="5" marker-end="url(#arr)"/>`;
+  arena.appendChild(fuseSvg);
+
+  const timerBar = el("div", "ba-timerbar", "", shell);
+  const feedbackEl = el("p", "", "muted", shell);
+  feedbackEl.style.textAlign = "center";
+  feedbackEl.style.minHeight = "20px";
+
+  const inputRow = el("div", "ba-inputrow", "", shell);
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Type your word, then Enter…";
+  input.autocomplete = "off"; input.spellcheck = false;
+  inputRow.appendChild(input);
+  const submitBtn = btn("Submit", () => submitPlayer(), "primary", inputRow);
+
+  const seatEls = {};
+  [...bots, player].forEach(p => {
+    const s = el("div", `ba-seat ${p.seatClass}`, "", arena);
+    const pos = seatPositions[p.seatClass] || seatPositions["top"];
+    s.style.left = pos.left; s.style.top = pos.top;
+
+    el("div", p.name, "ba-name", s);
+    const hEl = el("div", "ba-hearts", "", s);
+    el("div", p.avatar, "ba-avatar", s);
+    const profile = BOT_PROFILES[p.cefr];
+    const badge = el("div", p.cefr, "ba-cefr", s);
+    badge.style.background = profile ? profile.badge : "#3b5bdb";
+    const wEl = el("div", "ba-word", "", s);
+
+    seatEls[p.name] = { root: s, hearts: hEl, word: wEl };
+  });
+
+  const renderSeats = () => {
+    [...bots, player].forEach(p => {
+      const ref = seatEls[p.name];
+      if (!ref) return;
+      ref.root.classList.toggle("dead", !p.alive);
+      ref.hearts.textContent = p.alive ? "❤️".repeat(Math.max(0, p.hearts)) : "💀";
+      ref.word.innerHTML = highlightCombo(p.word, currentCombo ? currentCombo.combo : "");
+    });
+  };
+
+  const pointFuseAt = (seatClass) => {
+    const pos = seatPositions[seatClass] || seatPositions["top"];
+    const x = parseFloat(pos.left) - 50;
+    const y = parseFloat(pos.top) - 48;
+    const line = fuseSvg.querySelector("#fuseLine");
+    if (line) { line.setAttribute("x2", 50 + x * 0.65); line.setAttribute("y2", 50 + y * 0.65); }
+  };
+
+  const clearBotTimers = () => {
+    bots.forEach(b => { if (b.timer) { clearTimeout(b.timer); b.timer = null; } });
+  };
+
+  const resetRound = () => {
+    clearInterval(roundTimer);
+    clearBotTimers();
+    feedbackEl.textContent = "";
+    const pool = bank.filter(b => !usedCombos.has(b.combo));
+    if (!pool.length) usedCombos = new Set();
+    currentCombo = (pool.length ? shuf(pool) : shuf(bank))[0];
+    usedCombos.add(currentCombo.combo);
+    timeLeft = secondsForDiff;
+    playing = true;
+
+    [...bots, player].forEach(p => { p.word = ""; });
+    bombEl.textContent = currentCombo.combo;
+    renderSeats();
+
+    const activePlayers = [...bots, player].filter(p => p.alive);
+    activeSeat = activePlayers[Math.floor(Math.random() * activePlayers.length)];
+    pointFuseAt(activeSeat.seatClass);
+    input.value = "";
+    if (activeSeat === player) setTimeout(() => input.focus(), 80);
+    input.disabled = !player.alive || activeSeat !== player;
+
+    scheduleBots();
+    startRoundTimer();
+  };
+
+  const startRoundTimer = () => {
+    roundTimer = setInterval(() => {
+      if (!playing) return;
       timeLeft--;
-      const tEl = stage.querySelector("[data-bomb-timer]");
-      if (tEl) {
-        tEl.textContent = fmtTime(Math.max(0, timeLeft));
-        if (timeLeft <= 5) tEl.style.color = "var(--bad)";
-      }
+      timerBar.textContent = `⏱️ ${fmtTime(Math.max(0, timeLeft))} · Combo: ${currentCombo.combo}`;
       if (timeLeft <= 5 && timeLeft > 0) sfx("tick");
       if (timeLeft <= 0) {
-        clearInterval(timer);
-        hearts--;
-        streak = 0;
-        breakStreak();
+        clearInterval(roundTimer);
         sfx("explode");
-        if (hearts <= 0) { finishBomb(); return; }
-        toast = "💥 Time's up! Lost a heart.";
-        currentCombo = null;
-        draw();
+        if (activeSeat) {
+          activeSeat.hearts--;
+          if (activeSeat.hearts <= 0) activeSeat.alive = false;
+          activeSeat.word = "💥";
+        }
+        renderSeats();
+        checkWinner();
+        if (playing) setTimeout(resetRound, 1100);
       }
     }, 1000);
   };
 
-  const finishBomb = () => {
-    clearInterval(timer); clearTimers();
-    sfx("explode");
-    stage.innerHTML = "";
-    el("p", "💥 Boom! Out of hearts.", "big", stage);
-    el("p", `Survived ${score} correct · Best streak ${bestStreak}`, "muted", stage);
-    const bestKey = `bomb-party:${activeDiff}`;
-    const isNewBest = recordBest(bestKey, score);
-    if (isNewBest) el("p", "✨ New personal best!", "ref-fix", stage);
-    btn("Play again", runBombParty, "primary", stage);
-    btn("Back to games", () => $("backHome").click(), "", stage);
+  const scheduleBots = () => {
+    clearBotTimers();
+    bots.forEach(bot => {
+      if (!bot.alive) return;
+      const prof = BOT_PROFILES[bot.cefr] || BOT_PROFILES["HIGH B1"];
+      const delaySec = prof.reaction[0] + Math.random() * (prof.reaction[1] - prof.reaction[0]);
+      bot.timer = setTimeout(() => {
+        if (!playing || !bot.alive || !currentCombo) return;
+        const candidates = wordsContaining(currentCombo.combo, prof.maxWordLen);
+        if (candidates.length && Math.random() <= prof.accuracy) {
+          candidates.sort((a, b) => prof.maxWordLen <= 6 ? a.length - b.length : b.length - a.length);
+          const chosen = candidates[Math.floor(Math.random() * Math.min(candidates.length, 8))];
+          bot.word = chosen;
+          renderSeats();
+          sfx("good");
+          if (bot === activeSeat) {
+            roundScore++;
+            awardXP(4);
+            clearInterval(roundTimer);
+            playing = false;
+            setTimeout(resetRound, 600);
+          }
+        } else {
+          bot.word = "…";
+          if (bot === activeSeat) {
+            bot.hearts--;
+            if (bot.hearts <= 0) bot.alive = false;
+            renderSeats();
+            sfx("bad");
+            clearInterval(roundTimer);
+            playing = false;
+            checkWinner();
+            if (playing) setTimeout(resetRound, 900);
+          }
+        }
+      }, delaySec * 1000);
+    });
   };
 
-  const draw = () => {
-    stage.innerHTML = "";
-    el("div", "", "stat", stage).innerHTML =
-      `💣 Bomb Party · ⏱️ <span data-bomb-timer>${fmtTime(timeLeft)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · 🔥 Streak ${streak}`;
-
-    if (!currentCombo) {
-      const pool = bank.filter(b => !used.has(b.combo));
-      if (!pool.length) used = new Set();
-      currentCombo = (pool.length ? shuf(pool) : shuf(bank))[0];
-      used.add(currentCombo.combo);
-      timeLeft = secondsForDiff;
-      startCountdown();
+  const checkWinner = () => {
+    const alive = [...bots, player].filter(p => p.alive);
+    if (alive.length <= 1) {
+      playing = false;
+      clearInterval(roundTimer);
+      clearBotTimers();
+      const winner = alive[0];
+      sfx("stamp");
+      feedbackEl.textContent = winner && winner === player
+        ? "🏆 You won the arena!"
+        : `💀 ${winner ? winner.name + " (" + winner.cefr + ") won the arena."}`;
+      if (winner === player) recordBest(`bomb-party:${activeDiff}`, roundScore);
+      btn("Play again", runBombParty, "primary", shell);
     }
-
-    const comboEl = el("p", currentCombo.combo, "big", stage);
-    comboEl.style.fontSize = "3rem";
-    comboEl.style.letterSpacing = "0.15em";
-    comboEl.style.textAlign = "center";
-    comboEl.style.margin = "20px 0";
-
-    el("p", "Type ANY valid English word containing these letters in order.", "muted", stage);
-
-    const input = el("input", "", "", stage);
-    input.type = "text";
-    input.placeholder = "Type your word, then press Enter…";
-    input.autocomplete = "off"; input.spellcheck = false;
-    input.style.fontSize = "1.2rem";
-    input.style.textAlign = "center";
-    setTimeout(() => input.focus(), 50);
-
-    if (toast) {
-      el("p", toast, "bad", stage);
-      toast = "";
-    }
-
-    const submit = () => {
-      const val = input.value.trim().toLowerCase().replace(/[^a-z]/g, "");
-      if (!val) return;
-
-      const comboLower = currentCombo.combo.toLowerCase();
-      const comboLength = currentCombo.combo.length;
-
-      if (val.length < comboLength + 1) {
-        toast = `Word must be at least ${comboLength + 1} letters long.`;
-        draw(); return;
-      }
-
-      if (!val.includes(comboLower)) {
-        toast = `"${val}" does not contain "${comboLower}".`;
-        draw(); return;
-      }
-
-      if (!BOMB_WORDS.has(val)) {
-        toast = `"${val}" is not in the word list.`;
-        draw(); return;
-      }
-
-      score++;
-      streak++;
-      if (streak > bestStreak) bestStreak = streak;
-      awardXP(5);
-      sfx("defuse");
-      currentCombo = null;
-      clearInterval(timer);
-      draw();
-    };
-
-    input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
-    btn("Check", submit, "primary", stage);
-    btn("Give up (lose a heart)", () => {
-      hearts--;
-      streak = 0;
-      breakStreak();
-      sfx("explode");
-      currentCombo = null;
-      clearInterval(timer);
-      if (hearts <= 0) finishBomb();
-      else draw();
-    }, "", stage);
   };
 
-  draw();
+  const submitPlayer = () => {
+    if (!playing || !player.alive || activeSeat !== player || !currentCombo) return;
+    const val = input.value.trim().toLowerCase().replace(/[^a-z]/g, "");
+    if (!val) return;
+    const comboLower = currentCombo.combo.toLowerCase();
+    if (val.length < comboLower.length + 1 || !val.includes(comboLower) || !BOMB_WORDS.has(val)) {
+      player.word = "❌";
+      renderSeats();
+      player.hearts--;
+      if (player.hearts <= 0) player.alive = false;
+      sfx("bad");
+      clearInterval(roundTimer);
+      playing = false;
+      checkWinner();
+      if (playing) setTimeout(resetRound, 900);
+      return;
+    }
+    player.word = val;
+    renderSeats();
+    roundScore++;
+    awardXP(5);
+    sfx("defuse");
+    clearInterval(roundTimer);
+    playing = false;
+    setTimeout(resetRound, 650);
+  };
+
+  input.addEventListener("keydown", e => { if (e.key === "Enter") submitPlayer(); });
+  submitBtn.onclick = submitPlayer;
+
+  resetRound();
 }
 
 const GAMES = [
@@ -1274,7 +1440,7 @@ const GAMES = [
   { id: "survival-trip", title: "Survival Trip", lane: "functional", laneLabel: "Situational", blurb: "Real travel situations — pick the reply that works.", run: runSurvivalTrip },
   { id: "form-lab", title: "Form Lab", lane: "grammar", laneLabel: "Word Forms", blurb: "Pick the right noun, verb, adjective, or participle.", run: runFormLab },
   { id: "tense-lab", title: "Tense Lab", lane: "grammar", laneLabel: "12 Tenses", blurb: "Fill the gap, then name the tense.", run: runTenseLab },
-  { id: "bomb-party", title: "Bomb Party", lane: "functional", laneLabel: "Speed", blurb: "Type a valid word with the combo before the timer runs out.", run: runBombParty }
+  { id: "bomb-party", title: "Bomb Party", lane: "functional", laneLabel: "Speed", blurb: "4-seat radial arena vs CEFR-ranked bots — defuse the combo first.", run: runBombParty }
 ];
 
 function startGameInstant(gameId) {
