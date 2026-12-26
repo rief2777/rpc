@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#e6dcc6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Riefcourse Proficiency Corner</title>
 <script>
@@ -18,121 +18,245 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,800&display=swap" rel="stylesheet">
 <style>
-:root, :root[data-theme="light"] {
-  box-sizing: border-box; color-scheme: light;
-  --bg: #faf6ee; --card: #fffdf7; --ink: #2a241d; --soft: #6e6255; --hard: #3d3124;
-  --twin: #efe3c8; --line: #e4dac6; --bad: #a62626;
-  --lane-grammar: #3b5bdb; --lane-grammar-bg: #edf2ff;
-  --lane-lexis: #0f766e; --lane-lexis-bg: #e6fcf5;
-  --lane-discourse: #9d4edd; --lane-discourse-bg: #f8f0fc;
-  --lane-functional: #b45309; --lane-functional-bg: #fff4e6;
-  --lane-vault: #be123c; --lane-vault-bg: #fff0f6;
+:root,
+:root[data-theme="light"] {
+  box-sizing: border-box;
+  color-scheme: light;
+  --bg: #e6dcc6;
+  --card: #f0e7d3;
+  --ink: #2a241d;
+  --soft: #5c5144;
+  --hard: #3d3124;
+  --twin: #d9ccb0;
+  --line: #cfc1a4;
+  --bad: #a62626;
+  --lane-grammar: #3b5bdb;
+  --lane-grammar-bg: #dfe6fa;
+  --lane-lexis: #0f766e;
+  --lane-lexis-bg: #d6f0e8;
+  --lane-discourse: #9d4edd;
+  --lane-discourse-bg: #eadcf5;
+  --lane-functional: #b45309;
+  --lane-functional-bg: #f5e6cf;
+  --lane-vault: #be123c;
+  --lane-vault-bg: #f5dbe3;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #000000; --card: #121212; --ink: #efefef; --soft: #999999; --hard: #d6d6d6;
-  --twin: #262626; --line: #2a2a2a; --bad: #ff8a8a;
-  --lane-grammar: #748ffc; --lane-grammar-bg: #171d36;
-  --lane-lexis: #38d9a9; --lane-lexis-bg: #112924;
-  --lane-discourse: #da77f2; --lane-discourse-bg: #271530;
-  --lane-functional: #ffc078; --lane-functional-bg: #2b1d0e;
-  --lane-vault: #ff8787; --lane-vault-bg: #2e121a;
+  --bg: #000000;
+  --card: #121212;
+  --ink: #efefef;
+  --soft: #999999;
+  --hard: #d6d6d6;
+  --twin: #262626;
+  --line: #2a2a2a;
+  --bad: #ff8a8a;
+  --lane-grammar: #748ffc;
+  --lane-grammar-bg: #171d36;
+  --lane-lexis: #38d9a9;
+  --lane-lexis-bg: #112924;
+  --lane-discourse: #da77f2;
+  --lane-discourse-bg: #271530;
+  --lane-functional: #ffc078;
+  --lane-functional-bg: #2b1d0e;
+  --lane-vault: #ff8787;
+  --lane-vault-bg: #2e121a;
 }
+
 * { box-sizing: inherit; }
 html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
 body {
-  min-height: 100%; margin: 0; background: var(--bg); color: var(--ink);
-  font: 17px/1.5 "Literata", Georgia, serif; display: flex; flex-direction: column;
+  min-height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 "Literata", Georgia, serif;
+  display: flex;
+  flex-direction: column;
   transition: background 0.15s ease, color 0.15s ease;
 }
+
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1;
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background-image: url("https://images.pexels.com/photos/18351701/pexels-photo-18351701.jpeg?auto=compress&cs=tinysrgb&w=1600");
-  background-size: cover; background-position: center; background-attachment: fixed;
-  opacity: 0.14; pointer-events: none; transition: opacity 0.15s ease;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  opacity: 0.10;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
 }
 :root[data-theme="dark"] body::before { opacity: 0.07; }
-@media (prefers-reduced-motion: reduce) { body, button { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body, button { transition: none; }
+}
+
 button, input, textarea { font: inherit; color: var(--ink); }
 button {
-  cursor: pointer; font-weight: 600; border-radius: 12px;
-  border: 2px solid var(--line); background: var(--card); padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  padding: 10px 14px;
   transition: border-color 0.12s ease, background 0.12s ease;
 }
 button:hover:not(:disabled) { border-color: var(--hard); background: var(--twin); }
 button:disabled { opacity: 0.45; cursor: default; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 3px solid var(--hard); outline-offset: 2px;
+  outline: 3px solid var(--hard);
+  outline-offset: 2px;
 }
+
 main { width: 100%; max-width: 46rem; margin: 0 auto; padding: 28px 16px 88px; }
 h1 { font-size: 2rem; line-height: 1.15; font-weight: 800; margin: 0 0 8px; }
 h2 { font-size: 1.35rem; margin: 0 0 8px; }
 p { margin: 0 0 12px; }
 .lead, .muted { color: var(--soft); }
+
 .card {
-  background: var(--card); border: 2px solid var(--line);
-  border-radius: 18px; padding: 18px 20px; margin-bottom: 16px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
 }
+
 #firstRunHint {
-  background: var(--card); border: 2px dashed var(--lane-lexis);
-  border-radius: 14px; padding: 12px 16px; margin-bottom: 14px;
-  color: var(--soft); font-size: 0.92rem;
+  background: var(--card);
+  border: 2px dashed var(--lane-lexis);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  color: var(--soft);
+  font-size: 0.92rem;
 }
 #firstRunHint strong { color: var(--hard); }
-.level-filter { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
-.level-filter button { padding: 6px 12px; font-size: 0.85rem; border-radius: 999px; font-weight: 700; }
-.level-filter button.primary { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+.level-filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.level-filter button {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.level-filter button.primary {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+
 .game-list {
-  list-style: none; margin: 0; padding: 0; display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
 }
 .game-list li { aspect-ratio: auto; min-height: 0; }
 .game-list button {
-  display: flex; flex-direction: column; justify-content: space-between;
-  width: 100%; height: 100%; text-align: left; border: 2px solid var(--line);
-  border-top: 4px solid var(--lane-accent, var(--hard)); border-radius: 14px;
-  padding: 12px; background: var(--lane-bg, var(--card)); gap: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  border: 2px solid var(--line);
+  border-top: 4px solid var(--lane-accent, var(--hard));
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--lane-bg, var(--card));
+  gap: 4px;
 }
-.game-list button:hover { filter: brightness(0.98); border-color: var(--lane-accent, var(--hard)); }
+.game-list button:hover { filter: brightness(0.97); border-color: var(--lane-accent, var(--hard)); }
 .game-list li[data-lane="grammar"] button { --lane-accent: var(--lane-grammar); --lane-bg: var(--lane-grammar-bg); }
 .game-list li[data-lane="lexis"] button { --lane-accent: var(--lane-lexis); --lane-bg: var(--lane-lexis-bg); }
 .game-list li[data-lane="discourse"] button { --lane-accent: var(--lane-discourse); --lane-bg: var(--lane-discourse-bg); }
 .game-list li[data-lane="functional"] button { --lane-accent: var(--lane-functional); --lane-bg: var(--lane-functional-bg); }
 .game-list li[data-lane="vault"] button { --lane-accent: var(--lane-vault); --lane-bg: var(--lane-vault-bg); }
 .lane-pill {
-  display: inline-block; align-self: flex-start; font-size: 0.65rem; font-weight: 800;
-  letter-spacing: 0.03em; text-transform: uppercase; color: var(--lane-accent, var(--hard)); margin-bottom: 3px;
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lane-accent, var(--hard));
+  margin-bottom: 3px;
 }
 .game-list strong { display: block; font-size: 1rem; font-weight: 800; color: var(--hard); }
 .game-list span {
-  color: var(--soft); font-size: 0.78rem; font-weight: 400; line-height: 1.3;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden; margin-top: 4px;
+  color: var(--soft);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 4px;
 }
 .game-list em {
-  display: block; font-style: normal; font-size: 0.72rem; color: var(--soft);
-  margin-top: auto; padding-top: 4px;
+  display: block;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--soft);
+  margin-top: auto;
+  padding-top: 4px;
 }
-@media (min-width: 640px) { .game-list li { aspect-ratio: 1 / 1; } }
+@media (min-width: 640px) {
+  .game-list li { aspect-ratio: 1 / 1; }
+}
+
 .quick-play {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  width: 100%; text-align: left; background: var(--ink); color: var(--card) !important;
-  border: 2px solid var(--ink); border-radius: 16px; padding: 16px 18px;
-  margin-bottom: 16px; font-weight: 800; font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--ink);
+  color: var(--card) !important;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: 1.05rem;
 }
 .quick-play:hover { opacity: 0.92; background: var(--ink); }
 .quick-play small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
 .quick-play span { font-size: 1.6rem; line-height: 1; }
+
 #playBar {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 10px 16px; border-bottom: 2px solid var(--line); background: var(--card);
-  position: sticky; top: 0; z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--line);
+  background: var(--card);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 #playBar b { font-weight: 800; margin-right: auto; }
 #playBar button { padding: 6px 12px; font-size: 0.92rem; }
 #xpToast { font-weight: 800; font-size: 0.9rem; color: var(--hard); }
+
 .opt-grid { display: grid; gap: 10px; margin-top: 12px; }
 .opt-grid button { width: 100%; text-align: left; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -143,41 +267,66 @@ p { margin: 0 0 12px; }
 .big { font-size: 1.25rem; font-weight: 800; color: var(--hard); }
 .bad { color: var(--bad); font-weight: 600; }
 .slot {
-  border: 2px dashed var(--line); border-radius: 12px;
-  padding: 10px 12px; margin-top: 8px; background: var(--bg);
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: var(--bg);
 }
 textarea, input[type="text"] {
-  width: 100%; padding: 12px; border: 2px solid var(--line);
-  border-radius: 12px; background: var(--bg);
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
 }
 textarea { min-height: 140px; resize: vertical; }
 progress { width: 100%; height: 10px; margin: 8px 0; accent-color: var(--hard); }
+
 .ref-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .ref-controls input[type="text"] { flex: 1; min-width: 180px; }
 .ref-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .ref-pills button { padding: 5px 10px; font-size: 0.85rem; border-radius: 999px; }
 .ref-card {
-  border: 2px solid var(--line); border-radius: 14px;
-  padding: 12px 14px; margin-bottom: 10px; background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--bg);
 }
 .ref-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
 .ref-pair {
-  display: grid; gap: 6px; margin-top: 8px; padding: 8px 10px;
-  border-radius: 10px; background: var(--card); border: 1px dashed var(--line); font-size: 0.94rem;
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px dashed var(--line);
+  font-size: 0.94rem;
 }
 .ref-trap { color: var(--bad); font-weight: 600; }
 .ref-fix { color: var(--lane-lexis); font-weight: 600; }
+
 .diff-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .diff-old { text-decoration: line-through; color: var(--bad); background: var(--lane-vault-bg); padding: 1px 6px; border-radius: 6px; }
 .diff-new { color: var(--lane-lexis); background: var(--lane-lexis-bg); padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+
 #floatControls {
-  position: fixed; bottom: 16px; right: 16px; z-index: 99;
-  display: flex; gap: 8px;
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 99;
+  display: flex;
+  gap: 8px;
 }
 #floatControls button {
-  border-radius: 999px; padding: 10px 14px; font-size: 0.9rem;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
+
 footer { margin-top: 24px; color: var(--soft); font-size: 0.95rem; }
 footer a { color: var(--hard); font-weight: 600; }
 [hidden] { display: none !important; }
@@ -190,14 +339,18 @@ footer a { color: var(--hard); font-weight: 600; }
 <main id="homeView">
   <h1>Riefcourse Proficiency Corner</h1>
   <p class="lead">Free English practice for phones and laptops. No installs, no paywalls.</p>
+
   <div id="firstRunHint" hidden>
     <strong>New here?</strong> Tap <em>Quick Play</em> for a fast adaptive mix — or pick any game below. You can switch difficulty and mode from ⚙️ inside a session.
   </div>
+
   <div class="level-filter" id="levelFilter" role="tablist" aria-label="Filter by CEFR level"></div>
+
   <button type="button" class="quick-play" id="quickPlayBtn">
     <div>▶ Quick Play<small>10 adaptive questions, mixed skills</small></div>
     <span aria-hidden="true">→</span>
   </button>
+
   <section class="card" id="passportCard" aria-live="polite" hidden></section>
   <ul class="game-list" id="gameList"></ul>
   <footer>
@@ -215,6 +368,7 @@ footer a { color: var(--hard); font-weight: 600; }
     <button type="button" id="sfxBtn" aria-label="Toggle sound effects">🔔 SFX</button>
     <button type="button" id="barThemeBtn" aria-label="Switch theme">🌑 Dark</button>
   </header>
+
   <main>
     <section class="card" id="difficultyView" hidden>
       <h2>Session options</h2>
@@ -271,7 +425,7 @@ footer a { color: var(--hard); font-weight: 600; }
 </script>
 
 <noscript>
-  <div style="max-width:46rem;margin:2rem auto;padding:1rem;border:2px solid #e4dac6;border-radius:14px;background:#fffdf7;color:#2a241d;font-family:Georgia,serif;">
+  <div style="max-width:46rem;margin:2rem auto;padding:1rem;border:2px solid #cfc1a4;border-radius:14px;background:#f0e7d3;color:#2a241d;font-family:Georgia,serif;">
     <strong>JavaScript is required.</strong> Riefcourse Proficiency Corner runs entirely in your browser — please enable JavaScript to play.
   </div>
 </noscript>
