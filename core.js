@@ -178,7 +178,7 @@ function applyTheme(t) {
   if ($("homeThemeBtn")) $("homeThemeBtn").textContent = label;
   if ($("barThemeBtn")) $("barThemeBtn").textContent = label;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "dark" ? "#1e2129" : "#fffbe6");
+  if (meta) meta.setAttribute("content", t === "dark" ? "#1e2129" : "#ede8dd");
   try { localStorage.setItem("riefcourse-theme", t); } catch (e) {}
 }
 if ($("homeThemeBtn")) $("homeThemeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
