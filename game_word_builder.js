@@ -91,11 +91,14 @@ window.runWordBuilder = async function() {
     allValid = wbAllValidWords(chosen.letters, dict);
   }
 
-  const lettersLower = chosen.letters.toLowerCase().split("");
+  // Fixed shuffled tile pool so positions never jump when letters are chosen
+  const tilePool = shuf(chosen.letters.toLowerCase().split(""));
+  const usedTiles = new Set(); // indices of tiles currently chosen
+
   let timeLeft = diffCfg.time;
   let hearts = diffCfg.hearts;
   let found = new Set();
-  let selected = [];
+  let selected = []; // [{ char, tileIndex }]
   let playing = true;
 
   const top = el("div", "", "stat", stage);
@@ -151,35 +154,38 @@ window.runWordBuilder = async function() {
   };
 
   const updateBoard = () => {
-    wordEl.textContent = selected.length ? selected.join(" ").toUpperCase() : "— — —";
+    wordEl.textContent = selected.length
+      ? selected.map(x => x.char).join(" ").toUpperCase()
+      : "— — —";
   };
 
   const renderLetters = () => {
     lettersRow.innerHTML = "";
-    const counts = {};
-    lettersLower.forEach(l => counts[l] = (counts[l] || 0) + 1);
-    selected.forEach(l => counts[l]--);
-    const avail = [];
-    Object.keys(counts).forEach(l => {
-      for (let i = 0; i < counts[l]; i++) avail.push(l);
-    });
-    shuf(avail).forEach(l => {
+    tilePool.forEach((l, idx) => {
+      const isUsed = usedTiles.has(idx);
       const b = btn(l.toUpperCase(), () => {
-        if (!playing) return;
-        selected.push(l);
+        if (!playing || isUsed) return;
+        usedTiles.add(idx);
+        selected.push({ char: l, tileIndex: idx });
         updateBoard();
         renderLetters();
       }, "", lettersRow);
-      b.style.width = "44px";
-      b.style.height = "44px";
+      b.style.width = "40px";
+      b.style.height = "40px";
       b.style.padding = "0";
       b.style.fontWeight = "800";
-      b.disabled = !playing;
+      b.disabled = !playing || isUsed;
+      if (isUsed) {
+        b.style.opacity = "0.25";
+        b.style.background = "var(--twin)";
+        b.style.color = "var(--soft)";
+      }
     });
   };
 
   const resetInput = () => {
     selected = [];
+    usedTiles.clear();
     updateBoard();
     renderLetters();
   };
@@ -197,7 +203,7 @@ window.runWordBuilder = async function() {
 
   const submitWord = () => {
     if (!playing) return;
-    const word = selected.join("").toLowerCase();
+    const word = selected.map(x => x.char).join("").toLowerCase();
     if (word.length < 3) {
       feedback.textContent = "Words need at least 3 letters.";
       feedback.className = "bad";
@@ -234,30 +240,35 @@ window.runWordBuilder = async function() {
 
   controls.appendChild(btn("Enter", submitWord, "primary", controls));
   controls.appendChild(btn("Delete", () => {
-    selected.pop();
+    const last = selected.pop();
+    if (last) usedTiles.delete(last.tileIndex);
     updateBoard();
     renderLetters();
   }, "", controls));
   controls.appendChild(btn("Clear", resetInput, "", controls));
-  controls.appendChild(btn("Scramble", renderLetters, "", controls));
+  controls.appendChild(btn("Scramble", () => {
+    // Reshuffle only unused tiles? Or reshuffle order and clear selection:
+    resetInput();
+  }, "", controls));
 
   const keyHandler = e => {
     if (!playing) return;
     if (e.key === "Enter") { submitWord(); return; }
     if (e.key === "Backspace") {
       e.preventDefault();
-      selected.pop();
+      const last = selected.pop();
+      if (last) usedTiles.delete(last.tileIndex);
       updateBoard();
       renderLetters();
       return;
     }
     const k = e.key.toLowerCase();
     if (/^[a-z]$/.test(k)) {
-      const counts = {};
-      lettersLower.forEach(l => counts[l] = (counts[l] || 0) + 1);
-      selected.forEach(l => counts[l]--);
-      if (counts[k] > 0) {
-        selected.push(k);
+      // Find the first unused tile matching this letter
+      const idx = tilePool.findIndex((l, i) => l === k && !usedTiles.has(i));
+      if (idx !== -1) {
+        usedTiles.add(idx);
+        selected.push({ char: k, tileIndex: idx });
         updateBoard();
         renderLetters();
       }
