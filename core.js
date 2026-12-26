@@ -37,6 +37,37 @@ const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const heartsForDiff = () => ({ easy: 6, normal: 4, hard: 3 }[activeDiff] || 4);
 const xpGain = () => ({ easy: 8, normal: 10, hard: 15 }[activeDiff] || 10);
 
+/* ===== RECENTLY SEEN QUEUE (anti-repeat) ===== */
+const SEEN_KEY = "riefcourse-recent-seen";
+let recentSeen = {};
+try {
+  const raw = localStorage.getItem(SEEN_KEY);
+  if (raw) recentSeen = JSON.parse(raw) || {};
+} catch (e) { recentSeen = {}; }
+const saveRecentSeen = () => {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(recentSeen)); } catch (e) {}
+};
+function questionFingerprint(q, fallback = "") {
+  if (!q) return fallback;
+  const p = q.prompt || q.q || q.task || (Array.isArray(q) ? q[0] : "");
+  return String(p || fallback).slice(0, 90);
+}
+function markQuestionsSeen(gameKey, items) {
+  if (!recentSeen[gameKey]) recentSeen[gameKey] = [];
+  const ids = items.map(q => questionFingerprint(q));
+  recentSeen[gameKey] = [...new Set([...ids, ...recentSeen[gameKey]])].slice(0, 120);
+  saveRecentSeen();
+}
+function sortLeastRecentlySeen(gameKey, items) {
+  const seen = new Set(recentSeen[gameKey] || []);
+  const fresh = [], old = [];
+  items.forEach(q => {
+    if (seen.has(questionFingerprint(q))) old.push(q);
+    else fresh.push(q);
+  });
+  return [...shuf(fresh), ...shuf(old)];
+}
+
 /* ===== PASSPORT ===== */
 const PASS_KEY = "riefcourse-passport";
 let passport = {
@@ -112,8 +143,11 @@ function toggleTeacherUnlock() {
 function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
   if (activeLevel === "All") return arr;
+  // Include exact level + mixed so a 10-question level pool never starves
   const exact = arr.filter(q => q && q.level === activeLevel);
-  return exact.length ? exact : arr;
+  const mixed = arr.filter(q => !q || !q.level || q.level === "mixed");
+  const combined = [...exact, ...mixed];
+  return combined.length ? combined : arr;
 }
 
 function renderLevelFilter() {
@@ -259,7 +293,8 @@ function renderPassport() {
   btn("Reset passport", () => {
     if (confirm("Erase all progress?")) {
       passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
-      savePassport(); renderPassport(); renderHomeList();
+      recentSeen = {};
+      savePassport(); saveRecentSeen(); renderPassport(); renderHomeList();
     }
   }, "", row);
 }
