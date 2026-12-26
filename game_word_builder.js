@@ -59,8 +59,10 @@ window.runWordBuilder = async function() {
   clearTimers();
   stage.innerHTML = "";
 
-  el("p", "Loading dictionary…", "big", stage);
+  const loadingMsg = el("p", "Loading dictionary…", "big", stage);
   const dict = await loadWbWords();
+  loadingMsg.remove();
+
   if (!dict || !dict.size) {
     stage.innerHTML = "";
     el("p", "Could not load words.txt.", "bad", stage);
@@ -75,7 +77,6 @@ window.runWordBuilder = async function() {
     hard:   { time: 60,  goal: 18, hearts: 3 }
   }[activeDiff] || { time: 90, goal: 14, hearts: 4 };
 
-  // Pick a family that actually has plenty of valid words
   let chosen = null, allValid = [];
   const shuffledFams = shuf(WB_FAMILIES);
   for (const fam of shuffledFams) {
@@ -91,15 +92,17 @@ window.runWordBuilder = async function() {
     allValid = wbAllValidWords(chosen.letters, dict);
   }
 
-  const letters = chosen.letters.toUpperCase().split("");
+  // Keep everything lowercase for logic; uppercase only for display
+  const lettersLower = chosen.letters.toLowerCase().split("");
+  const lettersUpper = chosen.letters.toUpperCase().split("");
   const validSet = new Set(allValid);
+
   let timeLeft = diffCfg.time;
   let hearts = diffCfg.hearts;
   let found = new Set();
   let selected = [];
   let playing = true;
 
-  // Top bar
   const top = el("div", "", "stat", stage);
   const board = el("div", "", "slot", stage);
   board.style.textAlign = "center";
@@ -109,20 +112,17 @@ window.runWordBuilder = async function() {
   wordEl.style.fontSize = "1.8rem";
   wordEl.textContent = "— — —";
   const subEl = el("div", "", "muted", board);
+  subEl.textContent = `Letters from: ${chosen.label}`;
 
-  // Letter buttons
   const lettersRow = el("div", "", "row", stage);
   lettersRow.style.justifyContent = "center";
 
-  // Action buttons
   const controls = el("div", "", "row", stage);
 
-  // Feedback
   const feedback = el("p", "", "", stage);
   feedback.style.fontWeight = "700";
   feedback.style.minHeight = "24px";
 
-  // Found list (notebook)
   el("h2", "Your notebook", "", stage);
   const paper = el("div", "", "slot", stage);
   paper.style.maxHeight = "220px";
@@ -143,7 +143,6 @@ window.runWordBuilder = async function() {
       el("p", `No words found yet. Try making a 3+ letter word from ${chosen.label}.`, "muted", paper);
       return;
     }
-    // Group found words by length
     const byLen = {};
     [...found].forEach(w => {
       const len = w.length;
@@ -158,20 +157,20 @@ window.runWordBuilder = async function() {
   };
 
   const updateBoard = () => {
-    wordEl.textContent = selected.length ? selected.join(" ") : "— — —";
+    wordEl.textContent = selected.length ? selected.join(" ").toUpperCase() : "— — —";
   };
 
   const renderLetters = () => {
     lettersRow.innerHTML = "";
     const counts = {};
-    letters.forEach(l => counts[l] = (counts[l] || 0) + 1);
+    lettersLower.forEach(l => counts[l] = (counts[l] || 0) + 1);
     selected.forEach(l => counts[l]--);
     const avail = [];
     Object.keys(counts).forEach(l => {
       for (let i = 0; i < counts[l]; i++) avail.push(l);
     });
     shuf(avail).forEach(l => {
-      const b = btn(l, () => {
+      const b = btn(l.toUpperCase(), () => {
         if (!playing) return;
         selected.push(l);
         updateBoard();
@@ -210,9 +209,9 @@ window.runWordBuilder = async function() {
       feedback.className = "bad";
       return;
     }
-    // Check if made from available letters
+    // Letters check (all lowercase now)
     const poolCounts = {};
-    letters.forEach(l => poolCounts[l] = (poolCounts[l] || 0) + 1);
+    lettersLower.forEach(l => poolCounts[l] = (poolCounts[l] || 0) + 1);
     for (const ch of word) {
       if (!poolCounts[ch]) {
         feedback.textContent = `"${word.toUpperCase()}" uses letters not in ${chosen.label}.`;
@@ -269,10 +268,10 @@ window.runWordBuilder = async function() {
       renderLetters();
       return;
     }
-    const k = e.key.toUpperCase();
-    if (/^[A-Z]$/.test(k)) {
+    const k = e.key.toLowerCase();
+    if (/^[a-z]$/.test(k)) {
       const counts = {};
-      letters.forEach(l => counts[l] = (counts[l] || 0) + 1);
+      lettersLower.forEach(l => counts[l] = (counts[l] || 0) + 1);
       selected.forEach(l => counts[l]--);
       if (counts[k] > 0) {
         selected.push(k);
