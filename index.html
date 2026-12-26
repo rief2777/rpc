@@ -256,7 +256,19 @@ footer a { color: var(--hard); font-weight: 600; }
 <script src="bomb_party_questions.js"></script>
 <script src="questions-loader.js"></script>
 <script src="lessons.js"></script>
-<script src="app.js"></script>
+<script src="core.js"></script>
+<script src="engine.js"></script>
+<script src="games.js"></script>
+<script src="bombparty.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    renderLevelFilter();
+    renderPassport();
+    renderHomeList();
+    if (document.getElementById("backHome")) document.getElementById("backHome").onclick = showHome;
+    if (document.getElementById("quickPlayBtn")) document.getElementById("quickPlayBtn").onclick = quickPlay;
+  });
+</script>
 
 <noscript>
   <div style="max-width:46rem;margin:2rem auto;padding:1rem;border:2px solid #e4dac6;border-radius:14px;background:#fffdf7;color:#2a241d;font-family:Georgia,serif;">
