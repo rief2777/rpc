@@ -3,12 +3,12 @@
   box-sizing: border-box;
   color-scheme: light;
 
-  /* Light rose/blush palette */
-  --bg: #fffbe6;
-  --card: #ffe8ef;
-  --twin: #f6c8d6;
-  --line: #d89aa9;
-  --accent: #c45c70;
+  /* Exact 4-color light palette */
+  --bg: #fffbe6;              /* strip 4 */
+  --card: #ffe8ef;            /* strip 3 */
+  --twin: #f6c8d6;            /* strip 2 */
+  --accent: #c45c70;          /* strip 1 */
+  --line: #e2a9b7;
   --ink: #351720;
   --soft: #7a3b4b;
   --hard: #c45c70;
@@ -22,13 +22,13 @@
   color-scheme: dark;
 
   /* Exact 4-color dark palette */
-  --bg: #1e2129;
-  --card: #353a47;
-  --twin: #434959;
-  --line: #4f5668;
-  --accent: #ffcf70;
-  --ink: #f2f2f2;
-  --soft: #b4bac7;
+  --bg: #1e2129;              /* strip 1 */
+  --card: #353a47;            /* strip 2 */
+  --twin: #424857;
+  --line: #51586b;
+  --accent: #ffcf70;          /* strip 3 */
+  --ink: #f2f2f2;             /* strip 4 */
+  --soft: #b8bfce;
   --hard: #ffcf70;
   --bad: #ff7b89;
 }
@@ -128,7 +128,7 @@ p { margin: 0 0 12px; }
 .quick-play small { display: block; font-weight: 600; font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
 .quick-play span { font-size: 1.6rem; line-height: 1; }
 
-/* ===== GAME LIST & DISTINCT TILE CATEGORIES ===== */
+/* ===== GAME GRID & DISTINCT TILE CATEGORIES ===== */
 .game-list {
   list-style: none;
   margin: 0;
@@ -137,8 +137,10 @@ p { margin: 0 0 12px; }
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
-.game-list li { min-height: 0; display: flex; }
-
+.game-list li {
+  min-height: 0;
+  display: flex;
+}
 .game-list button {
   display: flex;
   flex-direction: column;
@@ -154,24 +156,40 @@ p { margin: 0 0 12px; }
   gap: 4px;
 }
 .game-list button:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.05);
   border-color: var(--tile-accent, var(--accent));
 }
 
-/* Light mode subtle category tints */
-:root[data-theme="light"] .game-list button,
-:root:not([data-theme="dark"]) .game-list button {
-  background: var(--card);
+/* Light mode: every category gets its own subtle blush/rose tint + stripe */
+:root[data-theme="light"] .game-list li[data-lane="lexis"] button,
+:root:not([data-theme="dark"]) .game-list li[data-lane="lexis"] button {
+  --tile-accent: #b34c63;
+  --tile-bg: #ffe0e9;
 }
-:root[data-theme="light"] .game-list li[data-lane="lexis"] button { background: #ffe0e9; --tile-accent: #b34c63; }
-:root[data-theme="light"] .game-list li[data-lane="grammar"] button { background: #f9d9e3; --tile-accent: #8e3b50; }
-:root[data-theme="light"] .game-list li[data-lane="discourse"] button { background: #f6c8d6; --tile-accent: #c45c70; }
-:root[data-theme="light"] .game-list li[data-lane="functional"] button { background: #fce4ec; --tile-accent: #9c4a5c; }
-:root[data-theme="light"] .game-list li[data-lane="vault"] button { background: #fbd2de; --tile-accent: #9e2a45; }
+:root[data-theme="light"] .game-list li[data-lane="grammar"] button,
+:root:not([data-theme="dark"]) .game-list li[data-lane="grammar"] button {
+  --tile-accent: #8e3b50;
+  --tile-bg: #f9d9e3;
+}
+:root[data-theme="light"] .game-list li[data-lane="discourse"] button,
+:root:not([data-theme="dark"]) .game-list li[data-lane="discourse"] button {
+  --tile-accent: #c45c70;
+  --tile-bg: #f6c8d6;
+}
+:root[data-theme="light"] .game-list li[data-lane="functional"] button,
+:root:not([data-theme="dark"]) .game-list li[data-lane="functional"] button {
+  --tile-accent: #9c4a5c;
+  --tile-bg: #fce4ec;
+}
+:root[data-theme="light"] .game-list li[data-lane="vault"] button,
+:root:not([data-theme="dark"]) .game-list li[data-lane="vault"] button {
+  --tile-accent: #9e2a45;
+  --tile-bg: #fbd2de;
+}
 
-/* Dark mode: NO pastel washes, clean dark slate tiles + distinct colored top border/pill */
+/* Dark mode: solid dark slate card surface + distinct bright top stripe & pill */
 :root[data-theme="dark"] .game-list button {
-  background: var(--card);
+  --tile-bg: var(--card);
 }
 :root[data-theme="dark"] .game-list li[data-lane="lexis"] button { --tile-accent: #5ee0b8; }
 :root[data-theme="dark"] .game-list li[data-lane="grammar"] button { --tile-accent: #8ea6ff; }
