@@ -91,14 +91,13 @@ window.runWordBuilder = async function() {
     allValid = wbAllValidWords(chosen.letters, dict);
   }
 
-  // Fixed shuffled tile pool so positions never jump when letters are chosen
   const tilePool = shuf(chosen.letters.toLowerCase().split(""));
-  const usedTiles = new Set(); // indices of tiles currently chosen
+  const usedTiles = new Set();
 
   let timeLeft = diffCfg.time;
   let hearts = diffCfg.hearts;
   let found = new Set();
-  let selected = []; // [{ char, tileIndex }]
+  let selected = [];
   let playing = true;
 
   const top = el("div", "", "stat", stage);
@@ -110,7 +109,7 @@ window.runWordBuilder = async function() {
   wordEl.style.fontSize = "1.8rem";
   wordEl.textContent = "— — —";
   const subEl = el("div", "", "muted", board);
-  subEl.textContent = `Letters: ${chosen.label}`;
+  subEl.textContent = `Letters: ${chosen.label} · v2`;
 
   const lettersRow = el("div", "", "row", stage);
   lettersRow.style.justifyContent = "center";
@@ -176,7 +175,7 @@ window.runWordBuilder = async function() {
       b.style.fontWeight = "800";
       b.disabled = !playing || isUsed;
       if (isUsed) {
-        b.style.opacity = "0.25";
+        b.style.opacity = "0.3";
         b.style.background = "var(--twin)";
         b.style.color = "var(--soft)";
       }
@@ -246,10 +245,7 @@ window.runWordBuilder = async function() {
     renderLetters();
   }, "", controls));
   controls.appendChild(btn("Clear", resetInput, "", controls));
-  controls.appendChild(btn("Scramble", () => {
-    // Reshuffle only unused tiles? Or reshuffle order and clear selection:
-    resetInput();
-  }, "", controls));
+  controls.appendChild(btn("Scramble", resetInput, "", controls));
 
   const keyHandler = e => {
     if (!playing) return;
@@ -264,7 +260,6 @@ window.runWordBuilder = async function() {
     }
     const k = e.key.toLowerCase();
     if (/^[a-z]$/.test(k)) {
-      // Find the first unused tile matching this letter
       const idx = tilePool.findIndex((l, i) => l === k && !usedTiles.has(i));
       if (idx !== -1) {
         usedTiles.add(idx);
