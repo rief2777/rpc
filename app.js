@@ -8,7 +8,7 @@ const shuf = arr => {
   }
   return b;
 };
-const norm = s => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+const norm = s => String(s ?? "").trim().toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, " ");
 const el = (tag, text = "", cls = "", parent = null) => {
   const node = document.createElement(tag);
   if (text) node.textContent = text;
@@ -32,6 +32,30 @@ const SESSION_CAPS = {
 };
 const DEFAULT_CAP = 10;
 const getSessionCap = id => SESSION_CAPS[id] || DEFAULT_CAP;
+
+/* ===== LEARNING PASSPORT & VAULT (declared BEFORE anything uses it) ===== */
+const PASS_KEY = "riefcourse-passport";
+const FIRST_RUN_KEY = "riefcourse-seen";
+function vaultKeyFor(gameId, q) { return `${gameId || "misc"}::${q.prompt}::${q.answer}`; }
+const vaultKey = q => vaultKeyFor(activeGameId, q);
+
+let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {}, levelBests: {}, unlockedNotice: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(PASS_KEY));
+  if (saved && saved.games) {
+    const migratedVault = {};
+    Object.entries(saved.vault || {}).forEach(([k, v]) => {
+      if (v && v.item) migratedVault[vaultKeyFor(k.split("::")[0], v.item)] = v;
+      else migratedVault[k] = v;
+    });
+    passport = {
+      xp: saved.xp || 0, games: saved.games || {}, bests: saved.bests || {},
+      streak: saved.streak || 0, bestStreak: saved.bestStreak || 0, vault: migratedVault,
+      levelBests: saved.levelBests || {}, unlockedNotice: saved.unlockedNotice || []
+    };
+  }
+} catch (e) {}
+const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
 
 /* ===== CEFR LEVEL + PROGRESSION ===== */
 const LEVEL_KEY = "riefcourse-level";
@@ -126,15 +150,13 @@ function renderLevelFilter() {
   });
 }
 
-/* Secret code #1: type "september" */
+/* Secret codes */
 let secretBuffer = "";
 document.addEventListener("keydown", e => {
   if (e.key.length !== 1) return;
   secretBuffer = (secretBuffer + e.key.toLowerCase()).slice(-20);
   if (secretBuffer.endsWith("september")) { secretBuffer = ""; toggleTeacherUnlock(); }
 });
-
-/* Secret code #2: tap title 5 times */
 let titleTapCount = 0, titleTapTimer = null;
 function bindTitleSecret() {
   const h1 = document.querySelector("#homeView h1");
@@ -155,6 +177,8 @@ function applyTheme(t) {
   const label = t === "dark" ? "☀️ Light" : "🌑 Dark";
   if ($("homeThemeBtn")) $("homeThemeBtn").textContent = label;
   if ($("barThemeBtn")) $("barThemeBtn").textContent = label;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#000000" : "#faf6ee");
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
 }
 const toggleTheme = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -162,7 +186,7 @@ if ($("homeThemeBtn")) $("homeThemeBtn").onclick = toggleTheme;
 if ($("barThemeBtn")) $("barThemeBtn").onclick = toggleTheme;
 try { applyTheme(localStorage.getItem(THEME_KEY) || "light"); } catch (e) { applyTheme("light"); }
 
-/* ----- Background Music & SFX ----- */
+/* ----- Music & SFX ----- */
 const bgm = $("bgm");
 let musicOn = false;
 if (bgm) bgm.volume = 0.4;
@@ -182,7 +206,6 @@ if ($("musicBtn")) {
     }
   };
 }
-
 let sfxMuted = false, audioCtx;
 try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
 const updateSfxLabel = () => { if ($("sfxBtn")) $("sfxBtn").textContent = sfxMuted ? "🔕 SFX Off" : "🔔 SFX On"; };
@@ -194,7 +217,6 @@ if ($("sfxBtn")) {
   };
 }
 updateSfxLabel();
-
 function sfx(kind) {
   if (sfxMuted) return;
   try {
@@ -211,31 +233,24 @@ function sfx(kind) {
     };
     const boom = () => {
       const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
-      o1.type = "sine";
-      o1.frequency.setValueAtTime(90, now);
+      o1.type = "sine"; o1.frequency.setValueAtTime(90, now);
       o1.frequency.exponentialRampToValueAtTime(25, now + 0.7);
       g1.gain.setValueAtTime(0.45, now);
       g1.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
       o1.connect(g1).connect(audioCtx.destination);
       o1.start(now); o1.stop(now + 0.8);
-
       const bufferSize = audioCtx.sampleRate * 0.5;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
-      const noise = audioCtx.createBufferSource();
-      const noiseGain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(600, now);
+      const noise = audioCtx.createBufferSource(), noiseGain = audioCtx.createGain(), filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(600, now);
       filter.frequency.exponentialRampToValueAtTime(80, now + 0.5);
-      noise.buffer = buffer;
-      noiseGain.gain.setValueAtTime(0.35, now);
+      noise.buffer = buffer; noiseGain.gain.setValueAtTime(0.35, now);
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
       noise.connect(filter).connect(noiseGain).connect(audioCtx.destination);
       noise.start(now);
     };
-
     if (kind === "good") { tone(660, 0, 0.12, "sine"); tone(990, 0.09, 0.18, "sine"); }
     else if (kind === "bad") { tone(170, 0, 0.25, "sawtooth"); }
     else if (kind === "tick") { tone(880, 0, 0.04, "square", 0.06); }
@@ -280,7 +295,6 @@ function lessonCodeFor(q) {
   if (text.includes("by the time") && text.includes("will")) return "T-06";
   return null;
 }
-
 function renderLessonCard(q, parent, compact = false) {
   const code = lessonCodeFor(q);
   const entry = code ? L[code] : null;
@@ -301,20 +315,15 @@ function showGrammarRecords() {
   stage.innerHTML = "";
   el("h2", "📘 Grammar Records & Quick Examples", "", stage);
   el("p", "Browse clear-cut Trap vs. Fix examples before you play. Filter by topic or search a keyword.", "muted", stage);
-
   const bankEntries = Object.values(window.LESSON_BANK || {});
   const areas = ["All", ...new Set(bankEntries.map(e => e.area || "General"))];
   let activeArea = "All", query = "";
-
   const ctrl = el("div", "", "ref-controls", stage);
   const searchInput = el("input", "", "", ctrl);
-  searchInput.type = "text";
-  searchInput.placeholder = "Search rule, trap, or keyword…";
+  searchInput.type = "text"; searchInput.placeholder = "Search rule, trap, or keyword…";
   searchInput.setAttribute("aria-label", "Search grammar records");
-
   const pills = el("div", "", "ref-pills", stage);
   const listWrap = el("div", "", "", stage);
-
   const renderList = () => {
     listWrap.innerHTML = "";
     const q = norm(query);
@@ -339,7 +348,6 @@ function showGrammarRecords() {
       if (entry.payAttentionTo?.length) el("p", "Watch for: " + entry.payAttentionTo.join(" · "), "muted", card);
     });
   };
-
   areas.forEach(area => {
     const b = btn(area, () => {
       activeArea = area;
@@ -349,7 +357,6 @@ function showGrammarRecords() {
   });
   searchInput.oninput = () => { query = searchInput.value; renderList(); };
   renderList();
-
   const row = el("div", "", "row", stage);
   btn("Back to game", () => {
     const g = GAMES.find(x => x.id === activeGameId);
@@ -359,30 +366,6 @@ function showGrammarRecords() {
   btn("← All games", () => $("backHome").click(), "", row);
 }
 
-/* ----- Learning Passport & Vault ----- */
-const PASS_KEY = "riefcourse-passport";
-const FIRST_RUN_KEY = "riefcourse-seen";
-function vaultKeyFor(gameId, q) { return `${gameId || "misc"}::${q.prompt}::${q.answer}`; }
-const vaultKey = q => vaultKeyFor(activeGameId, q);
-
-let passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, vault: {}, levelBests: {}, unlockedNotice: [] };
-try {
-  const saved = JSON.parse(localStorage.getItem(PASS_KEY));
-  if (saved && saved.games) {
-    const migratedVault = {};
-    Object.entries(saved.vault || {}).forEach(([k, v]) => {
-      if (v && v.item) migratedVault[vaultKeyFor(k.split("::")[0], v.item)] = v;
-      else migratedVault[k] = v;
-    });
-    passport = {
-      xp: saved.xp || 0, games: saved.games || {}, bests: saved.bests || {},
-      streak: saved.streak || 0, bestStreak: saved.bestStreak || 0, vault: migratedVault,
-      levelBests: saved.levelBests || {}, unlockedNotice: saved.unlockedNotice || []
-    };
-  }
-} catch (e) {}
-const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
-
 let sessionTimer = null, elapsedTimer = null, elapsedSecs = 0;
 function clearTimers() { clearInterval(sessionTimer); sessionTimer = null; clearInterval(elapsedTimer); elapsedTimer = null; }
 const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -390,7 +373,7 @@ const xpGain = () => ({ easy: 8, normal: 10, hard: 15 }[activeDiff] || 10);
 const heartsForDiff = () => ({ easy: 6, normal: 4, hard: 3 }[activeDiff] || 4);
 const attackSecondsForDiff = () => ({ easy: 20, normal: 15, hard: 10 }[activeDiff] || 15);
 
-function awardXP(amount = xpGain()) {
+function awardXP(amount = xpGain(), opts = {}) {
   if (!activeGameId || amount <= 0) return;
   passport.streak = (passport.streak || 0) + 1;
   if (passport.streak > (passport.bestStreak || 0)) passport.bestStreak = passport.streak;
@@ -400,7 +383,7 @@ function awardXP(amount = xpGain()) {
   passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
   savePassport();
   if ($("xpToast")) $("xpToast").textContent = bonus ? `+${amount} +${bonus}🔥 XP (${passport.streak}x)` : `+${amount} XP (${passport.streak}x)`;
-  sfx("good");
+  if (!opts.silent) sfx("good");
 }
 function breakStreak() { passport.streak = 0; savePassport(); }
 
@@ -519,10 +502,10 @@ function estimateDifficulty(q, gameId) {
   if (q.level === "B1-B2") return 1.7;
   if (q.level === "C1-C2") return 2.3;
   if (typeof q.difficulty === "number") return q.difficulty;
-  const text = `${q.prompt || ""} ${q.sub || ""} ${q.answer || ""} ${q.why || ""}`;
-  const words = text.trim().split(/\s+/).filter(Boolean);
+  const subText = `${q.sub || ""} ${q.why || ""} ${q.answer || ""}`;
+  const words = `${q.prompt || ""} ${subText}`.trim().split(/\s+/).filter(Boolean);
   const avgWord = words.length ? words.reduce((a, w) => a + w.length, 0) / words.length : 5;
-  const complex = /\b(although|unless|whereas|nevertheless|consequently|subjunctive|inversion|participle|condition|reported|passive|perfect|continuous|progressive|non-defining|embedded)\b/i.test(text);
+  const complex = /\b(although|unless|whereas|nevertheless|consequently|subjunctive|inversion|participle|condition|reported|passive|perfect|continuous|progressive|non-defining|embedded)\b/i.test(subText);
   if (gameId === "tense-lab") {
     const t = (q.tense || "").toLowerCase();
     if (t.includes("present simple") || t.includes("past simple")) return 0.9;
@@ -567,11 +550,9 @@ function levelOrderOf(q) {
   if (!q || !q.level || q.level === "mixed" || q.level === "All") return 0;
   return LEVEL_ORDER[q.level] || 0;
 }
-
 function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
   const ceiling = maxUnlockedOrder();
-
   if (activeLevel === "All") {
     const allowed = arr.filter(q => {
       const ord = levelOrderOf(q);
@@ -579,11 +560,9 @@ function filterLevel(arr) {
     });
     return allowed.length ? allowed : arr;
   }
-
   const levelOrd = LEVEL_ORDER[activeLevel] || 1;
   const exact = arr.filter(q => q && q.level === activeLevel);
   if (exact.length) return exact;
-
   const capped = arr.filter(q => {
     const ord = levelOrderOf(q);
     return ord === 0 || ord <= Math.min(levelOrd, ceiling);
@@ -595,7 +574,6 @@ function poolForGame(id) {
   if (id === "word-twins") {
     const pairs = D.wordTwins || [], allTwins = pairs.map(p => p[1]);
     return pairs.map(([hard, twin, why]) => {
-      // FIX: dedupe twin options so no duplicate buttons appear
       const others = [...new Set(allTwins.filter(t => t !== twin))];
       return {
         prompt: hard, sub: "Pick the everyday phrasal verb twin.", answer: twin,
@@ -611,13 +589,18 @@ function poolForGame(id) {
   if (id === "tense-lab") {
     const items = filterLevel(D.tenseLab);
     const allTenses = [...new Set(items.map(x => x.tense).filter(Boolean))];
-    const idDrills = items.filter(x => x.tense).map(x => ({
-      prompt: x.prompt.replace("___", `[${x.answer}]`), sub: "Which Azar tense label matches this sentence?", answer: x.tense,
-      options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)], why: x.why, level: x.level || "mixed"
+    const idDrills = items.filter(x => x.tense).map((x, i) => ({
+      prompt: x.prompt.replace("___", `[${x.answer}]`) + ` (${x.tense})`,
+      sub: "Which Azar tense label matches this sentence?", answer: x.tense,
+      options: [x.tense, ...shuf(allTenses.filter(t => t !== x.tense)).slice(0, 3)],
+      why: x.why, level: x.level || "mixed"
     }));
     return [...items, ...idDrills];
   }
-  if (id === "paragraph-desk") return filterLevel((D.paragraphDesk || []).map(t => ({ prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?", answer: t.extra, options: [t.extra, ...t.order], why: t.why, level: "mixed" })));
+  if (id === "paragraph-desk") return filterLevel((D.paragraphDesk || []).map(t => ({
+    prompt: t.task, sub: "Which sentence is OFF TOPIC (does not belong)?",
+    answer: t.extra, options: [t.extra, ...t.order], why: t.why, level: "mixed"
+  })));
   if (id === "evidence-hunter") {
     const mapped = getMergedCATBank().map(c => ({
       prompt: c.prompt, sub: c.sentences.join(" "), answer: c.options[c.correctOptionIndex],
@@ -631,7 +614,11 @@ function poolForGame(id) {
     const mapped = prompts.map(([lvl, title, task]) => {
       const right = `${lvl}: ${title}`;
       const lvlTag = (lvl === "A1" || lvl === "A2") ? "A1-A2" : (lvl === "B1" || lvl === "B2") ? "B1-B2" : "C1-C2";
-      return { prompt: task, sub: "Which unit matches this writing prompt?", answer: right, options: [right, ...shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`)], why: `This belongs to ${right}.`, level: lvlTag };
+      return {
+        prompt: task, sub: "Which unit matches this writing prompt?", answer: right,
+        options: [right, ...shuf(prompts.filter(x => x[1] !== title)).slice(0, 2).map(x => `${x[0]}: ${x[1]}`)],
+        why: `This belongs to ${right}.`, level: lvlTag
+      };
     });
     return filterLevel(mapped);
   }
@@ -661,6 +648,11 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
   clearTimers();
   const stage = $("stage"), isAttack = activeMode === "attack", isType = activeMode === "typeit";
   const cap = getSessionCap(activeGameId);
+  if (!Array.isArray(items) || !items.length) {
+    el("p", "No questions loaded for this game.", "bad", stage);
+    btn("Back to games", () => $("backHome").click(), "primary", stage);
+    return;
+  }
   const tagged = tagPool(items).slice(0, cap);
   let pool = shuf(tagged);
   let seen = new Set();
@@ -674,7 +666,6 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     const bestKey = `${activeGameId}:${activeMode}:${activeDiff}`;
     const isNewBest = !isRetry && recordBest(bestKey, score);
     const bestVal = (passport.bests && passport.bests[bestKey]) || score;
-    // FIX: don't pollute level progression with Time Attack runs
     if (activeLevel !== "All" && activeGameId !== "quick-play" && !isAttack) {
       recordLevelPerformance(activeLevel, activeGameId, score, pool.length);
     }
@@ -738,7 +729,6 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · Level ${ehCefr(theta)} · ${seen.size}/${pool.length}`;
     const prog = el("progress", "", "", stage);
     prog.max = pool.length || 1;
-    // FIX: clamp progress in Time Attack so it never exceeds max
     prog.value = isAttack ? Math.min(seen.size, pool.length) : idx;
     prog.setAttribute("aria-label", "Session progress");
     el("p", q.prompt, "big", stage);
@@ -771,7 +761,24 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
       input.addEventListener("keydown", e => { if (e.key === "Enter") submit.click(); });
       setTimeout(() => input.focus(), 50);
     } else {
-      shuf(q.options).forEach(opt => btn(opt, () => resolve(opt), "", grid));
+      const opts = shuf(q.options);
+      opts.forEach((opt, i) => {
+        const b = btn(opt, () => resolve(opt), "", grid);
+        b.dataset.key = i + 1;
+      });
+      // keyboard shortcuts 1-4
+      const keyHandler = e => {
+        if (!/^[1-4]$/.test(e.key)) return;
+        const target = grid.querySelector(`button[data-key="${e.key}"]`);
+        if (target) target.click();
+      };
+      document.addEventListener("keydown", keyHandler);
+      const cleanup = () => document.removeEventListener("keydown", keyHandler);
+      // clean up on next step
+      const observer = new MutationObserver(() => {
+        if (!document.body.contains(grid)) { cleanup(); observer.disconnect(); }
+      });
+      observer.observe(stage, { childList: true });
     }
   };
   nextStep();
@@ -784,9 +791,26 @@ function ehPickNext(bank, seenIds, theta) {
 }
 
 function runEvidenceHunter() {
-  if (activeMode === "attack") return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter · Time Attack" });
+  // Time Attack disabled for Evidence Hunter to preserve the 2-step mechanic
+  if (activeMode === "attack") {
+    const stage = $("stage");
+    stage.innerHTML = "";
+    el("p", "Evidence Hunter works best in Standard or Type It mode.", "big", stage);
+    el("p", "The two-step 'prove it' mechanic doesn't fit a per-question timer.", "muted", stage);
+    el("div", "", "row", stage);
+    btn("Play Standard", () => { activeMode = "standard"; $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b.dataset.mode === "standard")); runEvidenceHunter(); }, "primary", stage);
+    btn("Back to games", () => $("backHome").click(), "", stage);
+    return;
+  }
   const catBank = filterLevel(getMergedCATBank());
-  if (!catBank.length) return runQuiz({ items: poolForGame("evidence-hunter"), heartsStart: heartsForDiff(), label: "Evidence Hunter" });
+  if (!catBank.length) {
+    const items = poolForGame("evidence-hunter");
+    if (items.length) return runQuiz({ items, heartsStart: heartsForDiff(), label: "Evidence Hunter" });
+    const stage = $("stage"); stage.innerHTML = "";
+    el("p", "No Evidence Hunter cases loaded.", "bad", stage);
+    btn("Back to games", () => $("backHome").click(), "primary", stage);
+    return;
+  }
 
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
@@ -803,7 +827,6 @@ function runEvidenceHunter() {
     const stage = $("stage"); stage.innerHTML = "";
     const fullCount = history.filter(h => h.score === 1).length;
     const partialCount = history.filter(h => h.score > 0 && h.score < 1).length;
-    // FIX: best key now matches what renderHomeList reads
     recordBest(`evidence-hunter:standard:${activeDiff}`, fullCount);
     if (activeLevel !== "All") recordLevelPerformance(activeLevel, "evidence-hunter", fullCount, history.length);
     el("p", `Session complete · Estimated level: ${ehCefr(theta)}`, "big", stage);
@@ -813,7 +836,10 @@ function runEvidenceHunter() {
       missed.filter(m => { const c = lessonCodeFor(m) || m.prompt; if (seenLesson.has(c)) return false; seenLesson.add(c); return true; })
         .slice(0, 3).forEach(m => renderLessonCard(m, stage, true));
       btn(`Retry missed (${missed.length})`, () => {
-        const retryItems = missed.map(m => ({ prompt: m.prompt, sub: m.sentences?.join(" "), answer: m.options?.[m.correctOptionIndex], options: m.options, why: m.receipt }));
+        const retryItems = missed.map(m => ({
+          prompt: m.prompt, sub: m.sentences?.join(" "),
+          answer: m.options?.[m.correctOptionIndex], options: m.options, why: m.receipt
+        }));
         runQuiz({ items: retryItems, heartsStart: heartsForDiff(), label: "Evidence Hunter · Review", isRetry: true });
       }, "primary", stage);
     }
@@ -882,13 +908,20 @@ function runParagraphDesk() {
   clearTimers(); elapsedSecs = 0;
   elapsedTimer = setInterval(() => { elapsedSecs++; const tEl = $("stage").querySelector("[data-timer]"); if (tEl) tEl.textContent = fmtTime(elapsedSecs); }, 1000);
 
+  const stage = $("stage");
   const cap = getSessionCap(activeGameId);
-  const tasks = shuf([...D.paragraphDesk || []]).slice(0, cap);
+  const tasks = shuf([...(D.paragraphDesk || [])]).slice(0, cap);
+  if (!tasks.length) {
+    stage.innerHTML = "";
+    el("p", "No Paragraph Desk tasks loaded.", "bad", stage);
+    btn("Back to games", () => $("backHome").click(), "primary", stage);
+    return;
+  }
   let idx = 0, pick = [], pool = [], missed = [];
   const load = () => { pick = []; pool = shuf([...tasks[idx].order, tasks[idx].extra]); draw(); };
   const finish = () => {
     clearTimers(); sfx("stamp");
-    const stage = $("stage"); stage.innerHTML = "";
+    stage.innerHTML = "";
     el("p", "Session complete!", "big", stage);
     el("p", `Completed: ${idx}/${tasks.length} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
     if (missed.length) {
@@ -903,13 +936,17 @@ function runParagraphDesk() {
     btn("Play again", () => { idx = 0; missed = []; runParagraphDesk(); }, "primary", stage);
   };
   const draw = (msg = "") => {
-    const stage = $("stage"); stage.innerHTML = "";
+    stage.innerHTML = "";
     if (idx >= tasks.length) return finish();
     const t = tasks[idx];
     el("div", "", "stat", stage).innerHTML = `Paragraph Desk · ${idx + 1}/${tasks.length} · ⏱️ <span data-timer>${fmtTime(elapsedSecs)}</span>`;
     el("p", t.task, "big", stage);
     el("p", "Tap 3 sentences in order. Leave out the off-topic one.", "muted", stage);
-    ["1. Opening", "2. Support", "3. Closing"].forEach((lbl, i) => { const slot = el("div", "", "slot", stage); el("small", lbl, "muted", slot); if (pick[i]) btn(pick[i], () => { pick.splice(i, 1); draw(); }, "", slot); });
+    ["1. Opening", "2. Support", "3. Closing"].forEach((lbl, i) => {
+      const slot = el("div", "", "slot", stage);
+      el("small", lbl, "muted", slot);
+      if (pick[i]) btn(pick[i], () => { pick.splice(i, 1); draw(); }, "", slot);
+    });
     const grid = el("div", "", "opt-grid", stage);
     pool.filter(s => !pick.includes(s)).forEach(s => btn(s, () => { if (pick.length < 3) { pick.push(s); draw(); } }, "", grid));
     if (msg) el("p", msg, "bad", stage);
@@ -1103,7 +1140,6 @@ function wordsContaining(combo, maxLen = 99) {
   return out;
 }
 
-/* ===== BOMB PARTY (RADIAL 4-SEAT VS BOTS) ===== */
 const BOT_PROFILES = {
   "LOW A2":  { reaction: [6.0, 9.0], maxWordLen: 4, accuracy: 0.50, badge: "#60a5fa" },
   "HIGH A2": { reaction: [5.0, 7.5], maxWordLen: 5, accuracy: 0.58, badge: "#3b82f6" },
@@ -1268,7 +1304,6 @@ function runBombParty() {
     const s = el("div", `ba-seat ${p.seatClass}`, "", arena);
     const pos = seatPositions[p.seatClass] || seatPositions["top"];
     s.style.left = pos.left; s.style.top = pos.top;
-
     el("div", p.name, "ba-name", s);
     const hEl = el("div", "ba-hearts", "", s);
     el("div", p.avatar, "ba-avatar", s);
@@ -1276,7 +1311,6 @@ function runBombParty() {
     const badge = el("div", p.cefr, "ba-cefr", s);
     badge.style.background = profile ? profile.badge : "#3b5bdb";
     const wEl = el("div", "ba-word", "", s);
-
     seatEls[p.name] = { root: s, hearts: hEl, word: wEl };
   });
 
@@ -1317,7 +1351,6 @@ function runBombParty() {
     bombEl.textContent = currentCombo.combo;
     renderSeats();
 
-    // FIX: guard empty activePlayers so activeSeat is never undefined
     const activePlayers = [...bots, player].filter(p => p.alive);
     if (!activePlayers.length) { checkWinner(); return; }
     activeSeat = activePlayers[Math.floor(Math.random() * activePlayers.length)];
@@ -1360,7 +1393,10 @@ function runBombParty() {
       bot.timer = setTimeout(() => {
         if (!playing || !bot.alive || !currentCombo) return;
         const candidates = wordsContaining(currentCombo.combo, prof.maxWordLen);
-        if (candidates.length && Math.random() <= prof.accuracy) {
+        // Bot accuracy scales down with candidate scarcity
+        const scarcityFactor = candidates.length ? Math.min(1, candidates.length / 5) : 0;
+        const effectiveAccuracy = prof.accuracy * scarcityFactor;
+        if (candidates.length && Math.random() <= effectiveAccuracy) {
           candidates.sort((a, b) => prof.maxWordLen <= 6 ? a.length - b.length : b.length - a.length);
           const chosen = candidates[Math.floor(Math.random() * Math.min(candidates.length, 8))];
           bot.word = chosen;
@@ -1368,7 +1404,7 @@ function runBombParty() {
           sfx("good");
           if (bot === activeSeat) {
             roundScore++;
-            awardXP(4);
+            awardXP(4, { silent: true });
             clearInterval(roundTimer);
             playing = false;
             setTimeout(resetRound, 600);
@@ -1401,7 +1437,6 @@ function runBombParty() {
       feedbackEl.textContent = winner && winner === player
         ? "🏆 You won the arena!"
         : `💀 ${winner ? winner.name + " (" + winner.cefr + ") won the arena."}`;
-      // FIX: best key now matches what renderHomeList reads
       if (winner === player) recordBest(`bomb-party:standard:${activeDiff}`, roundScore);
       btn("Play again", runBombParty, "primary", shell);
     }
@@ -1427,7 +1462,7 @@ function runBombParty() {
     player.word = val;
     renderSeats();
     roundScore++;
-    awardXP(5);
+    awardXP(5, { silent: true });
     sfx("defuse");
     clearInterval(roundTimer);
     playing = false;
@@ -1458,7 +1493,6 @@ function startGameInstant(gameId) {
   activeGameId = gameId; activeMode = "standard"; activeDiff = "normal";
   const g = GAMES.find(x => x.id === gameId);
   if (!g) return;
-  // FIX: guard modePicker lookup + reset Type It visibility consistently
   const mp = $("modePicker");
   if (mp) {
     mp.querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
@@ -1494,12 +1528,16 @@ function quickPlay() {
 window.quickPlay = quickPlay;
 
 function renderHomeList() {
-  const list = $("gameList"); list.innerHTML = "";
+  const list = $("gameList");
+  if (!list) return;
+  list.innerHTML = "";
   const vaultItems = getVaultItems();
   if (vaultItems.length) {
     const li = el("li", "", "", list); li.dataset.lane = "vault";
     const b = el("button", "", "", li); b.type = "button";
-    el("strong", "🧩 Fix My Weak Spots", "", b); el("span", "Clear misses twice.", "", b); el("em", vaultItems.length + " queued", "", b);
+    el("strong", "🧩 Fix My Weak Spots", "", b);
+    el("span", "Clear misses twice.", "", b);
+    el("em", vaultItems.length + " queued", "", b);
     b.onclick = () => {
       clearTimers(); activeGameId = "weak-spots"; activeMode = "standard"; activeDiff = "normal";
       $("activeTitle").textContent = "Weak-Spot Vault"; $("xpToast").textContent = "";
@@ -1538,7 +1576,11 @@ $("closeOptionsBtn").onclick = () => {
   const dv = $("difficultyView"), st = $("stage");
   dv.hidden = true; st.hidden = false;
 };
-$("modePicker").addEventListener("click", e => { const m = e.target.closest("[data-mode]"); if (!m) return; activeMode = m.dataset.mode; $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m)); });
+$("modePicker").addEventListener("click", e => {
+  const m = e.target.closest("[data-mode]"); if (!m) return;
+  activeMode = m.dataset.mode;
+  $("modePicker").querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b === m));
+});
 $("difficultyView").addEventListener("click", e => {
   const b = e.target.closest("[data-diff]"); if (!b) return;
   activeDiff = b.dataset.diff;
@@ -1548,11 +1590,28 @@ $("difficultyView").addEventListener("click", e => {
 });
 if ($("diffRecordsBtn")) $("diffRecordsBtn").onclick = () => { $("difficultyView").hidden = true; $("stage").hidden = false; showGrammarRecords(); };
 
-try {
-  if (!localStorage.getItem(FIRST_RUN_KEY)) $("firstRunHint").hidden = false;
-} catch (e) {}
-
-renderLevelFilter();
-renderPassport();
-renderHomeList();
-bindTitleSecret();
+/* ===== BOOT (wrapped so it never dies silently) ===== */
+function bootApp() {
+  try {
+    if (!localStorage.getItem(FIRST_RUN_KEY)) $("firstRunHint").hidden = false;
+  } catch (e) {}
+  try {
+    renderLevelFilter();
+    renderPassport();
+    renderHomeList();
+    bindTitleSecret();
+  } catch (err) {
+    console.error("Boot error:", err);
+    const list = $("gameList");
+    if (list) {
+      list.innerHTML = `<li style="grid-column:1/-1;padding:12px;border:2px solid #a62626;border-radius:12px;color:#a62626">
+        ⚠️ Failed to load games: ${err.message}. Check that all question .js files are present.
+      </li>`;
+    }
+  }
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
+}
