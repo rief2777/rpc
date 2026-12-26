@@ -233,12 +233,10 @@ function runWritingStudio() {
       level: "A2",
       title: "Morning Routine",
       fix: {
-        before: "I wake up at 6. I am",
-        weak: "eat breakfast very fast",
-        after: ".",
-        better: "have a quick breakfast",
-        wrong: "eat breakfast very fast",
-        why: "Use a natural everyday collocation."
+        weak: "I am wake up at 6 and eat breakfast very fast.",
+        better: "I wake up at 6 and have a quick breakfast.",
+        wrong: "I am wake up at 6 and eat breakfast very fast.",
+        why: "Use present simple without 'am' and a natural collocation ('have breakfast')."
       },
       intruder: "The moon is made of cheese.",
       parts: [
@@ -246,18 +244,16 @@ function runWritingStudio() {
         "Then, I have a quick breakfast and check my bag.",
         "After that, I walk to school before the bell rings."
       ],
-      ask: "Arrange the 3 parts in logical order."
+      ask: "Arrange the 3 parts in time order."
     },
     {
       level: "B1",
       title: "Social Media Claim",
       fix: {
-        before: "Social media",
-        weak: "always ruins everyone's life",
-        after: ".",
-        better: "can negatively affect some users' focus",
-        wrong: "always ruins everyone's life",
-        why: "Replace an absolute claim with a precise, hedged academic claim."
+        weak: "Social media always ruins everyone's life completely.",
+        better: "Excessive social media use can negatively affect some users' focus.",
+        wrong: "Social media always ruins everyone's life completely.",
+        why: "Replace absolute claims ('always/everyone') with precise, hedged academic language ('can affect some')."
       },
       intruder: "Bananas are yellow.",
       parts: [
@@ -265,18 +261,16 @@ function runWritingStudio() {
         "However, excessive use can reduce concentration during study sessions.",
         "Therefore, setting clear time limits helps learners stay focused."
       ],
-      ask: "Arrange the 3 parts into a precise claim → evidence → conclusion."
+      ask: "Arrange the 3 parts: context → problem → solution."
     },
     {
       level: "B1",
       title: "Travel Problem",
       fix: {
-        before: "Our train",
-        weak: "was totally gone because bad",
-        after: ".",
-        better: "was cancelled due to bad weather",
-        wrong: "was totally gone because bad",
-        why: "Use a clear reason phrase (due to + noun)."
+        weak: "Our train was totally gone because bad weather.",
+        better: "Our train was cancelled due to bad weather.",
+        wrong: "Our train was totally gone because bad weather.",
+        why: "Use 'cancelled due to + noun' for a clear, formal reason."
       },
       intruder: "My cousin likes blue shoes.",
       parts: [
@@ -290,12 +284,10 @@ function runWritingStudio() {
       level: "B2",
       title: "Remote Work Balance",
       fix: {
-        before: "Working from home",
-        weak: "is perfect and terrible at same time",
-        after: ".",
-        better: "offers flexibility but can blur work-life boundaries",
-        wrong: "is perfect and terrible at same time",
-        why: "Use parallel, concrete contrast instead of vague extremes."
+        weak: "Working from home is perfect and terrible at same time.",
+        better: "Working from home offers flexibility, but it can blur work-life boundaries.",
+        wrong: "Working from home is perfect and terrible at same time.",
+        why: "Use concrete, parallel contrast instead of vague extremes."
       },
       intruder: "Penguins cannot fly.",
       parts: [
@@ -304,18 +296,16 @@ function runWritingStudio() {
         "For example, setting a fixed finish time helps maintain a healthy boundary.",
         "Overall, clear routines make remote work more sustainable."
       ],
-      ask: "Arrange the 4 parts: advantage → disadvantage → example → conclusion."
+      ask: "Arrange the 4 parts: advantage → drawback → example → conclusion."
     },
     {
       level: "C1",
       title: "Rhetorical Precision",
       fix: {
-        before: "Everyone knows that",
-        weak: "phones destroy education completely",
-        after: ".",
-        better: "frequent smartphone use may distract students in class",
-        wrong: "phones destroy education completely",
-        why: "Hedge strong claims with may / tend to and precise subjects."
+        weak: "Everyone knows that phones destroy education completely.",
+        better: "Frequent smartphone use may distract some students during class.",
+        wrong: "Everyone knows that phones destroy education completely.",
+        why: "Hedge strong claims with 'may' and narrow the subject ('some students')."
       },
       intruder: "The sky is blue.",
       parts: [
@@ -324,17 +314,15 @@ function runWritingStudio() {
         "To address this, teachers can design short, focused offline tasks.",
         "In most cases, balanced rules support both engagement and concentration."
       ],
-      ask: "Arrange the 4 parts: critique → hedged claim → solution → cautious conclusion."
+      ask: "Arrange the 4 parts: critique → evidence → action → cautious conclusion."
     },
     {
       level: "B2",
       title: "City Transport",
       fix: {
-        before: "The city",
-        weak: "must build more roads right now",
-        after: ".",
-        better: "could invest in reliable public transport first",
-        wrong: "must build more roads right now",
+        weak: "The city must build more roads right now.",
+        better: "The city could invest in reliable public transport first.",
+        wrong: "The city must build more roads right now.",
         why: "Replace an aggressive absolute with a measured proposal."
       },
       intruder: "I ate rice yesterday.",
@@ -350,12 +338,10 @@ function runWritingStudio() {
       level: "A2",
       title: "Weekend Plan",
       fix: {
-        before: "On Saturday I",
-        weak: "go to market for buy fruit",
-        after: ".",
-        better: "go to the market to buy fruit",
-        wrong: "go to market for buy fruit",
-        why: "Use 'to + verb' for purpose and 'the market'."
+        weak: "On Saturday I go to market for buy fruit.",
+        better: "On Saturday, I go to the market to buy fruit.",
+        wrong: "On Saturday I go to market for buy fruit.",
+        why: "Use 'to + verb' for purpose and include 'the' before 'market'."
       },
       intruder: "Fish live in water.",
       parts: [
@@ -369,12 +355,10 @@ function runWritingStudio() {
       level: "C1",
       title: "Academic Hedging",
       fix: {
-        before: "The data",
-        weak: "proves 100% that all teenagers are addicted",
-        after: ".",
-        better: "suggests that some teenagers may show addictive patterns",
-        wrong: "proves 100% that all teenagers are addicted",
-        why: "Use cautious reporting verbs and avoid universal quantifiers."
+        weak: "The data proves 100% that all teenagers are addicted.",
+        better: "The data suggests that some teenagers may show addictive patterns.",
+        wrong: "The data proves 100% that all teenagers are addicted.",
+        why: "Use cautious reporting verbs ('suggests') and avoid universal quantifiers ('all/100%')."
       },
       intruder: "Cats have whiskers.",
       parts: [
@@ -388,10 +372,10 @@ function runWritingStudio() {
   ];
 
   const diffCfg = {
-    easy:   { time: 150, hearts: 5 },
-    normal: { time: 120, hearts: 4 },
-    hard:   { time: 90,  hearts: 3 }
-  }[activeDiff] || { time: 120, hearts: 4 };
+    easy:   { time: 180, hearts: 5 },
+    normal: { time: 150, hearts: 4 },
+    hard:   { time: 120, hearts: 3 }
+  }[activeDiff] || { time: 150, hearts: 4 };
 
   let queue = shuf(TASKS);
   let taskIdx = 0, score = 0, hearts = diffCfg.hearts, timeLeft = diffCfg.time;
@@ -422,7 +406,6 @@ function runWritingStudio() {
 
     const t = queue[taskIdx];
     let step = 1;
-    let fixedLog = [];
     let arranged = [];
 
     const draw = (msg = "", isBad = false) => {
@@ -432,16 +415,16 @@ function runWritingStudio() {
 
       el("h2", `${t.level} · ${t.title}`, "", stage);
 
-      /* STEP 1: Fix weak sentence */
+      /* STEP 1: Rewrite weak sentence */
       const s1 = el("div", "", "slot", stage);
-      el("strong", `Step 1: Fix the weak sentence${step > 1 ? " ✓" : ""}`, "", s1);
+      el("strong", `Step 1: Rewrite the weak sentence${step > 1 ? " ✓" : ""}`, "", s1);
       if (step === 1) {
-        el("p", `${t.fix.before} [ ___ ] ${t.fix.after}`, "", s1);
+        el("p", `Weak: "${t.fix.weak}"`, "bad", s1);
+        el("p", "Pick the cleaner rewrite:", "muted", s1);
         const grid = el("div", "", "opt-grid", s1);
         shuf([t.fix.better, t.fix.wrong]).forEach(choice => {
           btn(choice, () => {
             if (choice === t.fix.better) {
-              fixedLog.push(`✓ ${t.fix.before} ${t.fix.better} ${t.fix.after}`);
               step = 2;
               sfx("good");
               draw(t.fix.why);
@@ -455,7 +438,8 @@ function runWritingStudio() {
           }, "", grid);
         });
       } else {
-        fixedLog.forEach(line => el("p", line, "muted", s1));
+        el("p", `✓ ${t.fix.better}`, "ref-fix", s1);
+        el("p", t.fix.why, "muted", s1);
       }
 
       /* STEP 2: Remove intruder */
@@ -463,7 +447,7 @@ function runWritingStudio() {
         const s2 = el("div", "", "slot", stage);
         el("strong", `Step 2: Remove the off-topic sentence${step > 2 ? " ✓" : ""}`, "", s2);
         if (step === 2) {
-          const options = shuf([t.intruder, t.parts[0]]);
+          const options = shuf([t.intruder, t.parts[0], t.parts[1] || t.parts[0]]);
           const grid = el("div", "", "opt-grid", s2);
           options.forEach(line => {
             btn(line, () => {
@@ -476,7 +460,7 @@ function runWritingStudio() {
                 sfx("bad");
                 renderTop();
                 if (hearts <= 0) return endGame(false, "Out of hearts!");
-                draw("That sentence belongs in the paragraph.", true);
+                draw("That sentence belongs to the topic.", true);
               }
             }, "", grid);
           });
@@ -485,7 +469,7 @@ function runWritingStudio() {
         }
       }
 
-      /* STEP 3: Arrange 3–5 parts */
+      /* STEP 3: Arrange 3–4 parts */
       if (step >= 3) {
         const s3 = el("div", "", "slot", stage);
         el("strong", "Step 3: Arrange the parts in order", "", s3);
