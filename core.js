@@ -44,9 +44,7 @@ try {
   const raw = localStorage.getItem(SEEN_KEY);
   if (raw) recentSeen = JSON.parse(raw) || {};
 } catch (e) { recentSeen = {}; }
-const saveRecentSeen = () => {
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify(recentSeen)); } catch (e) {}
-};
+const saveRecentSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(recentSeen)); } catch (e) {} };
 function questionFingerprint(q, fallback = "") {
   if (!q) return fallback;
   const p = q.prompt || q.q || q.task || (Array.isArray(q) ? q[0] : "");
@@ -68,20 +66,116 @@ function sortLeastRecentlySeen(gameKey, items) {
   return [...shuf(fresh), ...shuf(old)];
 }
 
-/* ===== PASSPORT ===== */
+/* ===== PASSPORT, NAME, LEARNER LEVEL & WORD OF THE DAY ===== */
 const PASS_KEY = "riefcourse-passport";
+const VAULT_KEY = "riefcourse-vault";
+const NAME_KEY = "riefcourse-learner-name";
+const LEARNER_LEVEL_KEY = "riefcourse-learner-level";
+
+const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const CEFR_TO_BAND = {
+  "A1": "A1-A2",
+  "A2": "A1-A2",
+  "B1": "B1-B2",
+  "B2": "B1-B2",
+  "C1": "C1-C2",
+  "C2": "C1-C2"
+};
+
+let learnerName = "";
+let learnerCefr = "B1";
+try {
+  learnerName = localStorage.getItem(NAME_KEY) || "";
+  const savedCefr = localStorage.getItem(LEARNER_LEVEL_KEY);
+  if (savedCefr && CEFR_LEVELS.includes(savedCefr)) learnerCefr = savedCefr;
+} catch (e) {}
+
 let passport = {
   xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0,
   levelBests: {}, unlockedNotice: []
 };
+let vault = {};
 try {
   const raw = localStorage.getItem(PASS_KEY);
   if (raw) {
     const p = JSON.parse(raw);
     if (p && p.games) passport = Object.assign(passport, p);
   }
+  const vRaw = localStorage.getItem(VAULT_KEY);
+  if (vRaw) vault = JSON.parse(vRaw) || {};
 } catch (e) {}
 const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
+const saveVault = () => { try { localStorage.setItem(VAULT_KEY, JSON.stringify(vault)); } catch (e) {} };
+const saveName = n => {
+  learnerName = String(n || "").trim().slice(0, 24);
+  try { localStorage.setItem(NAME_KEY, learnerName); } catch (e) {}
+};
+const saveLearnerCefr = lvl => {
+  if (!CEFR_LEVELS.includes(lvl)) return;
+  learnerCefr = lvl;
+  try { localStorage.setItem(LEARNER_LEVEL_KEY, lvl); } catch (e) {}
+  const mappedBand = CEFR_TO_BAND[lvl];
+  if (mappedBand) {
+    activeLevel = mappedBand;
+    try { localStorage.setItem("riefcourse-level", mappedBand); } catch (e) {}
+  }
+  renderLevelFilter();
+  renderPassport();
+  renderHomeList();
+};
+
+function vaultFingerprint(q) {
+  return `${activeGameId || "misc"}::${q?.prompt || q?.q || ""}::${q?.answer || q?.ans || ""}`;
+}
+function addToVault(q) {
+  if (!q || !q.prompt) return;
+  const k = vaultFingerprint(q);
+  const prev = vault[k];
+  vault[k] = { item: q, clean: prev ? (prev.clean || 0) : 0 };
+  saveVault();
+}
+function markVaultClean(q) {
+  if (!q || !q.prompt) return;
+  const k = vaultFingerprint(q);
+  if (!vault[k]) return;
+  vault[k].clean = (vault[k].clean || 0) + 1;
+  if (vault[k].clean >= 2) delete vault[k];
+  saveVault();
+}
+const getVaultItems = () => Object.values(vault).map(v => v.item).filter(Boolean);
+
+/* Deterministic server-free Word of the Day */
+function getWordOfTheDay() {
+  const pairs = (window.GAME_DATA && window.GAME_DATA.wordTwins) || [];
+  if (!pairs.length) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  let hash = 0;
+  for (let i = 0; i < today.length; i++) {
+    hash = ((hash << 5) - hash) + today.charCodeAt(i);
+    hash |= 0;
+  }
+  const idx = Math.abs(hash) % pairs.length;
+  const [formal, everyday, why] = pairs[idx];
+  return { formal, everyday, why, raw: pairs[idx] };
+}
+
+function renderWordOfTheDay() {
+  const wrap = $("wotdCard");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const wotd = getWordOfTheDay();
+  if (!wotd) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+
+  el("h2", "✨ Word of the Day", "", wrap);
+  const pairRow = el("p", "", "", wrap);
+  pairRow.style.fontSize = "1.15rem";
+  pairRow.innerHTML = `<strong>${wotd.formal}</strong> <span class="muted">→</span> <strong>${wotd.everyday}</strong>`;
+  if (wotd.why) el("p", wotd.why, "muted", wrap);
+
+  const row = el("div", "", "row", wrap);
+  btn("Practise in Word Twins", () => startGame("word-twins"), "primary", row);
+}
 
 function awardXP(amount = xpGain(), opts = {}) {
   if (!activeGameId || amount <= 0) return;
@@ -102,7 +196,7 @@ const UNLOCK_KEY = "riefcourse-teacher-unlocked";
 const CLEAR_MODES_REQUIRED = 2;
 const CLEAR_PCT = 0.8;
 
-let activeLevel = "All";
+let activeLevel = CEFR_TO_BAND[learnerCefr] || "All";
 let teacherUnlocked = false;
 try {
   const s = localStorage.getItem("riefcourse-level");
@@ -122,6 +216,8 @@ function clearCountForLevel(level) {
 
 function isLevelUnlocked(level) {
   if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
+  const learnerBand = CEFR_TO_BAND[learnerCefr];
+  if (level === learnerBand) return true;
   if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
   if (level === "C1-C2") return clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
   return false;
@@ -143,7 +239,6 @@ function toggleTeacherUnlock() {
 function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
   if (activeLevel === "All") return arr;
-  // Include exact level + mixed so a 10-question level pool never starves
   const exact = arr.filter(q => q && q.level === activeLevel);
   const mixed = arr.filter(q => !q || !q.level || q.level === "mixed");
   const combined = [...exact, ...mixed];
@@ -159,7 +254,7 @@ function renderLevelFilter() {
     const label = lvl === "All" ? "All unlocked" : (unlocked ? lvl : `🔒 ${lvl}`);
     const b = btn(label, () => {
       if (!unlocked) {
-        if ($("xpToast")) $("xpToast").textContent = "🔒 Clear previous level first (or unlock as teacher).";
+        if ($("xpToast")) $("xpToast").textContent = "🔒 Clear previous level first (or set your learner level in Passport).";
         return;
       }
       activeLevel = lvl;
@@ -269,7 +364,7 @@ if ($("musicBtn") && bgm) {
   };
 }
 
-/* ===== NAVIGATION & UI ===== */
+/* ===== NAVIGATION & PASSPORT UI ===== */
 function showHome() {
   clearTimers();
   activeGameId = null;
@@ -277,24 +372,135 @@ function showHome() {
   if ($("homeView")) $("homeView").hidden = false;
   if ($("floatControls")) $("floatControls").hidden = false;
   renderPassport();
+  renderWordOfTheDay();
   renderHomeList();
 }
 
 function renderPassport() {
   const card = $("passportCard");
   if (!card) return;
-  if (!passport.xp && !Object.keys(passport.games).length) { card.hidden = true; return; }
+  if (!passport.xp && !Object.keys(passport.games).length && !learnerName) {
+    card.hidden = true;
+    return;
+  }
   card.hidden = false;
   card.innerHTML = "";
-  const level = Math.floor(passport.xp / 100) + 1;
-  el("h2", "Your learning passport", "", card);
-  el("p", `Level ${level} · ${passport.xp} XP · 🔥 Best ${passport.bestStreak || 0}`, "", card);
-  const row = el("div", "", "row", card);
-  btn("Reset passport", () => {
-    if (confirm("Erase all progress?")) {
+
+  const xp = passport.xp || 0;
+  const level = Math.floor(xp / 100) + 1;
+  const xpInLevel = xp % 100;
+  const vaultItems = getVaultItems();
+
+  const head = el("div", "", "ref-meta", card);
+  const titleText = learnerName
+    ? `${learnerName}'s Learning Passport`
+    : `Your learning passport`;
+  el("h2", titleText, "", head);
+  const collapseBtn = btn("Collapse", () => {
+    const body = card.querySelector(".passport-body");
+    const hidden = body.hidden;
+    body.hidden = !hidden;
+    collapseBtn.textContent = hidden ? "Collapse" : "Expand";
+  }, "", head);
+
+  const body = el("div", "passport-body", "", card);
+
+  const cefrLine = el("p", "", "", body);
+  cefrLine.innerHTML = `🎓 Learner level: <strong>${learnerCefr}</strong> <span class="muted">(${CEFR_TO_BAND[learnerCefr]})</span> · Level ${level} (${xp} XP) · 🔥 Best streak ${passport.bestStreak || 0}`;
+
+  const prog = el("progress", "", "", body);
+  prog.max = 100;
+  prog.value = xpInLevel;
+  el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", body);
+
+  const lanes = [
+    ["Grammar", ["grammar-drill", "form-lab", "tense-lab"]],
+    ["Lexis", ["word-twins", "sentence-rescue", "word-builder"]],
+    ["Discourse", ["paragraph-desk", "evidence-hunter", "writing-studio"]],
+    ["Functional", ["survival-trip", "bomb-party"]]
+  ];
+  const laneWrap = el("div", "", "", body);
+  lanes.forEach(([name, ids]) => {
+    const sum = ids.reduce((acc, id) => acc + (passport.games[id] || 0), 0);
+    const row = el("div", "", "", laneWrap);
+    row.style.marginBottom = "6px";
+    el("small", `${name}: ${sum} XP`, "muted", row);
+    const p = el("progress", "", "", row);
+    p.max = 200;
+    p.value = Math.min(200, sum);
+  });
+
+  el("p", `🧩 Weak-spot vault: ${vaultItems.length} missed question${vaultItems.length === 1 ? "" : "s"} queued`, "muted", body);
+
+  const row = el("div", "", "row", body);
+
+  btn(learnerName ? `Name: ${learnerName}` : "Add your name", () => {
+    const next = prompt("What should we call you on your passport?", learnerName || "");
+    if (next !== null) {
+      saveName(next);
+      renderPassport();
+    }
+  }, "", row);
+
+  btn(`CEFR: ${learnerCefr}`, () => {
+    const next = prompt("Enter your English level (A1, A2, B1, B2, C1, C2):", learnerCefr);
+    if (next && CEFR_LEVELS.includes(next.trim().toUpperCase())) {
+      saveLearnerCefr(next.trim().toUpperCase());
+      sfx("good");
+    } else if (next !== null) {
+      alert("Choose one of: A1, A2, B1, B2, C1, C2");
+    }
+  }, "", row);
+
+  if (vaultItems.length) {
+    btn(`Review Vault (${vaultItems.length})`, () => {
+      activeGameId = "vault-review";
+      if ($("homeView")) $("homeView").hidden = true;
+      if ($("floatControls")) $("floatControls").hidden = true;
+      if ($("playView")) $("playView").hidden = false;
+      if ($("stage")) $("stage").hidden = false;
+      if ($("activeTitle")) $("activeTitle").textContent = "Weak-Spot Vault";
+      runQuiz({
+        items: vaultItems,
+        label: "Weak-Spot Vault",
+        meta: {
+          target: "Review Missed Questions",
+          goal: "Clear missed items twice to remove them from your vault",
+          passRule: "Keep hearts above 0"
+        }
+      });
+    }, "primary", row);
+  }
+
+  btn("Export", () => {
+    const data = JSON.stringify({ passport, vault, learnerName, learnerCefr });
+    navigator.clipboard?.writeText(data).then(() => alert("Progress copied to clipboard!"))
+      .catch(() => alert("Copy failed."));
+  }, "", row);
+
+  btn("Import", () => {
+    const raw = prompt("Paste exported passport JSON:");
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.passport) passport = Object.assign(passport, parsed.passport);
+      if (parsed.vault) vault = parsed.vault;
+      if (typeof parsed.learnerName === "string") saveName(parsed.learnerName);
+      if (typeof parsed.learnerCefr === "string" && CEFR_LEVELS.includes(parsed.learnerCefr)) {
+        saveLearnerCefr(parsed.learnerCefr);
+      }
+      savePassport(); saveVault(); renderPassport(); renderHomeList();
+      alert("Progress imported!");
+    } catch (e) { alert("Invalid JSON."); }
+  }, "", row);
+
+  btn("Reset", () => {
+    if (confirm("Erase all progress and vault?")) {
       passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
+      vault = {};
       recentSeen = {};
-      savePassport(); saveRecentSeen(); renderPassport(); renderHomeList();
+      savePassport(); saveVault(); saveRecentSeen();
+      renderPassport(); renderHomeList();
     }
   }, "", row);
 }
@@ -313,6 +519,37 @@ function renderHomeList() {
   const list = $("gameList");
   if (!list) return;
   list.innerHTML = "";
+  const vaultItems = getVaultItems();
+
+  if (vaultItems.length) {
+    const li = el("li", "", "", list);
+    li.dataset.lane = "vault";
+    const b = el("button", "", "", li);
+    b.type = "button";
+    const top = el("div", "", "", b);
+    el("small", "VAULT", "lane-pill", top);
+    el("strong", "Weak-Spot Vault", "", top);
+    el("span", `Clear ${vaultItems.length} missed question${vaultItems.length === 1 ? "" : "s"} twice to master.`, "", top);
+    b.onclick = () => {
+      activeGameId = "vault-review";
+      if ($("homeView")) $("homeView").hidden = true;
+      if ($("floatControls")) $("floatControls").hidden = true;
+      if ($("playView")) $("playView").hidden = false;
+      if ($("stage")) $("stage").hidden = false;
+      if ($("activeTitle")) $("activeTitle").textContent = "Weak-Spot Vault";
+      runQuiz({
+        items: vaultItems,
+        label: "Weak-Spot Vault",
+        meta: {
+          target: "Review Missed Questions",
+          goal: "Clear missed items twice to remove them from your vault",
+          passRule: "Keep hearts above 0"
+        }
+      });
+    };
+    list.appendChild(li);
+  }
+
   Object.values(window.GAME_REGISTRY).forEach(g => {
     const li = el("li", "", "", list);
     li.dataset.lane = g.lane || "grammar";
@@ -345,6 +582,7 @@ function startGame(id) {
 function bootCore() {
   renderLevelFilter();
   renderPassport();
+  renderWordOfTheDay();
   renderHomeList();
   bindTitleSecret();
   if ($("backHome")) $("backHome").onclick = showHome;
