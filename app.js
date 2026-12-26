@@ -594,11 +594,15 @@ function filterLevel(arr) {
 function poolForGame(id) {
   if (id === "word-twins") {
     const pairs = D.wordTwins || [], allTwins = pairs.map(p => p[1]);
-    return pairs.map(([hard, twin, why]) => ({
-      prompt: hard, sub: "Pick the everyday phrasal verb twin.", answer: twin,
-      options: [twin, ...shuf(allTwins.filter(t => t !== twin)).slice(0, 3)],
-      why: `${hard} = ${twin}. ${why}`, level: "mixed"
-    }));
+    return pairs.map(([hard, twin, why]) => {
+      // FIX: dedupe twin options so no duplicate buttons appear
+      const others = [...new Set(allTwins.filter(t => t !== twin))];
+      return {
+        prompt: hard, sub: "Pick the everyday phrasal verb twin.", answer: twin,
+        options: [twin, ...shuf(others).slice(0, 3)],
+        why: `${hard} = ${twin}. ${why}`, level: "mixed"
+      };
+    });
   }
   if (id === "sentence-rescue") return filterLevel(D.sentenceRescue);
   if (id === "grammar-drill") return filterLevel(D.grammarDrill);
@@ -670,7 +674,8 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     const bestKey = `${activeGameId}:${activeMode}:${activeDiff}`;
     const isNewBest = !isRetry && recordBest(bestKey, score);
     const bestVal = (passport.bests && passport.bests[bestKey]) || score;
-    if (activeLevel !== "All" && activeGameId !== "quick-play") {
+    // FIX: don't pollute level progression with Time Attack runs
+    if (activeLevel !== "All" && activeGameId !== "quick-play" && !isAttack) {
       recordLevelPerformance(activeLevel, activeGameId, score, pool.length);
     }
     stage.innerHTML = "";
@@ -733,7 +738,8 @@ function runQuiz({ items, heartsStart, label, isRetry = false }) {
     el("div", "", "stat", stage).innerHTML = `${label} · ⏱️ <span data-timer>${fmtTime(isAttack ? left : elapsedSecs)}</span> · ${"❤️".repeat(hearts)} · ⭐ ${score} · Level ${ehCefr(theta)} · ${seen.size}/${pool.length}`;
     const prog = el("progress", "", "", stage);
     prog.max = pool.length || 1;
-    prog.value = isAttack ? seen.size : idx;
+    // FIX: clamp progress in Time Attack so it never exceeds max
+    prog.value = isAttack ? Math.min(seen.size, pool.length) : idx;
     prog.setAttribute("aria-label", "Session progress");
     el("p", q.prompt, "big", stage);
     if (q.sub) el("p", q.sub, "muted", stage);
@@ -797,7 +803,8 @@ function runEvidenceHunter() {
     const stage = $("stage"); stage.innerHTML = "";
     const fullCount = history.filter(h => h.score === 1).length;
     const partialCount = history.filter(h => h.score > 0 && h.score < 1).length;
-    recordBest(`evidence-hunter:cat:${activeDiff}`, fullCount);
+    // FIX: best key now matches what renderHomeList reads
+    recordBest(`evidence-hunter:standard:${activeDiff}`, fullCount);
     if (activeLevel !== "All") recordLevelPerformance(activeLevel, "evidence-hunter", fullCount, history.length);
     el("p", `Session complete · Estimated level: ${ehCefr(theta)}`, "big", stage);
     el("p", `Full proofs: ${fullCount}/${history.length} · Partial: ${partialCount} · Time: ${fmtTime(elapsedSecs)}`, "muted", stage);
@@ -1310,7 +1317,9 @@ function runBombParty() {
     bombEl.textContent = currentCombo.combo;
     renderSeats();
 
+    // FIX: guard empty activePlayers so activeSeat is never undefined
     const activePlayers = [...bots, player].filter(p => p.alive);
+    if (!activePlayers.length) { checkWinner(); return; }
     activeSeat = activePlayers[Math.floor(Math.random() * activePlayers.length)];
     pointFuseAt(activeSeat.seatClass);
     input.value = "";
@@ -1392,7 +1401,8 @@ function runBombParty() {
       feedbackEl.textContent = winner && winner === player
         ? "🏆 You won the arena!"
         : `💀 ${winner ? winner.name + " (" + winner.cefr + ") won the arena."}`;
-      if (winner === player) recordBest(`bomb-party:${activeDiff}`, roundScore);
+      // FIX: best key now matches what renderHomeList reads
+      if (winner === player) recordBest(`bomb-party:standard:${activeDiff}`, roundScore);
       btn("Play again", runBombParty, "primary", shell);
     }
   };
@@ -1448,9 +1458,13 @@ function startGameInstant(gameId) {
   activeGameId = gameId; activeMode = "standard"; activeDiff = "normal";
   const g = GAMES.find(x => x.id === gameId);
   if (!g) return;
-  $("modePicker").querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
-  const typeBtn = $("modePicker").querySelector('[data-mode="typeit"]');
-  if (typeBtn) typeBtn.style.display = gameId === "word-twins" ? "" : "none";
+  // FIX: guard modePicker lookup + reset Type It visibility consistently
+  const mp = $("modePicker");
+  if (mp) {
+    mp.querySelectorAll("[data-mode]").forEach(m => m.classList.toggle("primary", m.dataset.mode === "standard"));
+    const typeBtn = mp.querySelector('[data-mode="typeit"]');
+    if (typeBtn) typeBtn.style.display = gameId === "word-twins" ? "" : "none";
+  }
   $("activeTitle").textContent = g.title + (activeLevel !== "All" ? " · " + activeLevel : "");
   $("xpToast").textContent = "";
   $("homeView").hidden = true; $("floatControls").hidden = true; $("playView").hidden = false;
