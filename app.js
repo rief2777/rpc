@@ -1436,7 +1436,7 @@ function runBombParty() {
       sfx("stamp");
       feedbackEl.textContent = winner && winner === player
         ? "🏆 You won the arena!"
-        : `💀 ${winner ? winner.name + " (" + winner.cefr + ") won the arena."}`;
+        : `💀 ${winner ? winner.name + " (" + winner.cefr + ") won the arena." : "Game over."}`;
       if (winner === player) recordBest(`bomb-party:standard:${activeDiff}`, roundScore);
       btn("Play again", runBombParty, "primary", shell);
     }
