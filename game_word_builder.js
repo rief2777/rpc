@@ -59,12 +59,11 @@ window.runWordBuilder = async function() {
   clearTimers();
   stage.innerHTML = "";
 
-  const loadingMsg = el("p", "Loading dictionary…", "big", stage);
+  el("p", "Loading dictionary…", "big", stage);
   const dict = await loadWbWords();
-  loadingMsg.remove();
+  stage.innerHTML = "";
 
   if (!dict || !dict.size) {
-    stage.innerHTML = "";
     el("p", "Could not load words.txt.", "bad", stage);
     btn("Try again", runWordBuilder, "primary", stage);
     btn("← Home", showHome, "", stage);
@@ -92,11 +91,7 @@ window.runWordBuilder = async function() {
     allValid = wbAllValidWords(chosen.letters, dict);
   }
 
-  // Keep everything lowercase for logic; uppercase only for display
   const lettersLower = chosen.letters.toLowerCase().split("");
-  const lettersUpper = chosen.letters.toUpperCase().split("");
-  const validSet = new Set(allValid);
-
   let timeLeft = diffCfg.time;
   let hearts = diffCfg.hearts;
   let found = new Set();
@@ -112,13 +107,12 @@ window.runWordBuilder = async function() {
   wordEl.style.fontSize = "1.8rem";
   wordEl.textContent = "— — —";
   const subEl = el("div", "", "muted", board);
-  subEl.textContent = `Letters from: ${chosen.label}`;
+  subEl.textContent = `Letters: ${chosen.label}`;
 
   const lettersRow = el("div", "", "row", stage);
   lettersRow.style.justifyContent = "center";
 
   const controls = el("div", "", "row", stage);
-
   const feedback = el("p", "", "", stage);
   feedback.style.fontWeight = "700";
   feedback.style.minHeight = "24px";
@@ -140,7 +134,7 @@ window.runWordBuilder = async function() {
   const renderPaper = () => {
     paper.innerHTML = "";
     if (!found.size) {
-      el("p", `No words found yet. Try making a 3+ letter word from ${chosen.label}.`, "muted", paper);
+      el("p", `No words found yet. Make a 3+ letter word from ${chosen.label}.`, "muted", paper);
       return;
     }
     const byLen = {};
@@ -208,17 +202,6 @@ window.runWordBuilder = async function() {
       feedback.textContent = "Words need at least 3 letters.";
       feedback.className = "bad";
       return;
-    }
-    // Letters check (all lowercase now)
-    const poolCounts = {};
-    lettersLower.forEach(l => poolCounts[l] = (poolCounts[l] || 0) + 1);
-    for (const ch of word) {
-      if (!poolCounts[ch]) {
-        feedback.textContent = `"${word.toUpperCase()}" uses letters not in ${chosen.label}.`;
-        feedback.className = "bad";
-        return;
-      }
-      poolCounts[ch]--;
     }
     if (!dict.has(word)) {
       hearts--;
