@@ -70,7 +70,11 @@ function runQuiz({ items, label, meta }) {
     return;
   }
 
-  const pool = shuf(items).slice(0, 10);
+  const gameKey = activeGameId || label;
+  const ordered = sortLeastRecentlySeen(gameKey, items);
+  const pool = ordered.slice(0, 10);
+  markQuestionsSeen(gameKey, pool);
+
   let idx = 0, score = 0, hearts = heartsForDiff(), theta = 1.4;
 
   const finish = reason => {
