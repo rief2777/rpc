@@ -37,7 +37,7 @@ const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const heartsForDiff = () => ({ easy: 6, normal: 4, hard: 3 }[activeDiff] || 4);
 const xpGain = () => ({ easy: 8, normal: 10, hard: 15 }[activeDiff] || 10);
 
-/* ===== RECENTLY SEEN QUEUE (anti-repeat) ===== */
+/* ===== RECENTLY SEEN QUEUE ===== */
 const SEEN_KEY = "riefcourse-recent-seen";
 let recentSeen = {};
 try {
@@ -66,29 +66,34 @@ function sortLeastRecentlySeen(gameKey, items) {
   return [...shuf(fresh), ...shuf(old)];
 }
 
-/* ===== PASSPORT, NAME, LEARNER LEVEL & WORD OF THE DAY ===== */
+/* ===== CEFR THRESHOLDS (auto-earned, not self-selected) ===== */
+const CEFR_BANDS = [
+  { code: "A1", band: "A1-A2", minXp: 0,    desc: "Beginner — basic words, simple present/past, everyday phrases." },
+  { code: "A2", band: "A1-A2", minXp: 100,  desc: "Elementary — short conversations, routine situations, clear basics." },
+  { code: "B1", band: "B1-B2", minXp: 250,  desc: "Intermediate — connected ideas, opinions, familiar topics, clear reasons." },
+  { code: "B2", band: "B1-B2", minXp: 500,  desc: "Upper-intermediate — complex texts, fluent discussion, structured writing." },
+  { code: "C1", band: "C1-C2", minXp: 900,  desc: "Advanced — flexible precision, implicit meaning, academic/formal control." },
+  { code: "C2", band: "C1-C2", minXp: 1500, desc: "Proficient — near-native nuance, dense text, effortless precision." }
+];
+
+function getCefrFromXp(xp) {
+  let current = CEFR_BANDS[0];
+  for (const b of CEFR_BANDS) {
+    if (xp >= b.minXp) current = b;
+  }
+  const idx = CEFR_BANDS.indexOf(current);
+  const next = CEFR_BANDS[idx + 1] || null;
+  return { current, next, idx };
+}
+
+/* ===== PASSPORT, VAULT, NAME ===== */
 const PASS_KEY = "riefcourse-passport";
 const VAULT_KEY = "riefcourse-vault";
 const NAME_KEY = "riefcourse-learner-name";
-const LEARNER_LEVEL_KEY = "riefcourse-learner-level";
-
-const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
-const CEFR_TO_BAND = {
-  "A1": "A1-A2",
-  "A2": "A1-A2",
-  "B1": "B1-B2",
-  "B2": "B1-B2",
-  "C1": "C1-C2",
-  "C2": "C1-C2"
-};
+const COLLAPSE_KEY = "riefcourse-passport-collapsed";
 
 let learnerName = "";
-let learnerCefr = "B1";
-try {
-  learnerName = localStorage.getItem(NAME_KEY) || "";
-  const savedCefr = localStorage.getItem(LEARNER_LEVEL_KEY);
-  if (savedCefr && CEFR_LEVELS.includes(savedCefr)) learnerCefr = savedCefr;
-} catch (e) {}
+try { learnerName = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
 
 let passport = {
   xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0,
@@ -109,19 +114,6 @@ const saveVault = () => { try { localStorage.setItem(VAULT_KEY, JSON.stringify(v
 const saveName = n => {
   learnerName = String(n || "").trim().slice(0, 24);
   try { localStorage.setItem(NAME_KEY, learnerName); } catch (e) {}
-};
-const saveLearnerCefr = lvl => {
-  if (!CEFR_LEVELS.includes(lvl)) return;
-  learnerCefr = lvl;
-  try { localStorage.setItem(LEARNER_LEVEL_KEY, lvl); } catch (e) {}
-  const mappedBand = CEFR_TO_BAND[lvl];
-  if (mappedBand) {
-    activeLevel = mappedBand;
-    try { localStorage.setItem("riefcourse-level", mappedBand); } catch (e) {}
-  }
-  renderLevelFilter();
-  renderPassport();
-  renderHomeList();
 };
 
 function vaultFingerprint(q) {
@@ -196,7 +188,7 @@ const UNLOCK_KEY = "riefcourse-teacher-unlocked";
 const CLEAR_MODES_REQUIRED = 2;
 const CLEAR_PCT = 0.8;
 
-let activeLevel = CEFR_TO_BAND[learnerCefr] || "All";
+let activeLevel = "A1-A2";
 let teacherUnlocked = false;
 try {
   const s = localStorage.getItem("riefcourse-level");
@@ -216,10 +208,10 @@ function clearCountForLevel(level) {
 
 function isLevelUnlocked(level) {
   if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
-  const learnerBand = CEFR_TO_BAND[learnerCefr];
-  if (level === learnerBand) return true;
-  if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
-  if (level === "C1-C2") return clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
+  const { current } = getCefrFromXp(passport.xp || 0);
+  if (level === current.band) return true;
+  if (level === "B1-B2") return current.band === "B1-B2" || current.band === "C1-C2" || clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
+  if (level === "C1-C2") return current.band === "C1-C2" || clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
   return false;
 }
 
@@ -254,7 +246,7 @@ function renderLevelFilter() {
     const label = lvl === "All" ? "All unlocked" : (unlocked ? lvl : `🔒 ${lvl}`);
     const b = btn(label, () => {
       if (!unlocked) {
-        if ($("xpToast")) $("xpToast").textContent = "🔒 Clear previous level first (or set your learner level in Passport).";
+        if ($("xpToast")) $("xpToast").textContent = "🔒 Earn more XP to unlock this CEFR band.";
         return;
       }
       activeLevel = lvl;
@@ -266,7 +258,7 @@ function renderLevelFilter() {
     b.setAttribute("aria-selected", String(lvl === activeLevel));
     if (!unlocked) {
       b.style.opacity = "0.55";
-      b.title = "Locked — clear previous level first";
+      b.title = "Locked — earn XP to unlock";
     }
   });
 }
@@ -387,6 +379,7 @@ function renderPassport() {
   card.innerHTML = "";
 
   const xp = passport.xp || 0;
+  const { current, next } = getCefrFromXp(xp);
   const level = Math.floor(xp / 100) + 1;
   const xpInLevel = xp % 100;
   const vaultItems = getVaultItems();
@@ -396,22 +389,36 @@ function renderPassport() {
     ? `${learnerName}'s Learning Passport`
     : `Your learning passport`;
   el("h2", titleText, "", head);
-  const collapseBtn = btn("Collapse", () => {
-    const body = card.querySelector(".passport-body");
-    const hidden = body.hidden;
-    body.hidden = !hidden;
-    collapseBtn.textContent = hidden ? "Collapse" : "Expand";
+
+  let collapsed = false;
+  try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (e) {}
+
+  const collapseBtn = btn(collapsed ? "Expand" : "Collapse", () => {
+    const nextState = !body.hidden;
+    body.hidden = nextState;
+    collapseBtn.textContent = nextState ? "Expand" : "Collapse";
+    try { localStorage.setItem(COLLAPSE_KEY, nextState ? "1" : "0"); } catch (e) {}
   }, "", head);
 
   const body = el("div", "passport-body", "", card);
+  body.style.marginTop = "8px";
+  body.hidden = collapsed;
 
   const cefrLine = el("p", "", "", body);
-  cefrLine.innerHTML = `🎓 Learner level: <strong>${learnerCefr}</strong> <span class="muted">(${CEFR_TO_BAND[learnerCefr]})</span> · Level ${level} (${xp} XP) · 🔥 Best streak ${passport.bestStreak || 0}`;
+  cefrLine.innerHTML = `🎓 <strong>CEFR ${current.code}</strong> (${current.band}) · Level ${level} (${xp} XP) · 🔥 Best streak ${passport.bestStreak || 0}`;
+  el("p", current.desc, "muted", body);
 
   const prog = el("progress", "", "", body);
   prog.max = 100;
   prog.value = xpInLevel;
   el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", body);
+
+  if (next) {
+    const toNext = Math.max(0, next.minXp - xp);
+    el("p", `Next CEFR: ${next.code} — ${toNext} XP away (${next.desc})`, "muted", body);
+  } else {
+    el("p", "Top CEFR band reached (C2).", "muted", body);
+  }
 
   const lanes = [
     ["Grammar", ["grammar-drill", "form-lab", "tense-lab"]],
@@ -435,20 +442,10 @@ function renderPassport() {
   const row = el("div", "", "row", body);
 
   btn(learnerName ? `Name: ${learnerName}` : "Add your name", () => {
-    const next = prompt("What should we call you on your passport?", learnerName || "");
-    if (next !== null) {
-      saveName(next);
+    const nextName = prompt("What should we call you on your passport?", learnerName || "");
+    if (nextName !== null) {
+      saveName(nextName);
       renderPassport();
-    }
-  }, "", row);
-
-  btn(`CEFR: ${learnerCefr}`, () => {
-    const next = prompt("Enter your English level (A1, A2, B1, B2, C1, C2):", learnerCefr);
-    if (next && CEFR_LEVELS.includes(next.trim().toUpperCase())) {
-      saveLearnerCefr(next.trim().toUpperCase());
-      sfx("good");
-    } else if (next !== null) {
-      alert("Choose one of: A1, A2, B1, B2, C1, C2");
     }
   }, "", row);
 
@@ -473,7 +470,7 @@ function renderPassport() {
   }
 
   btn("Export", () => {
-    const data = JSON.stringify({ passport, vault, learnerName, learnerCefr });
+    const data = JSON.stringify({ passport, vault, learnerName });
     navigator.clipboard?.writeText(data).then(() => alert("Progress copied to clipboard!"))
       .catch(() => alert("Copy failed."));
   }, "", row);
@@ -486,9 +483,6 @@ function renderPassport() {
       if (parsed.passport) passport = Object.assign(passport, parsed.passport);
       if (parsed.vault) vault = parsed.vault;
       if (typeof parsed.learnerName === "string") saveName(parsed.learnerName);
-      if (typeof parsed.learnerCefr === "string" && CEFR_LEVELS.includes(parsed.learnerCefr)) {
-        saveLearnerCefr(parsed.learnerCefr);
-      }
       savePassport(); saveVault(); renderPassport(); renderHomeList();
       alert("Progress imported!");
     } catch (e) { alert("Invalid JSON."); }
