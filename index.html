@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e6dcc6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#c7bba3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Riefcourse Proficiency Corner</title>
 <script>
@@ -22,24 +22,24 @@
 :root[data-theme="light"] {
   box-sizing: border-box;
   color-scheme: light;
-  --bg: #e6dcc6;
-  --card: #f0e7d3;
-  --ink: #2a241d;
-  --soft: #5c5144;
-  --hard: #3d3124;
-  --twin: #d9ccb0;
-  --line: #cfc1a4;
-  --bad: #a62626;
-  --lane-grammar: #3b5bdb;
-  --lane-grammar-bg: #dfe6fa;
-  --lane-lexis: #0f766e;
-  --lane-lexis-bg: #d6f0e8;
-  --lane-discourse: #9d4edd;
-  --lane-discourse-bg: #eadcf5;
-  --lane-functional: #b45309;
-  --lane-functional-bg: #f5e6cf;
-  --lane-vault: #be123c;
-  --lane-vault-bg: #f5dbe3;
+  --bg: #c7bba3;
+  --card: #d6cbb4;
+  --ink: #1f1a14;
+  --soft: #4a4035;
+  --hard: #241d16;
+  --twin: #bdb096;
+  --line: #a8997e;
+  --bad: #8c1c1c;
+  --lane-grammar: #2c478f;
+  --lane-grammar-bg: #bfc7dc;
+  --lane-lexis: #0c5953;
+  --lane-lexis-bg: #bad1c8;
+  --lane-discourse: #6b3491;
+  --lane-discourse-bg: #cdbfd9;
+  --lane-functional: #85400b;
+  --lane-functional-bg: #d6c3a8;
+  --lane-vault: #8c1c36;
+  --lane-vault-bg: #d6bcc3;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -88,7 +88,7 @@ body::before {
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
-  opacity: 0.10;
+  opacity: 0.04;
   pointer-events: none;
   transition: opacity 0.15s ease;
 }
@@ -181,7 +181,7 @@ p { margin: 0 0 12px; }
   background: var(--lane-bg, var(--card));
   gap: 4px;
 }
-.game-list button:hover { filter: brightness(0.97); border-color: var(--lane-accent, var(--hard)); }
+.game-list button:hover { filter: brightness(0.96); border-color: var(--lane-accent, var(--hard)); }
 .game-list li[data-lane="grammar"] button { --lane-accent: var(--lane-grammar); --lane-bg: var(--lane-grammar-bg); }
 .game-list li[data-lane="lexis"] button { --lane-accent: var(--lane-lexis); --lane-bg: var(--lane-lexis-bg); }
 .game-list li[data-lane="discourse"] button { --lane-accent: var(--lane-discourse); --lane-bg: var(--lane-discourse-bg); }
@@ -416,7 +416,7 @@ footer a { color: var(--hard); font-weight: 600; }
 <script src="bombparty.js"></script>
 
 <noscript>
-  <div style="max-width:46rem;margin:2rem auto;padding:1rem;border:2px solid #cfc1a4;border-radius:14px;background:#f0e7d3;color:#2a241d;font-family:Georgia,serif;">
+  <div style="max-width:46rem;margin:2rem auto;padding:1rem;border:2px solid #a8997e;border-radius:14px;background:#d6cbb4;color:#1f1a14;font-family:Georgia,serif;">
     <strong>JavaScript is required.</strong> Riefcourse Proficiency Corner runs entirely in your browser — please enable JavaScript to play.
   </div>
 </noscript>
