@@ -14,18 +14,6 @@
   --hard: #c45c70;
   --bad: #a62639;
 
-  /* Category accents + card surfaces (light) */
-  --lane-lexis: #b34c63;
-  --lane-lexis-bg: #ffe0e9;
-  --lane-grammar: #8e3b50;
-  --lane-grammar-bg: #f9d9e3;
-  --lane-discourse: #c45c70;
-  --lane-discourse-bg: #f6c8d6;
-  --lane-functional: #9c4a5c;
-  --lane-functional-bg: #fce4ec;
-  --lane-vault: #9e2a45;
-  --lane-vault-bg: #fbd2de;
-
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -33,7 +21,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Exact dark palette from your image */
+  /* Exact 4-color dark palette */
   --bg: #1e2129;
   --card: #353a47;
   --twin: #434959;
@@ -43,18 +31,6 @@
   --soft: #b4bac7;
   --hard: #ffcf70;
   --bad: #ff7b89;
-
-  /* Dark category tiles: no pastel wash, just clean dark surfaces + colored accent stripe/pill */
-  --lane-lexis: #5ee0b8;
-  --lane-lexis-bg: #2a3339;
-  --lane-grammar: #8ea6ff;
-  --lane-grammar-bg: #2a2f3d;
-  --lane-discourse: #e59ef7;
-  --lane-discourse-bg: #332b3d;
-  --lane-functional: #ffcf70;
-  --lane-functional-bg: #383329;
-  --lane-vault: #ff8f9c;
-  --lane-vault-bg: #3b2930;
 }
 
 * { box-sizing: inherit; }
@@ -152,7 +128,7 @@ p { margin: 0 0 12px; }
 .quick-play small { display: block; font-weight: 600; font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
 .quick-play span { font-size: 1.6rem; line-height: 1; }
 
-/* ===== GAME LIST & INDIVIDUAL TILE CATEGORIES ===== */
+/* ===== GAME LIST & DISTINCT TILE CATEGORIES ===== */
 .game-list {
   list-style: none;
   margin: 0;
@@ -161,10 +137,8 @@ p { margin: 0 0 12px; }
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
-.game-list li {
-  min-height: 0;
-  display: flex;
-}
+.game-list li { min-height: 0; display: flex; }
+
 .game-list button {
   display: flex;
   flex-direction: column;
@@ -173,38 +147,37 @@ p { margin: 0 0 12px; }
   height: 100%;
   text-align: left;
   border: 2px solid var(--line);
-  border-top: 5px solid var(--lane-accent, var(--accent));
+  border-top: 5px solid var(--tile-accent, var(--accent));
   border-radius: 14px;
   padding: 12px;
-  background: var(--lane-bg, var(--card));
+  background: var(--tile-bg, var(--card));
   gap: 4px;
 }
 .game-list button:hover {
-  filter: brightness(1.05);
-  border-color: var(--lane-accent, var(--accent));
+  filter: brightness(1.06);
+  border-color: var(--tile-accent, var(--accent));
 }
 
-/* Category overrides */
-.game-list li[data-lane="lexis"] button {
-  --lane-accent: var(--lane-lexis);
-  --lane-bg: var(--lane-lexis-bg);
+/* Light mode subtle category tints */
+:root[data-theme="light"] .game-list button,
+:root:not([data-theme="dark"]) .game-list button {
+  background: var(--card);
 }
-.game-list li[data-lane="grammar"] button {
-  --lane-accent: var(--lane-grammar);
-  --lane-bg: var(--lane-grammar-bg);
+:root[data-theme="light"] .game-list li[data-lane="lexis"] button { background: #ffe0e9; --tile-accent: #b34c63; }
+:root[data-theme="light"] .game-list li[data-lane="grammar"] button { background: #f9d9e3; --tile-accent: #8e3b50; }
+:root[data-theme="light"] .game-list li[data-lane="discourse"] button { background: #f6c8d6; --tile-accent: #c45c70; }
+:root[data-theme="light"] .game-list li[data-lane="functional"] button { background: #fce4ec; --tile-accent: #9c4a5c; }
+:root[data-theme="light"] .game-list li[data-lane="vault"] button { background: #fbd2de; --tile-accent: #9e2a45; }
+
+/* Dark mode: NO pastel washes, clean dark slate tiles + distinct colored top border/pill */
+:root[data-theme="dark"] .game-list button {
+  background: var(--card);
 }
-.game-list li[data-lane="discourse"] button {
-  --lane-accent: var(--lane-discourse);
-  --lane-bg: var(--lane-discourse-bg);
-}
-.game-list li[data-lane="functional"] button {
-  --lane-accent: var(--lane-functional);
-  --lane-bg: var(--lane-functional-bg);
-}
-.game-list li[data-lane="vault"] button {
-  --lane-accent: var(--lane-vault);
-  --lane-bg: var(--lane-vault-bg);
-}
+:root[data-theme="dark"] .game-list li[data-lane="lexis"] button { --tile-accent: #5ee0b8; }
+:root[data-theme="dark"] .game-list li[data-lane="grammar"] button { --tile-accent: #8ea6ff; }
+:root[data-theme="dark"] .game-list li[data-lane="discourse"] button { --tile-accent: #e59ef7; }
+:root[data-theme="dark"] .game-list li[data-lane="functional"] button { --tile-accent: #ffcf70; }
+:root[data-theme="dark"] .game-list li[data-lane="vault"] button { --tile-accent: #ff8f9c; }
 
 .lane-pill {
   display: inline-block;
@@ -213,7 +186,7 @@ p { margin: 0 0 12px; }
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--lane-accent, var(--accent));
+  color: var(--tile-accent, var(--accent));
   margin-bottom: 3px;
 }
 .game-list strong { display: block; font-size: 1rem; font-weight: 800; color: var(--ink); }
