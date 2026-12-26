@@ -56,7 +56,7 @@ function injectArenaCSS() {
 window.GAME_REGISTRY["bomb-party"] = {
   id: "bomb-party", title: "Bomb Party", lane: "functional", laneLabel: "Speed",
   blurb: "Radial arena vs bots.",
-  start: window.runBombParty
+  start: () => window.runBombParty()
 };
 
 window.runBombParty = async function() {
