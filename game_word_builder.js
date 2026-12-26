@@ -300,6 +300,9 @@ window.GAME_REGISTRY["word-builder"] = {
   title: "Word Builder",
   lane: "lexis",
   laneLabel: "Spelling",
-  blurb: "Build as many valid words as you can from the letter pool.",
+  target: "Anagram & Word Formation",
+  goal: "Build as many valid words as you can from the letter pool",
+  passRule: "Reach the word goal before time runs out",
+  blurb: "Build words from scrambled letters.",
   start: () => window.runWordBuilder()
 };
