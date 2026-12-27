@@ -37,7 +37,7 @@ const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const heartsForDiff = () => ({ easy: 6, normal: 4, hard: 3 }[activeDiff] || 4);
 const xpGain = () => ({ easy: 8, normal: 10, hard: 15 }[activeDiff] || 10);
 
-/* ===== RECENTLY SEEN QUEUE ===== */
+/* ===== RECENTLY SEEN ===== */
 const SEEN_KEY = "riefcourse-recent-seen";
 let recentSeen = {};
 try {
@@ -66,14 +66,14 @@ function sortLeastRecentlySeen(gameKey, items) {
   return [...shuf(fresh), ...shuf(old)];
 }
 
-/* ===== CEFR THRESHOLDS (auto-earned, not self-selected) ===== */
+/* ===== CEFR (auto-earned from XP) ===== */
 const CEFR_BANDS = [
   { code: "A1", band: "A1-A2", minXp: 0,    desc: "Beginner — basic words, simple present/past, everyday phrases." },
   { code: "A2", band: "A1-A2", minXp: 100,  desc: "Elementary — short conversations, routine situations, clear basics." },
-  { code: "B1", band: "B1-B2", minXp: 250,  desc: "Intermediate — connected ideas, opinions, familiar topics, clear reasons." },
+  { code: "B1", band: "B1-B2", minXp: 250,  desc: "Intermediate — connected ideas, opinions, familiar topics." },
   { code: "B2", band: "B1-B2", minXp: 500,  desc: "Upper-intermediate — complex texts, fluent discussion, structured writing." },
-  { code: "C1", band: "C1-C2", minXp: 900,  desc: "Advanced — flexible precision, implicit meaning, academic/formal control." },
-  { code: "C2", band: "C1-C2", minXp: 1500, desc: "Proficient — near-native nuance, dense text, effortless precision." }
+  { code: "C1", band: "C1-C2", minXp: 900,  desc: "Advanced — precision, implicit meaning, academic/formal control." },
+  { code: "C2", band: "C1-C2", minXp: 1500, desc: "Proficient — near-native nuance and effortless precision." }
 ];
 
 function getCefrFromXp(xp) {
@@ -90,7 +90,7 @@ function getCefrFromXp(xp) {
 const PASS_KEY = "riefcourse-passport";
 const VAULT_KEY = "riefcourse-vault";
 const NAME_KEY = "riefcourse-learner-name";
-const COLLAPSE_KEY = "riefcourse-passport-collapsed";
+const EXPAND_KEY = "riefcourse-passport-expanded";
 
 let learnerName = "";
 try { learnerName = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
@@ -136,11 +136,19 @@ function markVaultClean(q) {
 }
 const getVaultItems = () => Object.values(vault).map(v => v.item).filter(Boolean);
 
-/* Deterministic server-free Word of the Day */
+/* ===== WORD OF THE DAY (local date, rotates at midnight) ===== */
+function getLocalDateString() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 function getWordOfTheDay() {
   const pairs = (window.GAME_DATA && window.GAME_DATA.wordTwins) || [];
   if (!pairs.length) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateString();
   let hash = 0;
   for (let i = 0; i < today.length; i++) {
     hash = ((hash << 5) - hash) + today.charCodeAt(i);
@@ -148,7 +156,7 @@ function getWordOfTheDay() {
   }
   const idx = Math.abs(hash) % pairs.length;
   const [formal, everyday, why] = pairs[idx];
-  return { formal, everyday, why, raw: pairs[idx] };
+  return { date: today, formal, everyday, why, index: idx, total: pairs.length };
 }
 
 function renderWordOfTheDay() {
@@ -159,14 +167,17 @@ function renderWordOfTheDay() {
   if (!wotd) { wrap.hidden = true; return; }
   wrap.hidden = false;
 
-  el("h2", "✨ Word of the Day", "", wrap);
+  const head = el("div", "", "ref-meta", wrap);
+  el("h2", "Word of the Day", "", head);
+  el("small", wotd.date, "muted", head);
+
   const pairRow = el("p", "", "", wrap);
-  pairRow.style.fontSize = "1.15rem";
+  pairRow.style.fontSize = "1.05rem";
   pairRow.innerHTML = `<strong>${wotd.formal}</strong> <span class="muted">→</span> <strong>${wotd.everyday}</strong>`;
   if (wotd.why) el("p", wotd.why, "muted", wrap);
 
   const row = el("div", "", "row", wrap);
-  btn("Practise in Word Twins", () => startGame("word-twins"), "primary", row);
+  btn("Practise in Word Twins", () => startGame("word-twins"), "", row);
 }
 
 function awardXP(amount = xpGain(), opts = {}) {
@@ -177,7 +188,7 @@ function awardXP(amount = xpGain(), opts = {}) {
   passport.xp += total;
   passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
   savePassport();
-  if ($("xpToast")) $("xpToast").textContent = `+${total} XP (${passport.streak}x)`;
+  if ($("xpToast")) $("xpToast").textContent = `+${total} XP`;
   if (!opts.silent) sfx("good");
 }
 function breakStreak() { passport.streak = 0; savePassport(); }
@@ -188,7 +199,7 @@ const UNLOCK_KEY = "riefcourse-teacher-unlocked";
 const CLEAR_MODES_REQUIRED = 2;
 const CLEAR_PCT = 0.8;
 
-let activeLevel = "A1-A2";
+let activeLevel = "All";
 let teacherUnlocked = false;
 try {
   const s = localStorage.getItem("riefcourse-level");
@@ -210,8 +221,8 @@ function isLevelUnlocked(level) {
   if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
   const { current } = getCefrFromXp(passport.xp || 0);
   if (level === current.band) return true;
-  if (level === "B1-B2") return current.band === "B1-B2" || current.band === "C1-C2" || clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
-  if (level === "C1-C2") return current.band === "C1-C2" || clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
+  if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
+  if (level === "C1-C2") return clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
   return false;
 }
 
@@ -221,9 +232,7 @@ function toggleTeacherUnlock() {
   renderLevelFilter();
   renderHomeList();
   if ($("xpToast")) {
-    $("xpToast").textContent = teacherUnlocked
-      ? "🔓 Teacher unlock active — all levels open"
-      : "🔒 Teacher unlock removed";
+    $("xpToast").textContent = teacherUnlocked ? "Teacher unlock active" : "Teacher unlock removed";
   }
   sfx("stamp");
 }
@@ -243,10 +252,10 @@ function renderLevelFilter() {
   wrap.innerHTML = "";
   LEVELS.forEach(lvl => {
     const unlocked = isLevelUnlocked(lvl);
-    const label = lvl === "All" ? "All unlocked" : (unlocked ? lvl : `🔒 ${lvl}`);
+    const label = lvl === "All" ? "All levels" : (unlocked ? lvl : `Locked ${lvl}`);
     const b = btn(label, () => {
       if (!unlocked) {
-        if ($("xpToast")) $("xpToast").textContent = "🔒 Earn more XP to unlock this CEFR band.";
+        if ($("xpToast")) $("xpToast").textContent = "Locked — earn XP to unlock this CEFR band.";
         return;
       }
       activeLevel = lvl;
@@ -254,16 +263,13 @@ function renderLevelFilter() {
       renderLevelFilter();
       renderHomeList();
     }, lvl === activeLevel ? "primary" : "", wrap);
-    b.setAttribute("role", "tab");
-    b.setAttribute("aria-selected", String(lvl === activeLevel));
     if (!unlocked) {
-      b.style.opacity = "0.55";
-      b.title = "Locked — earn XP to unlock";
+      b.style.opacity = "0.5";
     }
   });
 }
 
-/* Secret 1: type "september" */
+/* Secrets */
 let secretBuffer = "";
 document.addEventListener("keydown", e => {
   if (e.key.length !== 1) return;
@@ -273,8 +279,6 @@ document.addEventListener("keydown", e => {
     toggleTeacherUnlock();
   }
 });
-
-/* Secret 2: tap title 5 times */
 let titleTapCount = 0, titleTapTimer = null;
 function bindTitleSecret() {
   const h1 = document.querySelector("#homeView h1");
@@ -295,7 +299,7 @@ function bindTitleSecret() {
 /* ===== THEME ===== */
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  const label = t === "dark" ? "☀️ Light" : "🌑 Dark";
+  const label = t === "dark" ? "Light" : "Dark";
   if ($("homeThemeBtn")) $("homeThemeBtn").textContent = label;
   if ($("barThemeBtn")) $("barThemeBtn").textContent = label;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -309,7 +313,7 @@ try { applyTheme(localStorage.getItem("riefcourse-theme") || "light"); } catch (
 /* ===== SFX & MUSIC ===== */
 let sfxMuted = false, audioCtx;
 try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
-function updateSfxLabel() { if ($("sfxBtn")) $("sfxBtn").textContent = sfxMuted ? "🔕 SFX Off" : "🔔 SFX On"; }
+function updateSfxLabel() { if ($("sfxBtn")) $("sfxBtn").textContent = sfxMuted ? "SFX Off" : "SFX On"; }
 if ($("sfxBtn")) {
   $("sfxBtn").onclick = () => {
     sfxMuted = !sfxMuted;
@@ -325,7 +329,7 @@ function sfx(kind) {
     audioCtx = audioCtx || new AudioContext();
     audioCtx.resume();
     const now = audioCtx.currentTime;
-    const tone = (f, start, len, type, vol = 0.1) => {
+    const tone = (f, start, len, type, vol = 0.08) => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = type; o.frequency.value = f;
       g.gain.setValueAtTime(vol, now + start);
@@ -333,12 +337,12 @@ function sfx(kind) {
       o.connect(g).connect(audioCtx.destination);
       o.start(now + start); o.stop(now + start + len);
     };
-    if (kind === "good") { tone(660, 0, 0.12, "sine"); tone(990, 0.09, 0.18, "sine"); }
-    else if (kind === "bad") tone(170, 0, 0.25, "sawtooth");
-    else if (kind === "tick") tone(880, 0, 0.04, "square", 0.06);
-    else if (kind === "defuse") { tone(520, 0, 0.08, "triangle", 0.12); tone(780, 0.07, 0.12, "triangle", 0.12); }
-    else if (kind === "explode") tone(80, 0, 0.7, "sine", 0.35);
-    else { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, "triangle")); }
+    if (kind === "good") { tone(660, 0, 0.1, "sine"); tone(990, 0.08, 0.16, "sine"); }
+    else if (kind === "bad") tone(170, 0, 0.22, "sawtooth");
+    else if (kind === "tick") tone(880, 0, 0.04, "square", 0.05);
+    else if (kind === "defuse") { tone(520, 0, 0.08, "triangle", 0.1); tone(780, 0.07, 0.12, "triangle", 0.1); }
+    else if (kind === "explode") tone(80, 0, 0.65, "sine", 0.3);
+    else { [523, 659, 784].forEach((f, i) => tone(f, i * 0.08, 0.18, "triangle")); }
   } catch (e) {}
 }
 
@@ -348,15 +352,15 @@ if (bgm) bgm.volume = 0.4;
 if ($("musicBtn") && bgm) {
   $("musicBtn").onclick = async () => {
     if (!musicOn) {
-      try { await bgm.play(); musicOn = true; $("musicBtn").textContent = "🔊 Music On"; $("musicBtn").setAttribute("aria-pressed", "true"); }
-      catch { $("musicBtn").textContent = "⚠️ Audio unavailable"; }
+      try { await bgm.play(); musicOn = true; $("musicBtn").textContent = "Music On"; $("musicBtn").setAttribute("aria-pressed", "true"); }
+      catch { $("musicBtn").textContent = "Audio unavailable"; }
     } else {
-      bgm.pause(); musicOn = false; $("musicBtn").textContent = "🔇 Music Off"; $("musicBtn").setAttribute("aria-pressed", "false");
+      bgm.pause(); musicOn = false; $("musicBtn").textContent = "Music Off"; $("musicBtn").setAttribute("aria-pressed", "false");
     }
   };
 }
 
-/* ===== NAVIGATION & PASSPORT UI ===== */
+/* ===== NAVIGATION & COMPACT PASSPORT ===== */
 function showHome() {
   clearTimers();
   activeGameId = null;
@@ -371,142 +375,107 @@ function showHome() {
 function renderPassport() {
   const card = $("passportCard");
   if (!card) return;
-  if (!passport.xp && !Object.keys(passport.games).length && !learnerName) {
-    card.hidden = true;
-    return;
-  }
-  card.hidden = false;
-  card.innerHTML = "";
-
   const xp = passport.xp || 0;
   const { current, next } = getCefrFromXp(xp);
   const level = Math.floor(xp / 100) + 1;
   const xpInLevel = xp % 100;
   const vaultItems = getVaultItems();
+  const hasProgress = xp > 0 || Object.keys(passport.games).length > 0 || learnerName;
 
-  const head = el("div", "", "ref-meta", card);
-  const titleText = learnerName
-    ? `${learnerName}'s Learning Passport`
-    : `Your learning passport`;
-  el("h2", titleText, "", head);
+  card.hidden = false;
+  card.innerHTML = "";
+  card.className = "status-strip";
 
-  let collapsed = false;
-  try { collapsed = localStorage.getItem(COLLAPSE_KEY) === "1"; } catch (e) {}
-
-  const collapseBtn = btn(collapsed ? "Expand" : "Collapse", () => {
-    const nextState = !body.hidden;
-    body.hidden = nextState;
-    collapseBtn.textContent = nextState ? "Expand" : "Collapse";
-    try { localStorage.setItem(COLLAPSE_KEY, nextState ? "1" : "0"); } catch (e) {}
-  }, "", head);
-
-  const body = el("div", "passport-body", "", card);
-  body.style.marginTop = "8px";
-  body.hidden = collapsed;
-
-  const cefrLine = el("p", "", "", body);
-  cefrLine.innerHTML = `🎓 <strong>CEFR ${current.code}</strong> (${current.band}) · Level ${level} (${xp} XP) · 🔥 Best streak ${passport.bestStreak || 0}`;
-  el("p", current.desc, "muted", body);
-
-  const prog = el("progress", "", "", body);
-  prog.max = 100;
-  prog.value = xpInLevel;
-  el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", body);
-
-  if (next) {
-    const toNext = Math.max(0, next.minXp - xp);
-    el("p", `Next CEFR: ${next.code} — ${toNext} XP away (${next.desc})`, "muted", body);
+  const main = el("div", "status-main", "", card);
+  if (learnerName) {
+    el("strong", learnerName, "", main);
   } else {
-    el("p", "Top CEFR band reached (C2).", "muted", body);
+    const nameBtn = btn("Set name", () => {
+      const n = prompt("Name for your passport:", learnerName || "");
+      if (n !== null) { saveName(n); renderPassport(); }
+    }, "", main);
+    nameBtn.style.padding = "3px 8px";
+    nameBtn.style.fontSize = "0.78rem";
   }
 
-  const lanes = [
-    ["Grammar", ["grammar-drill", "form-lab", "tense-lab"]],
-    ["Lexis", ["word-twins", "sentence-rescue", "word-builder"]],
-    ["Discourse", ["paragraph-desk", "evidence-hunter", "writing-studio"]],
-    ["Functional", ["survival-trip", "bomb-party"]]
-  ];
-  const laneWrap = el("div", "", "", body);
-  lanes.forEach(([name, ids]) => {
-    const sum = ids.reduce((acc, id) => acc + (passport.games[id] || 0), 0);
-    const row = el("div", "", "", laneWrap);
-    row.style.marginBottom = "6px";
-    el("small", `${name}: ${sum} XP`, "muted", row);
-    const p = el("progress", "", "", row);
-    p.max = 200;
-    p.value = Math.min(200, sum);
-  });
+  const badge = el("span", current.code, "status-badge", main);
+  el("span", `Lv ${level} · ${xp} XP`, "muted", main);
+  if (vaultItems.length) el("span", `Vault: ${vaultItems.length}`, "muted", main);
 
-  el("p", `🧩 Weak-spot vault: ${vaultItems.length} missed question${vaultItems.length === 1 ? "" : "s"} queued`, "muted", body);
+  const toggleBtn = btn(hasProgress ? "Details" : "Progress", () => {
+    const panel = card.querySelector(".passport-panel");
+    if (!panel) {
+      const p = el("div", "passport-panel", "", card);
+      p.style.width = "100%";
+      p.style.marginTop = "10px";
+      p.style.paddingTop = "10px";
+      p.style.borderTop = "1px solid var(--line)";
 
-  const row = el("div", "", "row", body);
+      el("p", `${current.code} (${current.band}) — ${current.desc}`, "muted", p);
+      const bar = el("progress", "", "", p);
+      bar.max = 100; bar.value = xpInLevel;
+      el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", p);
+      if (next) {
+        el("p", `Next CEFR: ${next.code} (${Math.max(0, next.minXp - xp)} XP left)`, "muted", p);
+      }
 
-  btn(learnerName ? `Name: ${learnerName}` : "Add your name", () => {
-    const nextName = prompt("What should we call you on your passport?", learnerName || "");
-    if (nextName !== null) {
-      saveName(nextName);
-      renderPassport();
-    }
-  }, "", row);
-
-  if (vaultItems.length) {
-    btn(`Review Vault (${vaultItems.length})`, () => {
-      activeGameId = "vault-review";
-      if ($("homeView")) $("homeView").hidden = true;
-      if ($("floatControls")) $("floatControls").hidden = true;
-      if ($("playView")) $("playView").hidden = false;
-      if ($("stage")) $("stage").hidden = false;
-      if ($("activeTitle")) $("activeTitle").textContent = "Weak-Spot Vault";
-      runQuiz({
-        items: vaultItems,
-        label: "Weak-Spot Vault",
-        meta: {
-          target: "Review Missed Questions",
-          goal: "Clear missed items twice to remove them from your vault",
-          passRule: "Keep hearts above 0"
+      const row = el("div", "", "row", p);
+      if (vaultItems.length) {
+        btn(`Review Vault (${vaultItems.length})`, () => {
+          activeGameId = "vault-review";
+          if ($("homeView")) $("homeView").hidden = true;
+          if ($("floatControls")) $("floatControls").hidden = true;
+          if ($("playView")) $("playView").hidden = false;
+          if ($("stage")) $("stage").hidden = false;
+          if ($("activeTitle")) $("activeTitle").textContent = "Weak-Spot Vault";
+          runQuiz({
+            items: vaultItems,
+            label: "Weak-Spot Vault",
+            meta: { target: "Review missed questions", goal: "Clear each item twice to remove it from vault", passRule: "Keep hearts above 0" }
+          });
+        }, "primary", row);
+      }
+      btn("Reset", () => {
+        if (confirm("Erase all progress?")) {
+          passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
+          vault = {}; recentSeen = {};
+          savePassport(); saveVault(); saveRecentSeen();
+          renderPassport(); renderHomeList();
         }
-      });
-    }, "primary", row);
-  }
-
-  btn("Export", () => {
-    const data = JSON.stringify({ passport, vault, learnerName });
-    navigator.clipboard?.writeText(data).then(() => alert("Progress copied to clipboard!"))
-      .catch(() => alert("Copy failed."));
-  }, "", row);
-
-  btn("Import", () => {
-    const raw = prompt("Paste exported passport JSON:");
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed.passport) passport = Object.assign(passport, parsed.passport);
-      if (parsed.vault) vault = parsed.vault;
-      if (typeof parsed.learnerName === "string") saveName(parsed.learnerName);
-      savePassport(); saveVault(); renderPassport(); renderHomeList();
-      alert("Progress imported!");
-    } catch (e) { alert("Invalid JSON."); }
-  }, "", row);
-
-  btn("Reset", () => {
-    if (confirm("Erase all progress and vault?")) {
-      passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
-      vault = {};
-      recentSeen = {};
-      savePassport(); saveVault(); saveRecentSeen();
-      renderPassport(); renderHomeList();
+      }, "", row);
+      toggleBtn.textContent = "Hide";
+    } else {
+      panel.remove();
+      toggleBtn.textContent = hasProgress ? "Details" : "Progress";
     }
-  }, "", row);
+  }, "", card);
+  toggleBtn.style.padding = "4px 10px";
+  toggleBtn.style.fontSize = "0.78rem";
 }
 
 function renderCompartmentHeader(meta) {
+  return null;
+}
+
+/* ===== PRE-SESSION BRIEFING ===== */
+function showBriefing(g) {
+  clearTimers();
   const stage = $("stage");
-  if (!stage || !meta) return;
-  const box = el("div", "compartment-box", "", stage);
-  el("strong", `🎯 Target: ${meta.target || "English practice"}`, "", box);
-  el("div", `📋 Goal: ${meta.goal || "Complete the session."}`, "muted", box);
-  el("div", `🏁 Pass: ${meta.passRule || "Finish cleanly."}`, "muted", box);
-  return box;
+  if (!stage) return;
+  stage.innerHTML = "";
+
+  const card = el("div", "briefing-card", "", stage);
+  el("h2", g.title, "", card);
+  el("p", g.blurb || g.goal || "Practice session", "muted", card);
+
+  const meta = el("div", "briefing-meta", "", card);
+  el("div", "", "", meta).innerHTML = `<strong>Target:</strong> ${g.target || "English practice"}`;
+  el("div", "", "", meta).innerHTML = `<strong>Goal:</strong> ${g.goal || "Complete the round"}`;
+  el("div", "", "", meta).innerHTML = `<strong>Pass rule:</strong> ${g.passRule || "Keep hearts above 0"}`;
+
+  const row = el("div", "", "row", card);
+  btn("Start Session", () => g.start(g), "primary", row);
+  btn("Back", showHome, "", row);
 }
 
 function renderHomeList() {
@@ -521,9 +490,11 @@ function renderHomeList() {
     const b = el("button", "", "", li);
     b.type = "button";
     const top = el("div", "", "", b);
-    el("small", "VAULT", "lane-pill", top);
+    const pill = el("small", "", "lane-pill", top);
+    el("span", "", "lane-dot", pill);
+    pill.append("Vault");
     el("strong", "Weak-Spot Vault", "", top);
-    el("span", `Clear ${vaultItems.length} missed question${vaultItems.length === 1 ? "" : "s"} twice to master.`, "", top);
+    el("span", `Review ${vaultItems.length} missed question${vaultItems.length === 1 ? "" : "s"}.`, "", top);
     b.onclick = () => {
       activeGameId = "vault-review";
       if ($("homeView")) $("homeView").hidden = true;
@@ -534,11 +505,7 @@ function renderHomeList() {
       runQuiz({
         items: vaultItems,
         label: "Weak-Spot Vault",
-        meta: {
-          target: "Review Missed Questions",
-          goal: "Clear missed items twice to remove them from your vault",
-          passRule: "Keep hearts above 0"
-        }
+        meta: { target: "Review missed questions", goal: "Clear each item twice", passRule: "Keep hearts above 0" }
       });
     };
     list.appendChild(li);
@@ -550,12 +517,14 @@ function renderHomeList() {
     const b = el("button", "", "", li);
     b.type = "button";
     const top = el("div", "", "", b);
-    el("small", g.laneLabel || "Practice", "lane-pill", top);
+    const pill = el("small", "", "lane-pill", top);
+    el("span", "", "lane-dot", pill);
+    pill.append(g.laneLabel || "Practice");
     el("strong", g.title, "", top);
     el("span", g.goal || g.blurb || "", "", top);
     const xp = (passport.games && passport.games[g.id]) || 0;
-    el("em", xp >= 50 ? `✅ Stamped · ${xp} XP` : `${xp} / 50 XP`, "", b);
-    b.onclick = () => startGame(g.id);
+    el("em", xp > 0 ? `${xp} XP` : "Not started", "", b);
+    b.onclick = () => showBriefing(g);
   });
 }
 
@@ -570,7 +539,7 @@ function startGame(id) {
   if ($("stage")) $("stage").hidden = false;
   if ($("activeTitle")) $("activeTitle").textContent = g.title;
   if ($("xpToast")) $("xpToast").textContent = "";
-  g.start(g);
+  showBriefing(g);
 }
 
 function bootCore() {
