@@ -62,11 +62,9 @@ function runQuiz({ items, label, meta }) {
   if (!stage) return;
   stage.innerHTML = "";
 
-  renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
-
   if (!items || !items.length) {
     el("p", "No questions loaded for this game.", "bad", stage);
-    btn("← Back", showHome, "primary", stage);
+    btn("Back", showHome, "primary", stage);
     return;
   }
 
@@ -81,28 +79,24 @@ function runQuiz({ items, label, meta }) {
     clearTimers();
     sfx("stamp");
     stage.innerHTML = "";
-    renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
-    el("p", reason, "big", stage);
-    el("p", `Score: ${score} / ${pool.length} · Level ${ehCefr(theta)}`, "", stage);
-    btn("Play again", () => runQuiz({ items, label, meta }), "primary", stage);
-    btn("← Home", showHome, "", stage);
+    const card = el("div", "briefing-card", "", stage);
+    el("h2", reason, "", card);
+    el("p", `Score: ${score} / ${pool.length} · Estimated: ${ehCefr(theta)}`, "muted", card);
+    const row = el("div", "", "row", card);
+    btn("Play again", () => runQuiz({ items, label, meta }), "primary", row);
+    btn("Home", showHome, "", row);
   };
 
   const next = () => {
     if (hearts <= 0 || idx >= pool.length) {
-      return finish(hearts <= 0 ? "Out of hearts!" : "Session complete!");
+      return finish(hearts <= 0 ? "Out of hearts" : "Session complete");
     }
 
     const q = pool[idx];
     stage.innerHTML = "";
-    renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
 
     const hud = el("div", "", "hud-bar", stage);
-    hud.innerHTML = `<span>${label}</span><span>${"❤️".repeat(hearts)}</span><span>⭐ ${score}</span><span>Level ${ehCefr(theta)}</span>`;
-
-    const prog = el("progress", "", "", stage);
-    prog.max = pool.length || 1;
-    prog.value = idx;
+    hud.innerHTML = `<span>${label}</span><span>${idx + 1}/${pool.length}</span><span>${"♥ ".repeat(hearts).trim()}</span><span>${score} pts</span>`;
 
     const qBox = el("div", "", "question-box", stage);
     if (q.sub) el("div", q.sub, "question-sub", qBox);
@@ -110,25 +104,23 @@ function runQuiz({ items, label, meta }) {
 
     const grid = el("div", "", "opt-grid", stage);
     shuf(q.options).forEach((opt, i) => {
-      const b = btn(`${i + 1}. ${opt}`, () => {
+      btn(`${i + 1}. ${opt}`, () => {
         const ok = norm(opt) === norm(q.answer);
         theta = ehUpdateTheta(theta, estimateDifficulty(q), ok ? 1 : 0);
 
         stage.innerHTML = "";
-        renderCompartmentHeader(meta || { target: label, goal: "Complete the round.", passRule: "Keep hearts above 0." });
-
         if (ok) { score++; awardXP(); } else { hearts--; breakStreak(); sfx("bad"); }
 
         const resBox = el("div", "", "question-box", stage);
-        el("div", ok ? "✓ Correct!" : `✗ Answer: ${q.answer}`, "question-main", resBox);
+        el("div", ok ? "Correct" : `Answer: ${q.answer}`, "question-main", resBox);
         if (q.why) el("div", q.why, "question-sub", resBox);
 
-        btn(idx + 1 < pool.length && hearts > 0 ? "Next →" : "See results", () => {
+        const row = el("div", "", "row", stage);
+        btn(idx + 1 < pool.length && hearts > 0 ? "Next" : "See results", () => {
           idx++;
           next();
-        }, "primary", stage);
+        }, "primary", row);
       }, "", grid);
-      b.style.fontWeight = "700";
     });
   };
 
