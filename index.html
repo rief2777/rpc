@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
   <p class="lead">Free English practice for phones and laptops. Clear goals, adaptive rounds, zero installs.</p>
   <div class="level-filter" id="levelFilter" role="tablist" aria-label="Filter by CEFR level"></div>
   <button type="button" class="quick-play" id="quickPlayBtn">
-    <div>▶ Quick Play<small>10 adaptive questions, mixed skills</small></div>
+    <div>Quick Play<small>10 adaptive questions, mixed skills</small></div>
     <span aria-hidden="true">→</span>
   </button>
   <section class="card" id="passportCard" aria-live="polite" hidden></section>
@@ -41,8 +41,8 @@
     <button type="button" id="backHome">← All games</button>
     <b id="activeTitle"></b>
     <span id="xpToast" aria-live="polite"></span>
-    <button type="button" id="sfxBtn">🔔 SFX</button>
-    <button type="button" id="barThemeBtn">🌑 Dark</button>
+    <button type="button" id="sfxBtn"></button>
+    <button type="button" id="barThemeBtn"></button>
   </header>
   <main>
     <section class="card" id="stage" hidden aria-live="polite"></section>
@@ -50,8 +50,8 @@
 </div>
 
 <div id="floatControls">
-  <button type="button" id="homeThemeBtn">🌑 Dark</button>
-  <button type="button" id="musicBtn" aria-pressed="false">🔇 Music Off</button>
+  <button type="button" id="homeThemeBtn"></button>
+  <button type="button" id="musicBtn" aria-pressed="false"></button>
 </div>
 
 <script src="questions.js"></script>
@@ -64,11 +64,12 @@
 <script src="bomb_party_questions.js"></script>
 <script src="questions-loader.js"></script>
 <script src="lessons.js"></script>
-<script src="core.js"></script>
-<script src="engine.js"></script>
-<script src="game_mcq_pack.js"></script>
-<script src="game_word_builder.js"></script>
-<script src="game_writing_studio.js"></script>
-<script src="game_bomb_party.js"></script>
+<script src="icons.js?v=1"></script>
+<script src="core.js?v=8"></script>
+<script src="engine.js?v=8"></script>
+<script src="game_mcq_pack.js?v=8"></script>
+<script src="game_word_builder.js?v=8"></script>
+<script src="game_writing_studio.js?v=8"></script>
+<script src="game_bomb_party.js?v=8"></script>
 </body>
 </html>
