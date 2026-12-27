@@ -67,7 +67,7 @@ function sortLeastRecentlySeen(gameKey, items) {
   return [...shuf(fresh), ...shuf(old)];
 }
 
-/* ===== CEFR (auto-earned from XP) ===== */
+/* ===== CEFR BANDS & MASTERY (separated from XP) ===== */
 const CEFR_BANDS = [
   { code: "A1", band: "A1-A2", minXp: 0,    desc: "Beginner — basic words, simple present/past, everyday phrases." },
   { code: "A2", band: "A1-A2", minXp: 100,  desc: "Elementary — short conversations, routine situations, clear basics." },
@@ -78,18 +78,45 @@ const CEFR_BANDS = [
 ];
 
 const BAND_ORDER = { "A1-A2": 1, "B1-B2": 2, "C1-C2": 3 };
+const BAND_MASTERY_TARGET = { "A1-A2": 6, "B1-B2": 8, "C1-C2": 6 };
 
-function getCefrFromXp(xp) {
+const SKILL_META = [
+  {
+    key: "grammar",
+    label: "Grammar & Tenses",
+    ids: ["grammar-drill", "form-lab", "tense-lab"],
+    desc: "Verb forms, agreement, perfect tenses, word forms."
+  },
+  {
+    key: "lexis",
+    label: "Vocabulary & Lexis",
+    ids: ["word-twins", "sentence-rescue", "word-builder"],
+    desc: "Phrasal verbs, formal ↔ everyday twins, anagrams."
+  },
+  {
+    key: "discourse",
+    label: "Reading & Discourse",
+    ids: ["paragraph-desk", "evidence-hunter", "writing-studio"],
+    desc: "Paragraph order, off-topic spotting, proof lines, writing."
+  },
+  {
+    key: "functional",
+    label: "Situational & Speed",
+    ids: ["survival-trip", "bomb-party"],
+    desc: "Travel replies and fast word recognition under time."
+  }
+];
+
+function getCefrByXpOnly(xp) {
   let current = CEFR_BANDS[0];
   for (const b of CEFR_BANDS) {
     if (xp >= b.minXp) current = b;
   }
   const idx = CEFR_BANDS.indexOf(current);
-  const next = CEFR_BANDS[idx + 1] || null;
-  return { current, next, idx };
+  return { current, next: CEFR_BANDS[idx + 1] || null, idx };
 }
 
-/* ===== PASSPORT, VAULT, NAME ===== */
+/* ===== PASSPORT, DIAGNOSTICS, VAULT, NAME ===== */
 const PASS_KEY = "riefcourse-passport";
 const VAULT_KEY = "riefcourse-vault";
 const NAME_KEY = "riefcourse-learner-name";
@@ -99,7 +126,7 @@ try { learnerName = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
 
 let passport = {
   xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0,
-  levelBests: {}, unlockedNotice: []
+  levelBests: {}, unlockedNotice: [], diagnostics: {}
 };
 let vault = {};
 try {
@@ -111,12 +138,96 @@ try {
   const vRaw = localStorage.getItem(VAULT_KEY);
   if (vRaw) vault = JSON.parse(vRaw) || {};
 } catch (e) {}
+if (!passport.diagnostics) passport.diagnostics = {};
+if (!passport.levelBests) passport.levelBests = {};
 const savePassport = () => { try { localStorage.setItem(PASS_KEY, JSON.stringify(passport)); } catch (e) {} };
 const saveVault = () => { try { localStorage.setItem(VAULT_KEY, JSON.stringify(vault)); } catch (e) {} };
 const saveName = n => {
   learnerName = String(n || "").trim().slice(0, 24);
   try { localStorage.setItem(NAME_KEY, learnerName); } catch (e) {}
 };
+
+/* Band mastery counts from levelBests (80%+ clears) */
+function masteredBands() {
+  const map = passport.levelBests || {};
+  const countByBand = { "A1-A2": 0, "B1-B2": 0, "C1-C2": 0 };
+  Object.entries(map).forEach(([k, pct]) => {
+    const [band] = k.split("::");
+    if (countByBand[band] !== undefined && pct >= 0.8) {
+      countByBand[band]++;
+    }
+  });
+  return countByBand;
+}
+
+/* CEFR earned ONLY from band mastery, not XP */
+function getMasteredCefr() {
+  const m = masteredBands();
+  if (m["C1-C2"] >= BAND_MASTERY_TARGET["C1-C2"] && m["B1-B2"] >= BAND_MASTERY_TARGET["B1-B2"]) {
+    return CEFR_BANDS.find(b => b.code === "C2");
+  }
+  if (m["C1-C2"] >= Math.ceil(BAND_MASTERY_TARGET["C1-C2"] * 0.5)) {
+    return CEFR_BANDS.find(b => b.code === "C1");
+  }
+  if (m["B1-B2"] >= BAND_MASTERY_TARGET["B1-B2"]) {
+    return CEFR_BANDS.find(b => b.code === "B2");
+  }
+  if (m["B1-B2"] >= Math.ceil(BAND_MASTERY_TARGET["B1-B2"] * 0.5)) {
+    return CEFR_BANDS.find(b => b.code === "B1");
+  }
+  if (m["A1-A2"] >= BAND_MASTERY_TARGET["A1-A2"]) {
+    return CEFR_BANDS.find(b => b.code === "A2");
+  }
+  return CEFR_BANDS[0];
+}
+
+function recordLevelPerformance(level, gameId, score, total) {
+  if (!level || level === "All" || level === "mixed" || !total) return;
+  const pct = score / total;
+  passport.levelBests = passport.levelBests || {};
+  const key = `${level}::${gameId}`;
+  const prev = passport.levelBests[key] || 0;
+  if (pct > prev) {
+    passport.levelBests[key] = pct;
+    savePassport();
+  }
+}
+
+function recordSkillDiagnostic(gameId, score, total, cefrCode, label) {
+  if (!gameId || !total) return;
+  const pct = Math.round((score / total) * 100);
+  passport.diagnostics = passport.diagnostics || {};
+  const skill = SKILL_META.find(s => s.ids.includes(gameId));
+  const skillKey = skill ? skill.key : "other";
+
+  passport.diagnostics[gameId] = {
+    label: label || gameId,
+    score,
+    total,
+    pct,
+    cefr: cefrCode || "A1",
+    updatedAt: Date.now()
+  };
+
+  if (skill) {
+    const related = skill.ids.map(id => passport.diagnostics[id]).filter(Boolean);
+    if (related.length) {
+      const avgPct = Math.round(related.reduce((a, r) => a + r.pct, 0) / related.length);
+      let est = "A1";
+      if (avgPct >= 90) est = "C1";
+      else if (avgPct >= 75) est = "B2";
+      else if (avgPct >= 55) est = "B1";
+      else if (avgPct >= 35) est = "A2";
+      passport.diagnostics[skill.key] = {
+        label: skill.label,
+        pct: avgPct,
+        cefr: est,
+        updatedAt: Date.now()
+      };
+    }
+  }
+  savePassport();
+}
 
 function vaultFingerprint(q) {
   return `${activeGameId || "misc"}::${q?.prompt || q?.q || ""}::${q?.answer || q?.ans || ""}`;
@@ -138,7 +249,7 @@ function markVaultClean(q) {
 }
 const getVaultItems = () => Object.values(vault).map(v => v.item).filter(Boolean);
 
-/* ===== WORD OF THE DAY (local date, rotates at midnight) ===== */
+/* ===== WORD OF THE DAY ===== */
 function getLocalDateString() {
   const d = new Date();
   const y = d.getFullYear();
@@ -186,22 +297,14 @@ function renderWordOfTheDay() {
 
 function awardXP(amount = xpGain(), opts = {}) {
   if (!activeGameId || amount <= 0) return;
-  const prevXp = passport.xp || 0;
-  const prevCefr = getCefrFromXp(prevXp).current.code;
   passport.streak = (passport.streak || 0) + 1;
   passport.bestStreak = Math.max(passport.bestStreak || 0, passport.streak);
   const total = amount + (passport.streak >= 5 ? Math.round(amount * 0.25) : 0);
   passport.xp += total;
   passport.games[activeGameId] = (passport.games[activeGameId] || 0) + total;
   savePassport();
-  const newCefr = getCefrFromXp(passport.xp).current.code;
-  if ($("xpToast")) {
-    $("xpToast").textContent = newCefr !== prevCefr ? `+${total} XP · ${newCefr}` : `+${total} XP`;
-  }
-  if (!opts.silent) {
-    if (newCefr !== prevCefr) sfx("levelup");
-    else sfx("good");
-  }
+  if ($("xpToast")) $("xpToast").textContent = `+${total} XP`;
+  if (!opts.silent) sfx("good");
 }
 function breakStreak() { passport.streak = 0; savePassport(); }
 
@@ -229,11 +332,10 @@ function clearCountForLevel(level) {
   return count;
 }
 
-/* FIX: higher CEFR unlocks all lower CEFR bands */
 function isLevelUnlocked(level) {
   if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
-  const { current } = getCefrFromXp(passport.xp || 0);
-  const currentOrd = BAND_ORDER[current.band] || 1;
+  const mastered = getMasteredCefr();
+  const currentOrd = BAND_ORDER[mastered.band] || 1;
   const lvlOrd = BAND_ORDER[level] || 1;
   if (lvlOrd <= currentOrd) return true;
   if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
@@ -270,7 +372,7 @@ function renderLevelFilter() {
     const label = lvl === "All" ? "All levels" : (unlocked ? lvl : `Locked ${lvl}`);
     const b = btn(label, () => {
       if (!unlocked) {
-        if ($("xpToast")) $("xpToast").textContent = "Locked — earn XP to unlock this CEFR band.";
+        if ($("xpToast")) $("xpToast").textContent = "Locked — clear previous band at 80%+ mastery.";
         return;
       }
       activeLevel = lvl;
@@ -373,7 +475,7 @@ if ($("musicBtn") && bgm) {
   };
 }
 
-/* ===== NAVIGATION & COMPACT PASSPORT ===== */
+/* ===== NAVIGATION & DIAGNOSTIC PASSPORT ===== */
 function showHome() {
   clearTimers();
   activeGameId = null;
@@ -391,11 +493,12 @@ function renderPassport() {
   const card = $("passportCard");
   if (!card) return;
   const xp = passport.xp || 0;
-  const { current, next } = getCefrFromXp(xp);
+  const mastered = getMasteredCefr();
+  const xpInfo = getCefrByXpOnly(xp);
   const level = Math.floor(xp / 100) + 1;
   const xpInLevel = xp % 100;
   const vaultItems = getVaultItems();
-  const hasProgress = xp > 0 || Object.keys(passport.games).length > 0 || learnerName;
+  const bands = masteredBands();
 
   card.hidden = false;
   card.innerHTML = "";
@@ -414,11 +517,11 @@ function renderPassport() {
     nameBtn.style.fontSize = "0.78rem";
   }
 
-  el("span", current.code, "status-badge", main);
+  el("span", mastered.code, "status-badge", main);
   el("span", `Lv ${level} · ${xp} XP`, "muted", main);
   if (vaultItems.length) el("span", `Vault: ${vaultItems.length}`, "muted", main);
 
-  const toggleBtn = btn(passportExpanded ? "Hide" : (hasProgress ? "Details" : "Progress"), () => {
+  const toggleBtn = btn(passportExpanded ? "Hide" : "Diagnosis", () => {
     passportExpanded = !passportExpanded;
     sfx("click");
     renderPassport();
@@ -429,13 +532,38 @@ function renderPassport() {
   if (passportExpanded) {
     const panel = el("div", "", "passport-panel", card);
 
-    el("p", `${current.code} (${current.band}) — ${current.desc}`, "muted", panel);
+    el("p", `Mastered CEFR: ${mastered.code} (${mastered.band}) — ${mastered.desc}`, "muted", panel);
+    el("p", `Engagement: Level ${level} (${xp} XP). XP rewards effort; CEFR reflects 80%+ mastery clears.`, "muted", panel);
+
     const bar = el("progress", "", "", panel);
     bar.max = 100; bar.value = xpInLevel;
     el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", panel);
-    if (next) {
-      el("p", `Next CEFR: ${next.code} (${Math.max(0, next.minXp - xp)} XP left)`, "muted", panel);
-    }
+
+    el("h2", "Band Mastery", "", panel);
+    Object.entries(BAND_MASTERY_TARGET).forEach(([bandName, target]) => {
+      const cleared = bands[bandName] || 0;
+      const pct = Math.min(100, Math.round((cleared / target) * 100));
+      const box = el("div", "", "skill-diag", panel);
+      const rowTop = el("div", "", "skill-row", box);
+      el("strong", bandName, "", rowTop);
+      el("span", `${cleared}/${target} modes cleared`, "muted", rowTop);
+      const sb = el("progress", "", "", box);
+      sb.max = 100; sb.value = pct;
+    });
+
+    el("h2", "Skill Diagnosis", "", panel);
+    SKILL_META.forEach(skill => {
+      const diag = passport.diagnostics[skill.key];
+      const box = el("div", "", "skill-diag", panel);
+      const rowTop = el("div", "", "skill-row", box);
+      el("strong", skill.label, "", rowTop);
+      el("span", diag ? `Est. ${diag.cefr} · ${diag.pct}%` : "Not tested yet", diag ? "status-badge" : "muted", rowTop);
+      el("small", skill.desc, "muted", box);
+      const sbar = el("progress", "", "", box);
+      sbar.max = 100; sbar.value = diag ? diag.pct : 0;
+    });
+
+    el("p", "Each skill is diagnosed separately (e.g. phrasal verbs can be A1 while tenses are B2). Focus on the lowest bar first.", "muted", panel);
 
     const row = el("div", "", "row", panel);
     if (vaultItems.length) {
@@ -455,7 +583,7 @@ function renderPassport() {
     }
     btn("Reset", () => {
       if (confirm("Erase all progress?")) {
-        passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
+        passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [], diagnostics: {} };
         vault = {}; recentSeen = {};
         passportExpanded = false;
         savePassport(); saveVault(); saveRecentSeen();
