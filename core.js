@@ -25,6 +25,7 @@ const btn = (text, fn, cls = "", parent = $("stage")) => {
 window.GAME_DATA = window.GAME_DATA || {};
 window.LESSON_BANK = window.LESSON_BANK || {};
 window.GAME_REGISTRY = window.GAME_REGISTRY || {};
+window.ICONS = window.ICONS || {};
 
 let activeGameId = null, activeDiff = "normal", activeMode = "standard", elapsedSecs = 0;
 let sessionTimer = null, elapsedTimer = null;
@@ -167,8 +168,10 @@ function renderWordOfTheDay() {
   wrap.hidden = false;
 
   const head = el("div", "", "ref-meta", wrap);
-  el("h2", "Word of the Day", "", head);
-  el("small", wotd.date, "muted", head);
+  head.style.display = "flex";
+  head.style.justifyContent = "space-between";
+  head.style.alignItems = "center";
+  head.innerHTML = `<h2>${window.ICONS.sparkles || ""} Word of the Day</h2><small class="muted">${wotd.date}</small>`;
 
   const pairRow = el("p", "", "", wrap);
   pairRow.style.fontSize = "1.05rem";
@@ -296,9 +299,11 @@ function bindTitleSecret() {
 /* ===== THEME ===== */
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  const label = t === "dark" ? "Light" : "Dark";
-  if ($("homeThemeBtn")) $("homeThemeBtn").textContent = label;
-  if ($("barThemeBtn")) $("barThemeBtn").textContent = label;
+  const html = t === "dark"
+    ? `${window.ICONS.sun || ""}<span>Light</span>`
+    : `${window.ICONS.moon || ""}<span>Dark</span>`;
+  if ($("homeThemeBtn")) $("homeThemeBtn").innerHTML = html;
+  if ($("barThemeBtn")) $("barThemeBtn").innerHTML = html;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", t === "dark" ? "#1e2129" : "#ede8dd");
   try { localStorage.setItem("riefcourse-theme", t); } catch (e) {}
@@ -310,7 +315,13 @@ try { applyTheme(localStorage.getItem("riefcourse-theme") || "light"); } catch (
 /* ===== SFX & MUSIC ===== */
 let sfxMuted = false, audioCtx;
 try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
-function updateSfxLabel() { if ($("sfxBtn")) $("sfxBtn").textContent = sfxMuted ? "SFX Off" : "SFX On"; }
+function updateSfxLabel() {
+  if ($("sfxBtn")) {
+    $("sfxBtn").innerHTML = sfxMuted
+      ? `${window.ICONS.volumeOff || ""}<span>SFX Off</span>`
+      : `${window.ICONS.volume || ""}<span>SFX On</span>`;
+  }
+}
 if ($("sfxBtn")) {
   $("sfxBtn").onclick = () => {
     sfxMuted = !sfxMuted;
@@ -347,12 +358,22 @@ const bgm = $("bgm");
 let musicOn = false;
 if (bgm) bgm.volume = 0.4;
 if ($("musicBtn") && bgm) {
+  $("musicBtn").innerHTML = `${window.ICONS.volumeOff || ""}<span>Music Off</span>`;
   $("musicBtn").onclick = async () => {
     if (!musicOn) {
-      try { await bgm.play(); musicOn = true; $("musicBtn").textContent = "Music On"; $("musicBtn").setAttribute("aria-pressed", "true"); }
-      catch { $("musicBtn").textContent = "Audio unavailable"; }
+      try {
+        await bgm.play();
+        musicOn = true;
+        $("musicBtn").innerHTML = `${window.ICONS.volume || ""}<span>Music On</span>`;
+        $("musicBtn").setAttribute("aria-pressed", "true");
+      } catch {
+        $("musicBtn").innerHTML = `<span>Audio unavailable</span>`;
+      }
     } else {
-      bgm.pause(); musicOn = false; $("musicBtn").textContent = "Music Off"; $("musicBtn").setAttribute("aria-pressed", "false");
+      bgm.pause();
+      musicOn = false;
+      $("musicBtn").innerHTML = `${window.ICONS.volumeOff || ""}<span>Music Off</span>`;
+      $("musicBtn").setAttribute("aria-pressed", "false");
     }
   };
 }
