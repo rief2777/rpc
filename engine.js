@@ -81,7 +81,18 @@ function runQuiz({ items, label, meta }) {
     stage.innerHTML = "";
     const card = el("div", "briefing-card", "", stage);
     el("h2", reason, "", card);
-    el("p", `Score: ${score} / ${pool.length} · Estimated: ${ehCefr(theta)}`, "muted", card);
+    el("p", `Score: ${score} / ${pool.length} · Estimated ${label} level: ${ehCefr(theta)}`, "muted", card);
+    el("p", "Note: each game estimates a separate micro-skill (e.g. phrasal verbs vs. tenses), so levels can differ between games.", "muted", card);
+
+    if (activeGameId && activeGameId !== "quick-play") {
+      if (typeof recordLevelPerformance === "function") {
+        recordLevelPerformance(activeLevel, activeGameId, score, pool.length);
+      }
+      if (typeof recordSkillDiagnostic === "function") {
+        recordSkillDiagnostic(activeGameId, score, pool.length, ehCefr(theta), label);
+      }
+    }
+
     const row = el("div", "", "row", card);
     btn("Play again", () => runQuiz({ items, label, meta }), "primary", row);
     btn("Home", showHome, "", row);
