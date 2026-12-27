@@ -90,7 +90,6 @@ function getCefrFromXp(xp) {
 const PASS_KEY = "riefcourse-passport";
 const VAULT_KEY = "riefcourse-vault";
 const NAME_KEY = "riefcourse-learner-name";
-const EXPAND_KEY = "riefcourse-passport-expanded";
 
 let learnerName = "";
 try { learnerName = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
@@ -263,9 +262,7 @@ function renderLevelFilter() {
       renderLevelFilter();
       renderHomeList();
     }, lvl === activeLevel ? "primary" : "", wrap);
-    if (!unlocked) {
-      b.style.opacity = "0.5";
-    }
+    if (!unlocked) b.style.opacity = "0.5";
   });
 }
 
@@ -372,6 +369,8 @@ function showHome() {
   renderHomeList();
 }
 
+let passportExpanded = false;
+
 function renderPassport() {
   const card = $("passportCard");
   if (!card) return;
@@ -386,7 +385,8 @@ function renderPassport() {
   card.innerHTML = "";
   card.className = "status-strip";
 
-  const main = el("div", "status-main", "", card);
+  const main = el("div", "", "status-main", card);
+
   if (learnerName) {
     el("strong", learnerName, "", main);
   } else {
@@ -398,59 +398,58 @@ function renderPassport() {
     nameBtn.style.fontSize = "0.78rem";
   }
 
-  const badge = el("span", current.code, "status-badge", main);
+  el("span", current.code, "status-badge", main);
   el("span", `Lv ${level} · ${xp} XP`, "muted", main);
   if (vaultItems.length) el("span", `Vault: ${vaultItems.length}`, "muted", main);
 
-  const toggleBtn = btn(hasProgress ? "Details" : "Progress", () => {
-    const panel = card.querySelector(".passport-panel");
-    if (!panel) {
-      const p = el("div", "passport-panel", "", card);
-      p.style.width = "100%";
-      p.style.marginTop = "10px";
-      p.style.paddingTop = "10px";
-      p.style.borderTop = "1px solid var(--line)";
-
-      el("p", `${current.code} (${current.band}) — ${current.desc}`, "muted", p);
-      const bar = el("progress", "", "", p);
-      bar.max = 100; bar.value = xpInLevel;
-      el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", p);
-      if (next) {
-        el("p", `Next CEFR: ${next.code} (${Math.max(0, next.minXp - xp)} XP left)`, "muted", p);
-      }
-
-      const row = el("div", "", "row", p);
-      if (vaultItems.length) {
-        btn(`Review Vault (${vaultItems.length})`, () => {
-          activeGameId = "vault-review";
-          if ($("homeView")) $("homeView").hidden = true;
-          if ($("floatControls")) $("floatControls").hidden = true;
-          if ($("playView")) $("playView").hidden = false;
-          if ($("stage")) $("stage").hidden = false;
-          if ($("activeTitle")) $("activeTitle").textContent = "Weak-Spot Vault";
-          runQuiz({
-            items: vaultItems,
-            label: "Weak-Spot Vault",
-            meta: { target: "Review missed questions", goal: "Clear each item twice to remove it from vault", passRule: "Keep hearts above 0" }
-          });
-        }, "primary", row);
-      }
-      btn("Reset", () => {
-        if (confirm("Erase all progress?")) {
-          passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
-          vault = {}; recentSeen = {};
-          savePassport(); saveVault(); saveRecentSeen();
-          renderPassport(); renderHomeList();
-        }
-      }, "", row);
-      toggleBtn.textContent = "Hide";
-    } else {
-      panel.remove();
-      toggleBtn.textContent = hasProgress ? "Details" : "Progress";
-    }
+  const toggleBtn = btn(passportExpanded ? "Hide" : (hasProgress ? "Details" : "Progress"), () => {
+    passportExpanded = !passportExpanded;
+    renderPassport();
   }, "", card);
   toggleBtn.style.padding = "4px 10px";
   toggleBtn.style.fontSize = "0.78rem";
+
+  if (passportExpanded) {
+    const panel = el("div", "", "passport-panel", card);
+    panel.style.width = "100%";
+    panel.style.marginTop = "10px";
+    panel.style.paddingTop = "10px";
+    panel.style.borderTop = "1px solid var(--line)";
+
+    el("p", `${current.code} (${current.band}) — ${current.desc}`, "muted", panel);
+    const bar = el("progress", "", "", panel);
+    bar.max = 100; bar.value = xpInLevel;
+    el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", panel);
+    if (next) {
+      el("p", `Next CEFR: ${next.code} (${Math.max(0, next.minXp - xp)} XP left)`, "muted", panel);
+    }
+
+    const row = el("div", "", "row", panel);
+    if (vaultItems.length) {
+      btn(`Review Vault (${vaultItems.length})`, () => {
+        activeGameId = "vault-review";
+        if ($("homeView")) $("homeView").hidden = true;
+        if ($("floatControls")) $("floatControls").hidden = true;
+        if ($("playView")) $("playView").hidden = false;
+        if ($("stage")) $("stage").hidden = false;
+        if ($("activeTitle")) $("activeTitle").textContent = "Weak-Spot Vault";
+        runQuiz({
+          items: vaultItems,
+          label: "Weak-Spot Vault",
+          meta: { target: "Review missed questions", goal: "Clear each item twice to remove it from vault", passRule: "Keep hearts above 0" }
+        });
+      }, "primary", row);
+    }
+    btn("Reset", () => {
+      if (confirm("Erase all progress?")) {
+        passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [] };
+        vault = {}; recentSeen = {};
+        passportExpanded = false;
+        savePassport(); saveVault(); saveRecentSeen();
+        renderPassport(); renderHomeList();
+      }
+    }, "", row);
+  }
 }
 
 function renderCompartmentHeader(meta) {
