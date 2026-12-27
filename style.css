@@ -81,10 +81,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+button svg { vertical-align: -2px; margin-right: 5px; }
 
 main { width: 100%; max-width: 44rem; margin: 0 auto; padding: 28px 16px 96px; }
 h1 { font-size: 1.85rem; line-height: 1.15; font-weight: 800; margin: 0 0 6px; color: var(--ink); }
-h2 { font-size: 1.15rem; margin: 0 0 8px; color: var(--ink); font-weight: 700; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; color: var(--ink); font-weight: 700; display: flex; align-items: center; gap: 6px; }
 p { margin: 0 0 12px; }
 .lead, .muted { color: var(--soft); }
 .lead { font-size: 0.98rem; margin-bottom: 18px; }
@@ -119,7 +120,7 @@ p { margin: 0 0 12px; }
 }
 .quick-play:hover { opacity: 0.94; background: var(--accent); }
 .quick-play small { display: block; font-weight: 500; font-size: 0.8rem; opacity: 0.82; margin-top: 2px; }
-.quick-play span { font-size: 1.4rem; line-height: 1; }
+.quick-play span { font-size: 1.4rem; line-height: 1; display: inline-flex; align-items: center; }
 
 /* Compact status strip for Passport */
 .status-strip {
