@@ -77,6 +77,8 @@ const CEFR_BANDS = [
   { code: "C2", band: "C1-C2", minXp: 1500, desc: "Proficient — near-native nuance and effortless precision." }
 ];
 
+const BAND_ORDER = { "A1-A2": 1, "B1-B2": 2, "C1-C2": 3 };
+
 function getCefrFromXp(xp) {
   let current = CEFR_BANDS[0];
   for (const b of CEFR_BANDS) {
@@ -227,10 +229,13 @@ function clearCountForLevel(level) {
   return count;
 }
 
+/* FIX: higher CEFR unlocks all lower CEFR bands */
 function isLevelUnlocked(level) {
   if (level === "All" || level === "A1-A2" || teacherUnlocked) return true;
   const { current } = getCefrFromXp(passport.xp || 0);
-  if (level === current.band) return true;
+  const currentOrd = BAND_ORDER[current.band] || 1;
+  const lvlOrd = BAND_ORDER[level] || 1;
+  if (lvlOrd <= currentOrd) return true;
   if (level === "B1-B2") return clearCountForLevel("A1-A2") >= CLEAR_MODES_REQUIRED;
   if (level === "C1-C2") return clearCountForLevel("B1-B2") >= CLEAR_MODES_REQUIRED;
   return false;
@@ -321,7 +326,7 @@ if ($("homeThemeBtn")) $("homeThemeBtn").onclick = () => applyTheme(document.doc
 if ($("barThemeBtn")) $("barThemeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 try { applyTheme(localStorage.getItem("riefcourse-theme") || "light"); } catch (e) { applyTheme("light"); }
 
-/* ===== SFX & MUSIC (routed through sfx.js) ===== */
+/* ===== SFX & MUSIC ===== */
 let sfxMuted = false;
 try { sfxMuted = localStorage.getItem("riefcourse-mute") === "1"; } catch (e) {}
 if (window.sfxSetMuted) window.sfxSetMuted(sfxMuted);
