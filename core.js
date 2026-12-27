@@ -411,10 +411,6 @@ function renderPassport() {
 
   if (passportExpanded) {
     const panel = el("div", "", "passport-panel", card);
-    panel.style.width = "100%";
-    panel.style.marginTop = "10px";
-    panel.style.paddingTop = "10px";
-    panel.style.borderTop = "1px solid var(--line)";
 
     el("p", `${current.code} (${current.band}) — ${current.desc}`, "muted", panel);
     const bar = el("progress", "", "", panel);
@@ -454,27 +450,6 @@ function renderPassport() {
 
 function renderCompartmentHeader(meta) {
   return null;
-}
-
-/* ===== PRE-SESSION BRIEFING ===== */
-function showBriefing(g) {
-  clearTimers();
-  const stage = $("stage");
-  if (!stage) return;
-  stage.innerHTML = "";
-
-  const card = el("div", "briefing-card", "", stage);
-  el("h2", g.title, "", card);
-  el("p", g.blurb || g.goal || "Practice session", "muted", card);
-
-  const meta = el("div", "briefing-meta", "", card);
-  el("div", "", "", meta).innerHTML = `<strong>Target:</strong> ${g.target || "English practice"}`;
-  el("div", "", "", meta).innerHTML = `<strong>Goal:</strong> ${g.goal || "Complete the round"}`;
-  el("div", "", "", meta).innerHTML = `<strong>Pass rule:</strong> ${g.passRule || "Keep hearts above 0"}`;
-
-  const row = el("div", "", "row", card);
-  btn("Start Session", () => g.start(g), "primary", row);
-  btn("Back", showHome, "", row);
 }
 
 function renderHomeList() {
@@ -523,7 +498,7 @@ function renderHomeList() {
     el("span", g.goal || g.blurb || "", "", top);
     const xp = (passport.games && passport.games[g.id]) || 0;
     el("em", xp > 0 ? `${xp} XP` : "Not started", "", b);
-    b.onclick = () => showBriefing(g);
+    b.onclick = () => startGame(g.id);
   });
 }
 
@@ -538,7 +513,7 @@ function startGame(id) {
   if ($("stage")) $("stage").hidden = false;
   if ($("activeTitle")) $("activeTitle").textContent = g.title;
   if ($("xpToast")) $("xpToast").textContent = "";
-  showBriefing(g);
+  g.start(g);
 }
 
 function bootCore() {
