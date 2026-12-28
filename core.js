@@ -230,13 +230,14 @@ function recordSkillDiagnostic(gameId, score, total, cefrCode, label) {
 }
 
 function vaultFingerprint(q) {
+  if (q?.vaultKey) return q.vaultKey;
   return `${activeGameId || "misc"}::${q?.prompt || q?.q || ""}::${q?.answer || q?.ans || ""}`;
 }
 function addToVault(q) {
   if (!q || !q.prompt) return;
   const k = vaultFingerprint(q);
   const prev = vault[k];
-  vault[k] = { item: q, clean: prev ? (prev.clean || 0) : 0 };
+  vault[k] = { item: { ...(prev ? prev.item : q), vaultKey: k }, clean: 0 };
   saveVault();
 }
 function markVaultClean(q) {
@@ -247,7 +248,7 @@ function markVaultClean(q) {
   if (vault[k].clean >= 2) delete vault[k];
   saveVault();
 }
-const getVaultItems = () => Object.values(vault).map(v => v.item).filter(Boolean);
+const getVaultItems = () => Object.entries(vault).filter(([, v]) => v.item).map(([k, v]) => ({ ...v.item, vaultKey: k }));
 
 /* ===== WORD OF THE DAY ===== */
 function getLocalDateString() {
@@ -358,9 +359,8 @@ function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
   if (activeLevel === "All") return arr;
   const exact = arr.filter(q => q && q.level === activeLevel);
-  const mixed = arr.filter(q => !q || !q.level || q.level === "mixed");
-  const combined = [...exact, ...mixed];
-  return combined.length ? combined : arr;
+  // Untagged items are used only when a game has nothing tagged for this level.
+  return exact.length ? exact : arr.filter(q => !q?.level || q.level === "mixed");
 }
 
 function renderLevelFilter() {
