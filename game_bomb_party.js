@@ -155,7 +155,7 @@ window.runBombParty = async function() {
     badge.textContent = "YOUR TURN";
     badge.style.display = "none";
 
-    el("div", p.name, "ba-name", s);
+    el("div", (p === player && learnerName) || p.name, "ba-name", s).style.overflowWrap = "anywhere";
     const hEl = el("div", "", "ba-hearts", s);
     el("div", p.avatar, "ba-avatar", s);
     const bdg = el("div", p.cefr, "ba-cefr", s);
