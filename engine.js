@@ -15,16 +15,17 @@ function poolForGame(id) {
   if (id === "word-twins") {
     const pairs = D.wordTwins || [];
     const all = pairs.map(p => p[1]);
-    return pairs.map(([hard, twin, why]) => {
+    return filterLevel(pairs.map(([hard, twin, why, level]) => {
       const others = [...new Set(all.filter(t => t !== twin))];
       return {
         prompt: hard,
         sub: "Pick the everyday twin.",
         answer: twin,
         options: [twin, ...shuf(others).slice(0, 3)],
-        why
+        why,
+        level
       };
-    });
+    }));
   }
   if (id === "sentence-rescue") return filterLevel(D.sentenceRescue || []);
   if (id === "grammar-drill") return filterLevel(D.grammarDrill || []);
@@ -36,25 +37,69 @@ function poolForGame(id) {
       prompt: t.task,
       sub: "Off-topic sentence?",
       answer: t.extra,
+      level: t.level,
       options: [t.extra, ...t.order],
       why: t.why
     })));
   }
   if (id === "evidence-hunter") {
     const old = (D.evidenceHunter || []).map(e => ({
-      prompt: e.q, sub: (e.lines || []).join(" "), answer: e.ans, options: e.opts, why: e.why
+      prompt: e.q, sub: (e.lines || []).join(" "), answer: e.ans, level: e.level, lines: e.lines, proof: e.proof, options: e.opts, why: e.why
     }));
     const cat = (D.evidenceHunterCAT || []).map(c => ({
       prompt: c.prompt,
       sub: (c.sentences || []).join(" "),
       answer: c.options[c.correctOptionIndex],
       options: c.options,
-      why: c.receipt
+      why: c.receipt,
+      level: c.level, lines: c.sentences, proof: c.proofIndex
     }));
     return filterLevel([...old, ...cat]);
   }
   return [];
 }
+
+const LOG_KEY = "riefcourse-responses";
+const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) { return []; } };
+function logResponse(game, q, ok) {
+  const log = readLog();
+  log.push([new Date().toISOString(), game, `${q.sub ? q.sub + " | " : ""}${q.prompt}`, q.level || "", ok ? 1 : 0]);
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-3000))); } catch (e) {}
+}
+function downloadLog() {
+  const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [["time", "game", "item", "level", "correct"], ...readLog()];
+  const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  const a = el("a", "", "", document.body);
+  a.href = url; a.download = "riefcourse-answers.csv"; a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Next item: the unused one closest to the learner's current estimate.
+// Recently seen items are penalised; a little noise avoids a fixed order.
+function pickAdaptive(candidates, theta, seen) {
+  let best = 0, bestCost = Infinity;
+  candidates.forEach((q, i) => {
+    const cost = Math.abs(estimateDifficulty(q) - theta) + (seen.has(questionFingerprint(q)) ? 1 : 0) + Math.random() * 0.4;
+    if (cost < bestCost) { best = i; bestCost = cost; }
+  });
+  return candidates.splice(best, 1)[0];
+}
+
+// Ability estimate that allows for lucky guesses (grid-based EAP).
+// c = chance of guessing right, b = item difficulty from its level tag.
+function estimateAbility(responses) {
+  const grid = Array.from({ length: 45 }, (_, i) => 0.5 + i * 0.05);
+  const logs = grid.map(t => responses.reduce((sum, { b, c, ok }) => {
+    const p = c + (1 - c) / (1 + Math.exp(-2.5 * (t - b)));
+    return sum + Math.log(ok ? p : 1 - p);
+  }, -((t - 1.6) ** 2) / (2 * 0.7 ** 2)));
+  const max = Math.max(...logs);
+  const w = logs.map(l => Math.exp(l - max));
+  return grid.reduce((s, t, i) => s + t * w[i], 0) / w.reduce((s, x) => s + x, 0);
+}
+// Items only carry three difficulty levels, so report three bands.
+const abilityBand = t => t < 1.35 ? ["A1-A2", "A2"] : t < 2 ? ["B1-B2", "B1"] : ["C1-C2", "C1"];
 
 function runQuiz({ items, label, meta }) {
   clearTimers();
@@ -69,45 +114,51 @@ function runQuiz({ items, label, meta }) {
   }
 
   const gameKey = activeGameId || label;
-  const ordered = sortLeastRecentlySeen(gameKey, items);
-  const pool = ordered.slice(0, 10);
-  markQuestionsSeen(gameKey, pool);
+  const seen = new Set(recentSeen[gameKey] || []);
+  const candidates = [...items];
+  const total = Math.min(10, items.length);
+  const pool = [];
 
   let idx = 0, score = 0, hearts = heartsForDiff(), theta = 1.4;
+  const responses = [];
 
   const finish = reason => {
     clearTimers();
     sfx("stamp");
     stage.innerHTML = "";
-    const card = el("div", "briefing-card", "", stage);
+    const card = el("div", "", "briefing-card", stage);
     el("h2", reason, "", card);
-    el("p", `Score: ${score} / ${pool.length} · Estimated ${label} level: ${ehCefr(theta)}`, "muted", card);
+    el("p", `Score: ${score} / ${total} · Estimated ${label} level: ${abilityBand(theta)[0]}`, "muted", card);
     el("p", "Note: each game estimates a separate micro-skill (e.g. phrasal verbs vs. tenses), so levels can differ between games.", "muted", card);
 
     if (activeGameId && activeGameId !== "quick-play") {
-      if (typeof recordLevelPerformance === "function") {
-        recordLevelPerformance(activeLevel, activeGameId, score, pool.length);
+      // Only fully level-tagged sessions count toward mastery.
+      if (typeof recordLevelPerformance === "function" && total >= 5 && pool.every(q => q.level === activeLevel)) {
+        recordLevelPerformance(activeLevel, activeGameId, score, total);
       }
       if (typeof recordSkillDiagnostic === "function") {
-        recordSkillDiagnostic(activeGameId, score, pool.length, ehCefr(theta), label);
+        recordSkillDiagnostic(activeGameId, score, total, abilityBand(theta)[1], label);
       }
     }
 
     const row = el("div", "", "row", card);
     btn("Play again", () => runQuiz({ items, label, meta }), "primary", row);
     btn("Home", showHome, "", row);
+    btn("Download my answers", downloadLog, "", row);
   };
 
   const next = () => {
-    if (hearts <= 0 || idx >= pool.length) {
+    if (hearts <= 0 || idx >= total) {
       return finish(hearts <= 0 ? "Out of hearts" : "Session complete");
     }
 
-    const q = pool[idx];
+    const q = pickAdaptive(candidates, theta, seen);
+    pool.push(q);
+    markQuestionsSeen(gameKey, [q]);
     stage.innerHTML = "";
 
     const hud = el("div", "", "hud-bar", stage);
-    hud.innerHTML = `<span>${label}</span><span>${idx + 1}/${pool.length}</span><span>${"♥ ".repeat(hearts).trim()}</span><span>${score} pts</span>`;
+    hud.innerHTML = `<span>${label}</span><span>${idx + 1}/${total}</span><span>${"♥ ".repeat(hearts).trim()}</span><span>${score} pts</span>`;
 
     const qBox = el("div", "", "question-box", stage);
     if (q.sub) el("div", q.sub, "question-sub", qBox);
@@ -115,22 +166,39 @@ function runQuiz({ items, label, meta }) {
 
     const grid = el("div", "", "opt-grid", stage);
     shuf(q.options).forEach((opt, i) => {
-      btn(`${i + 1}. ${opt}`, () => {
-        const ok = norm(opt) === norm(q.answer);
-        theta = ehUpdateTheta(theta, estimateDifficulty(q), ok ? 1 : 0);
+      const settle = ok => {
+        const proofChoices = q.lines && Number.isInteger(q.proof) ? q.lines.length : 1;
+        responses.push({ b: estimateDifficulty(q), c: 1 / (q.options.length * proofChoices), ok });
+        theta = estimateAbility(responses);
 
+        logResponse(gameKey, q, ok);
         stage.innerHTML = "";
-        if (ok) { score++; awardXP(); } else { hearts--; breakStreak(); sfx("bad"); }
+        if (ok) { score++; awardXP(); markVaultClean(q); } else { hearts--; breakStreak(); sfx("bad"); addToVault(q); }
 
         const resBox = el("div", "", "question-box", stage);
         el("div", ok ? "Correct" : `Answer: ${q.answer}`, "question-main", resBox);
         if (q.why) el("div", q.why, "question-sub", resBox);
 
         const row = el("div", "", "row", stage);
-        btn(idx + 1 < pool.length && hearts > 0 ? "Next" : "See results", () => {
+        btn(idx + 1 < total && hearts > 0 ? "Next" : "See results", () => {
           idx++;
           next();
         }, "primary", row);
+      };
+
+      // Reading items: a right answer only counts once it is proved.
+      btn(`${i + 1}. ${opt}`, () => {
+        const right = norm(opt) === norm(q.answer);
+        if (!right || !q.lines || !Number.isInteger(q.proof)) return settle(right);
+        sfx("stamp");
+        qBox.innerHTML = "";
+        el("div", `Your answer: ${opt}`, "question-sub", qBox);
+        el("div", "Which sentence proves it?", "question-main", qBox);
+        grid.innerHTML = "";
+        q.lines.forEach((line, n) => btn(line, () => {
+          settle(n === q.proof);
+          if (n !== q.proof) el("p", `Your answer was right. The proof is: “${q.lines[q.proof]}”`, "muted", stage);
+        }, "", grid));
       }, "", grid);
     });
   };
