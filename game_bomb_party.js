@@ -58,6 +58,59 @@ function injectArenaCSS() {
   document.head.appendChild(style);
 }
 
+// Selectable opponents. "cefr" sets speed, accuracy and word length; "style" sets which words they favour.
+const BOT_ROSTER = [
+  { name: "Dani", cefr: "LOW A2", style: "short", bio: "Talks like a kid. Short words, often gets stuck.", win: ["Yay! I did it!", "Look, look! I know that one!", "Do I get a sticker now?"], fail: ["That’s not fair! Too hard!", "Umm... I forgot.", "Can I have one more turn? Pleeease?"] },
+  { name: "Sari", cefr: "HIGH A2", style: "any", bio: "Cheerful, careful beginner.", win: ["Got it!", "Slow and steady!", "Oh, that worked!"], fail: ["Wait, I almost had it.", "It was on the tip of my tongue."] },
+  { name: "Adam", cefr: "LOW B1", style: "any", bio: "Pop culture fan. Sees every turn as a show.", win: ["This turn has more drama than a K-drama.", "Put that word in the next Marvel movie.", "Netflix, call me. I have a new series.", "Top of the FYP, right there."], fail: ["My brain is buffering like bad Wi-Fi.", "Even the Avengers lose sometimes.", "That was a K-drama cliffhanger. To be continued.", "VAR, please check that. I want my turn back."] },
+  { name: "Annisa", cefr: "HIGH B1", style: "long", bio: "Bookworm who loves long words.", win: ["A nice long one.", "Straight from chapter three.", "I do enjoy a good syllable."], fail: ["Too ambitious.", "I should have gone shorter."] },
+  { name: "Bayu", cefr: "LOW B2", style: "short", bio: "Talks like a video game. Fast, short words.", win: ["Combo x2!", "Quest complete. Next level!", "Critical hit!"], fail: ["Game over... continue? Yes.", "Connection lost. Totally lag.", "HP low. Retreating!"] },
+  { name: "Maya", cefr: "HIGH B2", style: "long", bio: "The kung fu master. Quick, accurate, long words.", win: ["Patience is the root of vocabulary, young one.", "The word flows like water.", "You must practise your stance, and your spelling."], fail: ["Even the old tiger sometimes slips.", "You have learned well, student.", "Hmm. My tea was too hot. I lost focus."] }
+];
+
+// Original illustrated portraits, drawn in code. To use a picture instead,
+// add img: "avatars/maya.png" to a bot in BOT_ROSTER.
+const PORTRAITS = {
+  Dani:   { bg:"#fcd34d", skin:"#e8b48a", hair:"#2b1d16", shirt:"#ef4444", style:"spiky", kid:true },
+  Sari:   { bg:"#f9a8d4", skin:"#f0c29c", hair:"#3b2418", shirt:"#0d9488", style:"hijab", cloth:"#7c3aed" },
+  Adam:   { bg:"#93c5fd", skin:"#c98e64", hair:"#1f1510", shirt:"#334155", style:"cap", cloth:"#dc2626" },
+  Annisa: { bg:"#c4b5fd", skin:"#dca47a", hair:"#23150f", shirt:"#b45309", style:"long", glasses:true },
+  Bayu:   { bg:"#6ee7b7", skin:"#b9805a", hair:"#141010", shirt:"#1d4ed8", style:"spiky", headset:true },
+  Maya:   { bg:"#fca5a5", skin:"#e3ad84", hair:"#d9d9d9", shirt:"#7f1d1d", style:"bun" },
+  You:    { bg:"#cbd5e1", skin:"#d29a70", hair:"#2b1d16", shirt:"#475569", style:"short" }
+};
+
+function portrait(name, img) {
+  if (img) return img;
+  const p = PORTRAITS[name] || PORTRAITS.You;
+  const short = `<path d="M17 30Q15 8 32 9Q49 8 47 30Q44 18 32 19Q20 18 17 30Z" fill="${p.hair}"/>`;
+  const back = p.style === "long" ? `<path d="M13 54Q10 8 32 8Q54 8 51 54Z" fill="${p.hair}"/>`
+    : p.style === "hijab" ? `<path d="M10 60Q9 6 32 6Q55 6 54 60Z" fill="${p.cloth}"/>`
+    : p.style === "bun" ? `<circle cx="32" cy="9" r="7" fill="${p.hair}"/>` : "";
+  const top = {
+    spiky: `<path d="M17 28L15 14L23 17L27 7L33 15L41 8L42 17L50 15L47 28Q42 19 32 20Q22 19 17 28Z" fill="${p.hair}"/>`,
+    cap: `<path d="M17 25Q17 9 32 9Q47 9 47 25Z" fill="${p.cloth}"/><rect x="30" y="22" width="25" height="4" rx="2" fill="${p.cloth}"/>`,
+    hijab: `<path d="M18 27Q20 14 32 14Q44 14 46 27Q40 19 32 19Q24 19 18 27Z" fill="${p.cloth}"/>`
+  }[p.style] || short;
+  const extras = (p.glasses ? `<g fill="none" stroke="#1f2937" stroke-width="1.6"><circle cx="25" cy="31" r="5"/><circle cx="39" cy="31" r="5"/><path d="M30 31h4"/></g>` : "")
+    + (p.headset ? `<path d="M15 32Q14 6 32 6Q50 6 49 32" fill="none" stroke="#111827" stroke-width="3"/><g fill="#111827"><rect x="11" y="28" width="7" height="11" rx="3"/><rect x="46" y="28" width="7" height="11" rx="3"/></g>` : "");
+  const eye = p.kid ? 2.6 : 2;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${p.bg}"/>${back}`
+    + `<path d="M10 64Q12 47 32 47Q52 47 54 64Z" fill="${p.shirt}"/><rect x="27" y="40" width="10" height="10" fill="${p.skin}"/>`
+    + `<ellipse cx="32" cy="31" rx="${p.kid ? 15 : 14}" ry="${p.kid ? 15 : 16}" fill="${p.skin}"/>${top}`
+    + `<circle cx="25" cy="31" r="${eye}" fill="#1f1510"/><circle cx="39" cy="31" r="${eye}" fill="#1f1510"/>`
+    + `${extras}<path d="M27 39Q32 43 37 39" fill="none" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
+function addPortrait(parent, bot, size) {
+  const image = el("img", "", "", parent);
+  image.src = portrait(bot.name, bot.img);
+  image.alt = "";
+  image.style.cssText = `width:${size}px;height:${size}px;border-radius:12px;object-fit:cover;flex:none;`;
+  return image;
+}
+
 window.GAME_REGISTRY["bomb-party"] = {
   id: "bomb-party",
   title: "Bomb Party",
@@ -70,7 +123,44 @@ window.GAME_REGISTRY["bomb-party"] = {
   start: () => window.runBombParty()
 };
 
-window.runBombParty = async function() {
+function showBotPicker(stage, meta) {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem("riefcourse-bots")) || []; } catch (e) {}
+  const chosen = new Set(BOT_ROSTER.filter(b => saved.includes(b.name)).map(b => b.name));
+  if (!chosen.size) ["Dani", "Adam", "Annisa"].forEach(n => chosen.add(n));
+
+  el("p", "Choose 1 to 3 opponents", "big", stage);
+  const cards = BOT_ROSTER.map(bot => {
+    const card = btn("", () => {
+      if (chosen.has(bot.name)) chosen.delete(bot.name);
+      else if (chosen.size < 3) chosen.add(bot.name);
+      paint();
+    }, "", stage);
+    card.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:8px 10px;";
+    return { bot, card };
+  });
+  const start = btn("Start match", () => {
+    const lineup = BOT_ROSTER.filter(b => chosen.has(b.name));
+    try { localStorage.setItem("riefcourse-bots", JSON.stringify(lineup.map(b => b.name))); } catch (e) {}
+    window.runBombParty(lineup);
+  }, "primary", stage);
+  btn("← Home", showHome, "", stage);
+
+  function paint() {
+    cards.forEach(({ bot, card }) => {
+      const on = chosen.has(bot.name);
+      card.textContent = "";
+      addPortrait(card, bot, 48);
+      el("span", `${on ? "✅ " : ""}${bot.name} · ${bot.cefr} — ${bot.bio}`, "", card);
+      card.setAttribute("aria-pressed", on);
+      card.style.outline = on ? "3px solid #ffd43b" : "none";
+    });
+    start.disabled = !chosen.size;
+  }
+  paint();
+}
+
+window.runBombParty = async function(picked) {
   const stage = $("stage");
   if (!stage) return;
   clearTimers();
@@ -79,6 +169,8 @@ window.runBombParty = async function() {
 
   const meta = window.GAME_REGISTRY["bomb-party"];
   renderCompartmentHeader(meta);
+
+  if (!Array.isArray(picked)) return showBotPicker(stage, meta);
 
   el("p", "Loading words…", "big", stage);
   const set = await loadBombWords();
@@ -102,13 +194,10 @@ window.runBombParty = async function() {
   stage.innerHTML = "";
   renderCompartmentHeader(meta);
 
-  const lineup = [
-    { name: "Dani", avatar: "🦊", cefr: "LOW A2" },
-    { name: "Adam", avatar: "🐼", cefr: "LOW B1" },
-    { name: "Annisa", avatar: "🦉", cefr: "HIGH B1" }
-  ];
-  const bots = lineup.map((b, i) => ({ ...b, seatClass: ["top", "right", "left"][i], hearts: heartsForDiff(), word: "", alive: true, timer: null }));
-  const player = { name: "You", avatar: "🙂", cefr: "YOU", seatClass: "bottom", hearts: heartsForDiff(), word: "", alive: true };
+  const lineup = picked;
+  const seatNames = { 1: ["top"], 2: ["left", "right"], 3: ["top", "right", "left"] }[lineup.length];
+  const bots = lineup.map((b, i) => ({ ...b, seatClass: seatNames[i], hearts: heartsForDiff(), word: "", alive: true, timer: null }));
+  const player = { name: "You", cefr: "YOU", seatClass: "bottom", hearts: heartsForDiff(), word: "", alive: true };
 
   const seatPositions = {
     top: { left: "50%", top: "14%" },
@@ -157,7 +246,7 @@ window.runBombParty = async function() {
 
     el("div", (p === player && learnerName) || p.name, "ba-name", s).style.overflowWrap = "anywhere";
     const hEl = el("div", "", "ba-hearts", s);
-    el("div", p.avatar, "ba-avatar", s);
+    addPortrait(el("div", "", "ba-avatar", s), p, 54);
     const bdg = el("div", p.cefr, "ba-cefr", s);
     bdg.style.background = BOT_PROFILES[p.cefr]?.badge || "#3b5bdb";
     const wEl = el("div", "", "ba-word", s);
@@ -202,7 +291,7 @@ window.runBombParty = async function() {
     }
   };
 
-  const seats = [player, bots[1], bots[0], bots[2]]; // clockwise from the bottom
+  const seats = ["bottom", "left", "top", "right"].map(c => [player, ...bots].find(p => p.seatClass === c)).filter(Boolean); // clockwise
   const used = new Set();
   let turn = Math.floor(Math.random() * seats.length) - 1;
 
@@ -238,7 +327,7 @@ window.runBombParty = async function() {
     roundScore++;
     awardXP(p === player ? 5 : 1, { silent: true });
     sfx("defuse");
-    finishTurn(`${p === player ? "You" : p.name} played "${p.word}" ✓`);
+    finishTurn(p === player ? `You played "${p.word}" ✓` : `${p.name} played "${p.word}": “${shuf(p.win)[0]}”`);
   };
 
   const botAnswer = bot => {
@@ -247,8 +336,13 @@ window.runBombParty = async function() {
     const fits = w => w.includes(combo) && w.length > combo.length && w.length <= prof.maxWordLen && !used.has(w);
     let words = familiar.filter(fits);
     if (!words.length) words = wordsContaining(combo, prof.maxWordLen).filter(fits);
+    // Favour the shortest or longest third of the options, depending on style.
+    if (bot.style !== "any") {
+      words.sort((x, y) => bot.style === "short" ? x.length - y.length : y.length - x.length);
+      words = words.slice(0, Math.max(1, Math.ceil(words.length / 3)));
+    }
     if (words.length && Math.random() < prof.accuracy) accept(bot, words[Math.floor(Math.random() * words.length)]);
-    else loseHeart(bot, `${bot.name} got stuck! -1 ❤️`);
+    else loseHeart(bot, `${bot.name}: “${shuf(bot.fail)[0]}” -1 ❤️`);
   };
 
   const resetRound = () => {
@@ -287,7 +381,8 @@ window.runBombParty = async function() {
     statusEl.textContent = player.alive ? "🏆 You won the arena!" : "💀 You're out. Try again!";
     feedbackEl.textContent = `Words played this match: ${roundScore}`;
     renderSeats(); updateTurnUI();
-    btn("Play again", () => runBombParty(), "primary", shell);
+    btn("Rematch", () => runBombParty(lineup), "primary", shell);
+    btn("Change bots", () => runBombParty(), "", shell);
     btn("← Back home", showHome, "", shell);
   };
 
