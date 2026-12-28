@@ -75,12 +75,12 @@ function sfx(kind) {
       break;
 
     case "bad":
-      _tone(ctx, 220, 0, 0.16, "sawtooth", 0.08, 140);
-      _tone(ctx, 150, 0.06, 0.2, "sawtooth", 0.07, 95);
+      _tone(ctx, 262, 0, 0.12, "sine", 0.07, 220);
+      _tone(ctx, 196, 0.08, 0.16, "sine", 0.06, 165);
       break;
 
     case "tick":
-      _tone(ctx, 920, 0, 0.03, "square", 0.04);
+      _tone(ctx, 920, 0, 0.03, "sine", 0.03);
       break;
 
     case "defuse":
@@ -90,8 +90,8 @@ function sfx(kind) {
       break;
 
     case "explode":
-      _noiseBurst(ctx, 0.6, 0.35);
-      _tone(ctx, 110, 0, 0.55, "sine", 0.32, 28);
+      _noiseBurst(ctx, 0.35, 0.14);
+      _tone(ctx, 110, 0, 0.35, "sine", 0.16, 40);
       break;
 
     case "stamp":
