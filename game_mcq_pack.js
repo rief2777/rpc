@@ -9,10 +9,10 @@ registerMCQ({
   poolFn: () => {
     const pairs = (window.GAME_DATA || {}).wordTwins || [];
     const all = pairs.map(p => p[1]);
-    return pairs.map(([hard, twin, why]) => ({
+    return filterLevel(pairs.map(([hard, twin, why, level]) => ({ level,
       prompt: hard, sub: "Pick the everyday twin.", answer: twin,
       options: [twin, ...shuf([...new Set(all.filter(t => t !== twin))]).slice(0, 3)], why
-    }));
+    })));
   }
 });
 
@@ -68,7 +68,7 @@ registerMCQ({
   passRule: "Keep hearts above 0",
   blurb: "Order a paragraph.",
   poolFn: () => filterLevel(((window.GAME_DATA || {}).paragraphDesk || []).map(t => ({
-    prompt: t.task, sub: "Off-topic sentence?", answer: t.extra, options: [t.extra, ...t.order], why: t.why
+    prompt: t.task, sub: "Off-topic sentence?", answer: t.extra, level: t.level, options: [t.extra, ...t.order], why: t.why
   })))
 });
 
@@ -80,8 +80,8 @@ registerMCQ({
   blurb: "Find proof.",
   poolFn: () => {
     const D = window.GAME_DATA || {};
-    const old = (D.evidenceHunter || []).map(e => ({ prompt: e.q, sub: (e.lines || []).join(" "), answer: e.ans, options: e.opts, why: e.why }));
-    const cat = (D.evidenceHunterCAT || []).map(c => ({ prompt: c.prompt, sub: (c.sentences || []).join(" "), answer: c.options[c.correctOptionIndex], options: c.options, why: c.receipt }));
+    const old = (D.evidenceHunter || []).map(e => ({ prompt: e.q, sub: (e.lines || []).join(" "), answer: e.ans, level: e.level, lines: e.lines, proof: e.proof, options: e.opts, why: e.why }));
+    const cat = (D.evidenceHunterCAT || []).map(c => ({ prompt: c.prompt, sub: (c.sentences || []).join(" "), answer: c.options[c.correctOptionIndex], options: c.options, why: c.receipt, level: c.level, lines: c.sentences, proof: c.proofIndex }));
     return filterLevel([...old, ...cat]);
   }
 });
