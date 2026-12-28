@@ -59,7 +59,7 @@ An interactive English study hub covering vocabulary, grammar, reading, writing,
 - Background photo: [Andras Stefuca on Pexels](https://www.pexels.com/photo/river-thames-winding-through-london-18351701/)
 - Font: [Literata](https://fonts.google.com/specimen/Literata) (Google Fonts)
 - Word list (Bomb Party): [dwyl/english-words](https://github.com/dwyl/english-words)
-- Punctuation, modifier, and sentence-sense drills adapted from *English to the Max: 1,200 Questions* (LearningExpress, 2008)
+- Original punctuation, modifier, and sentence-sense drills
 
 ---
 
