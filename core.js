@@ -193,42 +193,6 @@ function recordLevelPerformance(level, gameId, score, total) {
   }
 }
 
-function recordSkillDiagnostic(gameId, score, total, cefrCode, label) {
-  if (!gameId || !total) return;
-  const pct = Math.round((score / total) * 100);
-  passport.diagnostics = passport.diagnostics || {};
-  const skill = SKILL_META.find(s => s.ids.includes(gameId));
-  const skillKey = skill ? skill.key : "other";
-
-  passport.diagnostics[gameId] = {
-    label: label || gameId,
-    score,
-    total,
-    pct,
-    cefr: cefrCode || "A1",
-    updatedAt: Date.now()
-  };
-
-  if (skill) {
-    const related = skill.ids.map(id => passport.diagnostics[id]).filter(Boolean);
-    if (related.length) {
-      const avgPct = Math.round(related.reduce((a, r) => a + r.pct, 0) / related.length);
-      let est = "A1";
-      if (avgPct >= 90) est = "C1";
-      else if (avgPct >= 75) est = "B2";
-      else if (avgPct >= 55) est = "B1";
-      else if (avgPct >= 35) est = "A2";
-      passport.diagnostics[skill.key] = {
-        label: skill.label,
-        pct: avgPct,
-        cefr: est,
-        updatedAt: Date.now()
-      };
-    }
-  }
-  savePassport();
-}
-
 function vaultFingerprint(q) {
   if (q?.vaultKey) return q.vaultKey;
   return `${activeGameId || "misc"}::${q?.prompt || q?.q || ""}::${q?.answer || q?.ans || ""}`;
@@ -553,17 +517,18 @@ function renderPassport() {
 
     el("h2", "Skill Diagnosis", "", panel);
     SKILL_META.forEach(skill => {
-      const diag = passport.diagnostics[skill.key];
+      const est = skillEstimate(skill.key);
       const box = el("div", "", "skill-diag", panel);
       const rowTop = el("div", "", "skill-row", box);
       el("strong", skill.label, "", rowTop);
-      el("span", diag ? `Est. ${diag.cefr} · ${diag.pct}%` : "Not tested yet", diag ? "status-badge" : "muted", rowTop);
+      el("span", describeEstimate(skill.key), est && est.enough ? "status-badge" : "muted", rowTop);
       el("small", skill.desc, "muted", box);
+      if (est) el("small", `${Math.round(est.accuracy * 100)}% correct, recent answers count more (${est.count} kept)`, "muted", box).style.display = "block";
       const sbar = el("progress", "", "", box);
-      sbar.max = 100; sbar.value = diag ? diag.pct : 0;
+      sbar.max = 100; sbar.value = est ? Math.round(est.accuracy * 100) : 0;
     });
 
-    el("p", "Each skill is diagnosed separately (e.g. phrasal verbs can be A1 while tenses are B2). Focus on the lowest bar first.", "muted", panel);
+    el("p", "Estimates use your multiple-choice answers across sessions. They cover reading, grammar and vocabulary practice, not speaking, listening or free writing.", "muted", panel);
 
     const row = el("div", "", "row", panel);
     if (vaultItems.length) {

@@ -67,3 +67,16 @@
     });
   });
 })();
+/* ===== Level tags made consistent (CEFR-J grammar profile review) ===== */
+(() => {
+  const levels = {
+    "I ___ this film twice.": "A1-A2",
+    "I ___ my keys. I can't get in.": "A1-A2",
+    "At eight last night, we ___ television.": "A1-A2",
+    "He ___ his homework yet.": "B1-B2"
+  };
+  ((window.GAME_DATA || {}).tenseLab || []).forEach(q => {
+    const level = levels[String(q.prompt).replace(/’/g, "'")];
+    if (level) q.level = level;
+  });
+})();

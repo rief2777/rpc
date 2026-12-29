@@ -145,6 +145,7 @@ function runWritingStudio() {
     const t = queue[taskIdx];
     let step = 1;
     let arranged = [];
+    let solved = false;
 
     const draw = (msg = "", isBad = false) => {
       stage.innerHTML = "";
@@ -221,7 +222,7 @@ function runWritingStudio() {
             btn(arranged[i], () => {
               arranged.splice(i, 1);
               draw();
-            }, "", slot);
+            }, "", slot).disabled = solved;
           } else {
             el("span", "___", "muted", slot);
           }
@@ -238,18 +239,15 @@ function runWritingStudio() {
           });
         }
 
-        if (arranged.length === t.parts.length) {
+        if (arranged.length === t.parts.length && !solved) {
           btn("Check order", () => {
             const ok = arranged.every((p, i) => p === t.parts[i]);
             if (ok) {
               score++;
               awardXP(15, { silent: true });
               sfx("stamp");
+              solved = true;
               draw("✓ Perfect order!");
-              btn("Next task →", () => {
-                taskIdx++;
-                renderTask();
-              }, "primary", stage);
             } else {
               hearts--;
               sfx("bad");
@@ -265,6 +263,13 @@ function runWritingStudio() {
       if (msg) {
         const fb = el("p", msg, isBad ? "bad" : "", stage);
         fb.style.fontWeight = "700";
+      }
+
+      if (solved) {
+        btn("Next task →", () => {
+          taskIdx++;
+          renderTask();
+        }, "primary", stage);
       }
     };
 

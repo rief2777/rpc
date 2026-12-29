@@ -98,9 +98,6 @@ function estimateAbility(responses) {
   const w = logs.map(l => Math.exp(l - max));
   return grid.reduce((s, t, i) => s + t * w[i], 0) / w.reduce((s, x) => s + x, 0);
 }
-// Items only carry three difficulty levels, so report three bands.
-const abilityBand = t => t < 1.35 ? ["A1-A2", "A2"] : t < 2 ? ["B1-B2", "B1"] : ["C1-C2", "C1"];
-
 function runQuiz({ items, label, meta }) {
   clearTimers();
   const stage = $("stage");
@@ -128,16 +125,16 @@ function runQuiz({ items, label, meta }) {
     stage.innerHTML = "";
     const card = el("div", "", "briefing-card", stage);
     el("h2", reason, "", card);
-    el("p", `Score: ${score} / ${total} · Estimated ${label} level: ${abilityBand(theta)[0]}`, "muted", card);
-    el("p", "Note: each game estimates a separate micro-skill (e.g. phrasal verbs vs. tenses), so levels can differ between games.", "muted", card);
+    el("p", `This round: ${score} / ${total}`, "muted", card);
+    const own = skillOfGame(activeGameId);
+    SKILL_META.filter(skill => (own ? skill.key === own : skillEstimate(skill.key))).forEach(skill =>
+      el("p", `${skill.label}, all sessions: ${describeEstimate(skill.key)}`, "muted", card));
+    el("p", "A practice estimate from these questions, not an official CEFR level.", "muted", card);
 
     if (activeGameId && activeGameId !== "quick-play") {
       // Only fully level-tagged sessions count toward mastery.
       if (typeof recordLevelPerformance === "function" && total >= 5 && pool.every(q => q.level === activeLevel)) {
         recordLevelPerformance(activeLevel, activeGameId, score, total);
-      }
-      if (typeof recordSkillDiagnostic === "function") {
-        recordSkillDiagnostic(activeGameId, score, total, abilityBand(theta)[1], label);
       }
     }
 
@@ -168,7 +165,9 @@ function runQuiz({ items, label, meta }) {
     shuf(q.options).forEach((opt, i) => {
       const settle = ok => {
         const proofChoices = q.lines && Number.isInteger(q.proof) ? q.lines.length : 1;
-        responses.push({ b: estimateDifficulty(q), c: 1 / (q.options.length * proofChoices), ok });
+        const chance = 1 / (q.options.length * proofChoices);
+        responses.push({ b: estimateDifficulty(q), c: chance, ok });
+        recordEvidence(gameKey, q, chance, ok);
         theta = estimateAbility(responses);
 
         logResponse(gameKey, q, ok);
@@ -217,7 +216,7 @@ window.quickPlay = function() {
   const mix = [];
   ["word-twins", "sentence-rescue", "grammar-drill", "form-lab", "survival-trip", "tense-lab"].forEach(id => {
     const p = poolForGame(id);
-    if (p.length) shuf(p).slice(0, 2).forEach(q => mix.push(q));
+    if (p.length) shuf(p).slice(0, 2).forEach(q => mix.push({ ...q, game: id }));
   });
   if (!mix.length) {
     alert("No questions loaded for Quick Play.");
