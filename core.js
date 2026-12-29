@@ -523,7 +523,11 @@ function renderPassport() {
       el("strong", skill.label, "", rowTop);
       el("span", describeEstimate(skill.key), est && est.enough ? "status-badge" : "muted", rowTop);
       el("small", skill.desc, "muted", box);
-      if (est) el("small", `${Math.round(est.accuracy * 100)}% correct, recent answers count more (${est.count} kept)`, "muted", box).style.display = "block";
+      if (est) {
+        el("small", `${Math.round(est.accuracy * 100)}% correct, recent answers count more (${est.count} kept)`, "muted", box).style.display = "block";
+        const cap = estimateCaption(est);
+        if (cap) el("small", cap, "muted skill-caption", box).style.display = "block";
+      }
       const sbar = el("progress", "", "", box);
       sbar.max = 100; sbar.value = est ? Math.round(est.accuracy * 100) : 0;
     });
