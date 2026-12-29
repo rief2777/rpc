@@ -123,7 +123,7 @@
       l.uses.forEach(([use, sentence]) => {
         const p = el("p", "", "", stage);
         el("strong", `${use}: `, "", p);
-        marked(p, sentence);
+        marked(p, (window.SFL_MARKS || {})[sentence] || sentence);
       });
       if (l.timeline) {
         el("h3", "Timeline", "", stage);
@@ -131,6 +131,16 @@
       }
       el("h3", "Compare", "", stage);
       el("p", l.compare, "", stage);
+    }
+    const real = (window.REAL_EXAMPLES || {})[l.code];
+    if (real) {
+      const [sentence, credit, url] = real;
+      el("h3", "From real life", "", stage);
+      marked(el("p", "", "", stage), sentence);
+      const source = el("p", "Source: ", "muted", stage);
+      const link = el("a", credit, "", source);
+      link.href = url; link.target = "_blank"; link.rel = "noopener";
+      source.append(", CC BY-SA 4.0. Colour marks added.");
     }
     el("h3", "Pay attention to", "", stage);
     const ul = el("ul", "", "", stage);
@@ -140,10 +150,21 @@
     if (l.context) el("p", l.context, "muted", stage);
     const box = el("div", "", "", stage);
     const result = el("p", "", "", stage);
+    // Colour appears only after answering, so it never gives the answer away.
+    const coloured = el("p", "", "", stage);
+    const showColours = () => {
+      const mark = (window.SFL_MARKS || {})[clean(l.example.fix)];
+      if (!mark) return;
+      coloured.innerHTML = "";
+      Object.keys(SFL).forEach(k => { chip(coloured, k, SFL[k][0]); coloured.append("  "); });
+      el("br", "", "", coloured);
+      marked(coloured, mark);
+    };
     shuf([[clean(l.example.fix), true], [clean(l.example.trap), false]]).forEach(([text, right]) => {
       btn(text, () => {
         result.textContent = `${right ? "✓ Correct." : "Not quite."} ${l.example.why}`;
         sfx(right ? "good" : "bad");
+        showColours();
         if (right) {
           done.add(l.code);
           try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch (e) {}
