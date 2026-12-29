@@ -85,6 +85,20 @@
     const stage = open(l.area);
     el("h2", l.title, "", stage);
     el("p", l.rule, "big", stage);
+    if (l.form) {
+      el("h3", "Formula", "", stage);
+      ["＋", "−", "？"].forEach((sign, i) => el("p", `${sign}  ${l.form[i]}`, "", stage));
+      el("h3", "When to use it", "", stage);
+      l.uses.forEach(([use, sentence]) => {
+        const p = el("p", "", "", stage);
+        el("strong", `${use}: `, "", p);
+        p.append(sentence);
+      });
+      el("h3", "Timeline", "", stage);
+      el("p", l.timeline, "muted", stage);
+      el("h3", "Compare", "", stage);
+      el("p", l.compare, "", stage);
+    }
     el("h3", "Pay attention to", "", stage);
     const ul = el("ul", "", "", stage);
     (l.payAttentionTo || []).forEach(t => el("li", t, "", ul));
