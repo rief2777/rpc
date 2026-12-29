@@ -293,6 +293,31 @@ window.runBombParty = async function(picked) {
 
   const seats = ["bottom", "left", "top", "right"].map(c => [player, ...bots].find(p => p.seatClass === c)).filter(Boolean); // clockwise
   const used = new Set();
+  // Player rewards: streak multiplies points, every 3rd in a row gives a heart, long words bank seconds.
+  let score = 0, streak = 0, bonusTime = 0, best = 0;
+  try { best = Number(localStorage.getItem("riefcourse-bomb-best")) || 0; } catch (e) {}
+  const scoreEl = el("div", "", "", shell);
+  scoreEl.style.cssText = "text-align:center;font-weight:700;color:#ffd43b;margin:4px 0;";
+  shell.insertBefore(scoreEl, shell.firstChild);
+  feedbackEl.style.cssText += "color:#fff;opacity:1;font-weight:700;text-align:center;";
+  const showScore = () => { scoreEl.textContent = `⭐ ${score} · 🔥 ${streak} in a row · Best ${best}`; };
+  showScore();
+
+  const reward = word => {
+    streak++;
+    const multiplier = streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
+    const points = word.length * multiplier;
+    score += points;
+    const notes = [`+${points}${multiplier > 1 ? ` (x${multiplier})` : ""}`];
+    if (streak % 3 === 0 && player.hearts < 5) { player.hearts++; notes.push("+1 ❤️"); }
+    if (word.length >= 7) { bonusTime = 4; notes.push("+4s next turn"); }
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem("riefcourse-bomb-best", String(best)); } catch (e) {}
+    }
+    showScore();
+    return notes.join(" · ");
+  };
   let turn = Math.floor(Math.random() * seats.length) - 1;
 
   // Bots prefer words that appear in the app's own questions, not obscure dictionary words.
@@ -314,6 +339,7 @@ window.runBombParty = async function(picked) {
   };
 
   const loseHeart = (p, message) => {
+    if (p === player) { streak = 0; showScore(); }
     p.hearts--;
     if (p.hearts <= 0) p.alive = false;
     p.word = "💥";
@@ -327,7 +353,7 @@ window.runBombParty = async function(picked) {
     roundScore++;
     awardXP(p === player ? 5 : 1, { silent: true });
     sfx("defuse");
-    finishTurn(p === player ? `You played "${p.word}" ✓` : `${p.name} played "${p.word}": “${shuf(p.win)[0]}”`);
+    finishTurn(p === player ? `You played "${p.word}" ✓ ${reward(word)}` : `${p.name} played "${p.word}": “${shuf(p.win)[0]}”`);
   };
 
   const botAnswer = bot => {
@@ -352,6 +378,7 @@ window.runBombParty = async function(picked) {
     activeSeat = seats[turn];
     currentCombo = shuf(bank)[0];
     timeLeft = 14; playing = true;
+    if (activeSeat === player) { timeLeft += bonusTime; bonusTime = 0; }
     activeSeat.word = "";
     input.value = "";
     comboEl.textContent = currentCombo.combo.toUpperCase();
@@ -379,7 +406,7 @@ window.runBombParty = async function(picked) {
     stopTimers();
     playing = false;
     statusEl.textContent = player.alive ? "🏆 You won the arena!" : "💀 You're out. Try again!";
-    feedbackEl.textContent = `Words played this match: ${roundScore}`;
+    feedbackEl.textContent = `Your score: ${score} · Best: ${best} · Words this match: ${roundScore}`;
     renderSeats(); updateTurnUI();
     btn("Rematch", () => runBombParty(lineup), "primary", shell);
     btn("Change bots", () => runBombParty(), "", shell);
