@@ -69,9 +69,24 @@ function skillEstimate(key) {
   };
 }
 
+function estimateBadge(e) {
+  if (!e) return "Not tested yet";
+  if (!e.enough) return `Gathering data (${e.count} answer${e.count === 1 ? "" : "s"})`;
+  if (e.limited || e.confidence === "low") return `Early estimate: ${e.band} (provisional)`;
+  if (e.confidence === "moderate") return `Estimate: ${e.band}`;
+  return `Estimated: ${e.band}`;
+}
+
+function estimateCaption(e) {
+  if (!e || !e.enough) return "";
+  if (e.limited) return `Based on ${e.count} recent answers · sample covers easier items only`;
+  if (e.confidence === "low") return `Based on ${e.count} recent answers · provisional`;
+  return `Based on ${e.count} recent answers`;
+}
+
 function describeEstimate(key) {
   const e = skillEstimate(key);
   if (!e) return "Not tested yet";
-  if (!e.enough) return `Not enough evidence yet (${e.count} answer${e.count === 1 ? "" : "s"})`;
-  return `Likely ${e.band} · ${e.confidence} confidence${e.limited ? " · try new or harder questions" : ""}`;
+  if (!e.enough) return `Gathering data (${e.count} answer${e.count === 1 ? "" : "s"})`;
+  return estimateBadge(e);
 }
