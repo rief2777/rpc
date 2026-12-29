@@ -25,28 +25,60 @@
 
   const wide = "display:block;width:100%;text-align:left;margin:6px 0;";
 
+  // Shelves keep the first screen short; any area not listed lands on the last one.
+  const SHELVES = [
+    { icon: "🇮🇩", name: "Common mistakes", areas: ["Common Indonesian Mistakes"] },
+    { icon: "🌱", name: "Basics", areas: ["Basics"] },
+    { icon: "🌿", name: "Intermediate", areas: ["Intermediate"] },
+    { icon: "🌳", name: "Advanced", areas: ["Advanced"] },
+    { icon: "⏳", name: "Tenses", areas: ["Tenses"] },
+    { icon: "✏️", name: "Punctuation", areas: ["Punctuation", "Sentence Boundaries"] },
+    { icon: "🧭", name: "Meaning and style (SFL)", areas: ["SFL · Ideational", "SFL · Interpersonal", "SFL · Textual", "Functional Grammar"] },
+    { icon: "🧩", name: "More grammar", areas: [] }
+  ];
+  const shelfOf = l => SHELVES.find(s => s.areas.includes(l.area)) || SHELVES[SHELVES.length - 1];
+  const onShelf = shelf => lessons.filter(l => shelfOf(l) === shelf);
+  const listItem = (l, parent) => { btn(`${done.has(l.code) ? "✅ " : ""}${l.title}`, () => lesson(l), "", parent).style.cssText = wide; };
+
   function library() {
     const stage = open("Lesson Library");
-    el("p", `${done.size} of ${lessons.length} lessons checked`, "muted", stage);
     const search = el("input", "", "", stage);
     search.type = "search";
     search.placeholder = "Search, e.g. tense or comma";
-    search.style.cssText = "width:100%;box-sizing:border-box;padding:10px;font:inherit;";
-    const list = el("div", "", "", stage);
+    search.style.cssText = "width:100%;box-sizing:border-box;padding:12px;font:inherit;";
+    const view = el("div", "", "", stage);
     const draw = () => {
-      list.innerHTML = "";
+      view.innerHTML = "";
       const term = search.value.trim().toLowerCase();
-      const hits = lessons.filter(l => `${l.area} ${l.title} ${l.rule}`.toLowerCase().includes(term));
-      [...new Set(hits.map(l => l.area))].forEach(area => {
-        el("h3", area, "", list);
-        hits.filter(l => l.area === area).forEach(l => {
-          btn(`${done.has(l.code) ? "✅ " : ""}${l.title}`, () => lesson(l), "", list).style.cssText = wide;
-        });
+      if (term) {
+        const hits = lessons.filter(l => `${l.area} ${l.title} ${l.rule}`.toLowerCase().includes(term));
+        hits.forEach(l => listItem(l, view));
+        if (!hits.length) el("p", "No lessons match that.", "muted", view);
+        return;
+      }
+      const next = lessons.find(l => !done.has(l.code));
+      if (next) btn(`▶ ${done.size ? "Continue" : "Start here"}: ${next.title}`, () => lesson(next), "primary", view).style.cssText = wide;
+      const grid = el("div", "", "", view);
+      grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;";
+      SHELVES.forEach(shelf => {
+        const items = onShelf(shelf);
+        if (!items.length) return;
+        const count = items.filter(l => done.has(l.code)).length;
+        const tile = btn("", () => shelfView(shelf), "", grid);
+        tile.style.cssText = "min-height:110px;padding:10px;";
+        el("div", shelf.icon, "big", tile);
+        el("div", shelf.name, "", tile);
+        el("small", `${count} / ${items.length} done`, "muted", tile);
       });
-      if (!hits.length) el("p", "No lessons match that.", "muted", list);
     };
     search.addEventListener("input", draw);
     draw();
+  }
+
+  function shelfView(shelf) {
+    const stage = open(shelf.name);
+    btn("← All topics", library, "", stage);
+    onShelf(shelf).forEach(l => listItem(l, stage));
   }
 
   function lesson(l) {
@@ -88,10 +120,11 @@
     });
 
     const row = el("div", "", "row", stage);
-    const next = lessons[lessons.indexOf(l) + 1];
+    const siblings = onShelf(shelfOf(l));
+    const next = siblings[siblings.indexOf(l) + 1];
     if (next) btn("Next lesson", () => lesson(next), "primary", row);
     if (PRACTICE[l.area]) btn(`Practise in ${PRACTICE[l.area][1]}`, () => startGame(PRACTICE[l.area][0]), "", row);
-    btn("All lessons", library, "", row);
+    btn(`Back to ${shelfOf(l).name}`, () => shelfView(shelfOf(l)), "", row);
   }
 
   // Home screen entry, under Quick Play.
