@@ -27,14 +27,15 @@
 
   // Shelves keep the first screen short; any area not listed lands on the last one.
   const SHELVES = [
-    { icon: "🇮🇩", name: "Common mistakes", areas: ["Common Indonesian Mistakes"] },
-    { icon: "🌱", name: "Basics", areas: ["Basics"] },
-    { icon: "🌿", name: "Intermediate", areas: ["Intermediate"] },
-    { icon: "🌳", name: "Advanced", areas: ["Advanced"] },
-    { icon: "⏳", name: "Tenses", areas: ["Tenses"] },
-    { icon: "✏️", name: "Punctuation", areas: ["Punctuation", "Sentence Boundaries"] },
-    { icon: "🧭", name: "Meaning and style (SFL)", areas: ["SFL · Ideational", "SFL · Interpersonal", "SFL · Textual", "Functional Grammar"] },
-    { icon: "🧩", name: "More grammar", areas: [] }
+    { svg: "mistake", name: "Common mistakes", areas: ["Common Indonesian Mistakes"] },
+    { svg: "basics", name: "Basics", areas: ["Basics"] },
+    { svg: "intermediate", name: "Intermediate", areas: ["Intermediate"] },
+    { svg: "advanced", name: "Advanced", areas: ["Advanced"] },
+    { svg: "clock", name: "Tenses", areas: ["Tenses"] },
+    { svg: "pencil", name: "Punctuation", areas: ["Punctuation", "Sentence Boundaries"] },
+    { svg: "compass", name: "Meaning and style (SFL)", areas: ["SFL · Ideational", "SFL · Interpersonal", "SFL · Textual", "Functional Grammar"] },
+    { svg: "pencil", name: "Formulas", areas: ["Formulas"] },
+    { svg: "puzzle", name: "More grammar", areas: [] }
   ];
   const shelfOf = l => SHELVES.find(s => s.areas.includes(l.area)) || SHELVES[SHELVES.length - 1];
   const onShelf = shelf => lessons.filter(l => shelfOf(l) === shelf);
@@ -66,7 +67,7 @@
         const count = items.filter(l => done.has(l.code)).length;
         const tile = btn("", () => shelfView(shelf), "", grid);
         tile.style.cssText = "min-height:110px;padding:10px;";
-        el("div", shelf.icon, "big", tile);
+        el("div", "", "", tile).innerHTML = iconSvg(shelf.svg, 28);
         el("div", shelf.name, "", tile);
         el("small", `${count} / ${items.length} done`, "muted", tile);
       });
@@ -81,21 +82,53 @@
     onShelf(shelf).forEach(l => listItem(l, stage));
   }
 
+  // SFL colour code. Underline styles differ too, so colour is not the only clue.
+  const SFL = {
+    p: ["Participant", "rgba(224,72,72,.25)", "solid #e04848"],
+    v: ["Process", "rgba(46,160,87,.28)", "double #2ea057"],
+    c: ["Circumstance", "rgba(52,120,220,.25)", "dotted #3478dc"]
+  };
+  function chip(parent, kind, text) {
+    const [, bg, line] = SFL[kind];
+    el("span", text, "", parent).style.cssText = `background:${bg};border-bottom:3px ${line};border-radius:3px;padding:0 2px;`;
+  }
+  // Examples carry explicit {p:}, {v:}, {c:} marks.
+  function marked(parent, text) {
+    text.split(/(\{[pvc]:[^}]*\})/).forEach(part => {
+      const m = part.match(/^\{([pvc]):(.*)\}$/);
+      if (m) chip(parent, m[1], m[2]); else parent.append(part);
+    });
+  }
+  // Formulas are coloured by the words they use.
+  const TOKENS = /(Subject|subject|I \/ you \/ we \/ they|he \/ she \/ it|object|would have|had not|had been|have been|will have|will be|will|would|had|have|has|Would|Will|Be|Do|Does|Did|Am|Is|Are|Have|Has|am|is|are|was|were|be|been|do|does|did|get|modal|Modal|verb|V-ing|V-s|V1|V2|V3)(?![A-Za-z])/;
+  function formula(parent, text) {
+    text.split(new RegExp("(?<![A-Za-z])" + TOKENS.source)).forEach(part => {
+      if (!part) return;
+      if (/^(Subject|subject|object|I \/ you \/ we \/ they|he \/ she \/ it)$/.test(part)) chip(parent, "p", part);
+      else if (TOKENS.test(part) && part.match(TOKENS)[0] === part) chip(parent, "v", part);
+      else parent.append(part);
+    });
+  }
+
   function lesson(l) {
     const stage = open(l.area);
     el("h2", l.title, "", stage);
     el("p", l.rule, "big", stage);
     if (l.form) {
       el("h3", "Formula", "", stage);
-      ["＋", "−", "？"].forEach((sign, i) => el("p", `${sign}  ${l.form[i]}`, "", stage));
+      const key = el("p", "", "muted", stage);
+      Object.keys(SFL).forEach(k => { chip(key, k, SFL[k][0]); key.append("  "); });
+      ["＋", "−", "？"].forEach((sign, i) => formula(el("p", `${sign}  `, "", stage), l.form[i]));
       el("h3", "When to use it", "", stage);
       l.uses.forEach(([use, sentence]) => {
         const p = el("p", "", "", stage);
         el("strong", `${use}: `, "", p);
-        p.append(sentence);
+        marked(p, sentence);
       });
-      el("h3", "Timeline", "", stage);
-      el("p", l.timeline, "muted", stage);
+      if (l.timeline) {
+        el("h3", "Timeline", "", stage);
+        el("p", l.timeline, "muted", stage);
+      }
       el("h3", "Compare", "", stage);
       el("p", l.compare, "", stage);
     }

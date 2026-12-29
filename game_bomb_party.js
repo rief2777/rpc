@@ -35,7 +35,7 @@ function injectArenaCSS() {
   style.id = "bomb-arena-css";
   style.textContent = `
     .ba-shell { background:#3f3733; color:#f4f0ea; border-radius:18px; padding:16px; font-family:system-ui,sans-serif; }
-    .ba-arena { position:relative; width:100%; height:420px; max-width:460px; margin:0 auto 28px; }
+    .ba-arena { position:relative; width:100%; height:420px; max-width:460px; margin:44px auto 28px; }
     .ba-seat { position:absolute; width:118px; text-align:center; transform:translate(-50%,-50%); padding:8px 6px; border-radius:14px; border:2px solid transparent; transition:all 0.2s ease; }
     .ba-seat.active { border-color:#ffd43b; background:rgba(255,212,59,0.14); box-shadow:0 0 18px rgba(255,212,59,0.45); transform:translate(-50%,-50%) scale(1.06); }
     .ba-seat.dead { opacity:0.3; filter:grayscale(1); }
@@ -151,7 +151,7 @@ function showBotPicker(stage, meta) {
       const on = chosen.has(bot.name);
       card.textContent = "";
       addPortrait(card, bot, 48);
-      el("span", `${on ? "✅ " : ""}${bot.name} · ${bot.cefr} — ${bot.bio}`, "", card);
+      setIconText(el("span", "", "", card), on ? "check" : "", `${bot.name} · ${bot.cefr} — ${bot.bio}`);
       card.setAttribute("aria-pressed", on);
       card.style.outline = on ? "3px solid #ffd43b" : "none";
     });
@@ -241,7 +241,7 @@ window.runBombParty = async function(picked) {
     s.style.top = pos.top;
 
     const badge = el("div", "", "ba-turnbadge", s);
-    badge.textContent = "YOUR TURN";
+    badge.textContent = p === player ? "YOUR TURN" : "PLAYING";
     badge.style.display = "none";
 
     el("div", (p === player && learnerName) || p.name, "ba-name", s).style.overflowWrap = "anywhere";
@@ -261,7 +261,7 @@ window.runBombParty = async function(picked) {
       r.root.classList.toggle("dead", !p.alive);
       r.root.classList.toggle("active", playing && p === activeSeat);
       r.badge.style.display = (playing && p === activeSeat) ? "inline-block" : "none";
-      r.hearts.textContent = p.alive ? "❤️".repeat(Math.max(0, p.hearts)) : "💀";
+      r.hearts.innerHTML = p.alive ? `<span style="color:#ff5c6c">${iconSvg("heart", 14).repeat(Math.max(0, p.hearts))}</span>` : iconSvg("skull", 16);
       r.word.textContent = p.word;
     });
   };
@@ -280,12 +280,12 @@ window.runBombParty = async function(picked) {
       return;
     }
     if (activeSeat === player) {
-      statusEl.textContent = `🎯 YOUR TURN — type a word containing "${currentCombo.combo.toUpperCase()}"`;
+      statusEl.textContent = `YOUR TURN — type a word containing "${currentCombo.combo.toUpperCase()}"`;
       input.disabled = false; submitBtn.disabled = false;
       input.placeholder = `Word with ${currentCombo.combo.toUpperCase()}…`;
       setTimeout(() => input.focus(), 50);
     } else {
-      statusEl.textContent = `⏳ ${activeSeat.name} is thinking…`;
+      setIconText(statusEl, "hourglass", `${activeSeat.name} is thinking…`);
       input.disabled = true; submitBtn.disabled = true;
       input.placeholder = `Waiting for ${activeSeat.name}…`;
     }
@@ -300,7 +300,7 @@ window.runBombParty = async function(picked) {
   scoreEl.style.cssText = "text-align:center;font-weight:700;color:#ffd43b;margin:4px 0;";
   shell.insertBefore(scoreEl, shell.firstChild);
   feedbackEl.style.cssText += "color:#fff;opacity:1;font-weight:700;text-align:center;";
-  const showScore = () => { scoreEl.textContent = `⭐ ${score} · 🔥 ${streak} in a row · Best ${best}`; };
+  const showScore = () => { scoreEl.innerHTML = `${iconSvg("star")} ${score} · ${iconSvg("flame")} ${streak} in a row · Best ${best}`; };
   showScore();
 
   const reward = word => {
@@ -309,7 +309,7 @@ window.runBombParty = async function(picked) {
     const points = word.length * multiplier;
     score += points;
     const notes = [`+${points}${multiplier > 1 ? ` (x${multiplier})` : ""}`];
-    if (streak % 3 === 0 && player.hearts < 5) { player.hearts++; notes.push("+1 ❤️"); }
+    if (streak % 3 === 0 && player.hearts < 5) { player.hearts++; notes.push("+1 heart"); }
     if (word.length >= 7) { bonusTime = 4; notes.push("+4s next turn"); }
     if (score > best) {
       best = score;
@@ -327,7 +327,7 @@ window.runBombParty = async function(picked) {
   const onScreen = () => shell.isConnected && !$("playView")?.hidden;
   const stopTimers = () => { clearInterval(roundTimer); bots.forEach(x => clearTimeout(x.timer)); };
   const later = fn => setTimeout(() => { if (onScreen()) fn(); }, 1100);
-  const showTime = () => { timerBar.textContent = `⏱️ ${fmtTime(Math.max(0, timeLeft))}`; };
+  const showTime = () => { setIconText(timerBar, "clock", fmtTime(Math.max(0, timeLeft))); };
 
   const finishTurn = message => {
     playing = false;
@@ -342,7 +342,7 @@ window.runBombParty = async function(picked) {
     if (p === player) { streak = 0; showScore(); }
     p.hearts--;
     if (p.hearts <= 0) p.alive = false;
-    p.word = "💥";
+    p.word = "BOOM";
     sfx("explode");
     finishTurn(message);
   };
@@ -368,7 +368,7 @@ window.runBombParty = async function(picked) {
       words = words.slice(0, Math.max(1, Math.ceil(words.length / 3)));
     }
     if (words.length && Math.random() < prof.accuracy) accept(bot, words[Math.floor(Math.random() * words.length)]);
-    else loseHeart(bot, `${bot.name}: “${shuf(bot.fail)[0]}” -1 ❤️`);
+    else loseHeart(bot, `${bot.name}: “${shuf(bot.fail)[0]}” -1 heart`);
   };
 
   const resetRound = () => {
@@ -397,7 +397,7 @@ window.runBombParty = async function(picked) {
       if (!onScreen()) return stopTimers();
       timeLeft--;
       showTime();
-      if (timeLeft <= 0) return loseHeart(activeSeat, activeSeat === player ? "💥 You ran out of time! -1 ❤️" : `💥 ${activeSeat.name} ran out of time!`);
+      if (timeLeft <= 0) return loseHeart(activeSeat, activeSeat === player ? "You ran out of time! -1 heart" : `${activeSeat.name} ran out of time!`);
       if (timeLeft <= 5) sfx("tick");
     }, 1000);
   };
@@ -405,7 +405,7 @@ window.runBombParty = async function(picked) {
   const endGame = () => {
     stopTimers();
     playing = false;
-    statusEl.textContent = player.alive ? "🏆 You won the arena!" : "💀 You're out. Try again!";
+    setIconText(statusEl, player.alive ? "trophy" : "skull", player.alive ? "You won the arena!" : "You're out. Try again!", 22);
     feedbackEl.textContent = `Your score: ${score} · Best: ${best} · Words this match: ${roundScore}`;
     renderSeats(); updateTurnUI();
     btn("Rematch", () => runBombParty(lineup), "primary", shell);

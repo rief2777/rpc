@@ -66,3 +66,5 @@ An interactive English study hub covering vocabulary, grammar, reading, writing,
 ## License
 
 Personal / educational project.
+
+Icons: Solar by 480 Design, licensed under CC BY 4.0.
