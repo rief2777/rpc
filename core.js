@@ -571,16 +571,16 @@ function renderHomeList() {
   if (!list) return;
   list.innerHTML = "";
   // Speaking tiles come first. Their scripts add them to this list.
-  (window.SPEAKING_TILES || []).forEach(({ id, title, desc, open }) => {
+  (window.SPEAKING_TILES || []).forEach(({ id, title, desc, open, lane = "speaking", label = "Speaking" }) => {
     const li = el("li", "", "", list);
-    li.dataset.lane = "speaking";
+    li.dataset.lane = lane;
     const b = el("button", "", "", li);
     b.type = "button";
     b.id = id;
     const top = el("div", "", "", b);
     const pill = el("small", "", "lane-pill", top);
     el("span", "", "lane-dot", pill);
-    pill.append("Speaking");
+    pill.append(label);
     el("strong", title, "", top);
     el("span", desc, "", top);
     b.onclick = open;

@@ -73,6 +73,89 @@
     "Part 2": ["Understandable, but tense errors and short sentences.", "Well ordered, with some complex sentences.", "Sustained, with varied vocabulary.", "Fluent, vivid and reflective."],
     "Part 3": ["A basic view with little support.", "A reason, an example and another side.", "A developed argument with a condition.", "Nuanced, with careful hedging."]
   };
+  // What each sentence does. One letter per sentence, then phrase notes, then the next step.
+  const ROLES = {
+    A: ["Answer", "#3b82f6", "Says the main idea directly."],
+    R: ["Reason", "#22a35a", "Explains why."],
+    E: ["Example or detail", "#d99a00", "Makes the idea concrete."],
+    S: ["Setting", "#0e9aa7", "Gives the background: who, when or where."],
+    T: ["Story", "#8b5cf6", "Moves through what happened."],
+    O: ["Other side", "#e05263", "Adds a contrast or a limit."],
+    F: ["Why it matters", "#d6568f", "Reflects or wraps up."]
+  };
+  const ANN = {
+    "Hometown": [
+      ["ARE", "because is cool=Missing “it”: because it is cool.", "Fix the missing subject and name one special food."],
+      ["ARE", "which is not far from=A “which” clause joins two ideas.;cooler than=A comparison.", "Swap “very good” for a precise word and add a downside."],
+      ["ARO", "really fond of=Stronger and more natural than “like”.;a nuisance=A precise word for a problem.", "Paint a picture the listener can see."],
+      ["AREF", "how lush it is=Precise word for green and full of plants.;Traffic aside=A short, natural way to admit a drawback."]],
+    "Free time": [
+      ["AAR", "It make me relax=Verb agreement: it makes me relax.", "Join the ideas with “because” and give an example."],
+      ["AE", "because they help me relax=A clear reason.", "Use more natural phrases than “usually spend”."],
+      ["AR", "quite into=Informal and natural for “interested in”.;hit and miss=Idiom: sometimes good, sometimes not.", "Add a personal, surprising detail."],
+      ["AR", "got hooked on=Vivid phrase for a new passion.;hopelessly disorganised=Strong, natural collocation."]],
+    "Food": [
+      ["ARO", "My mother cook=Verb agreement: my mother cooks.", "Compare directly: cheaper than eating out."],
+      ["AEO", "mainly because=Signals the main reason.", "Use a less common phrase for “cheaper”."],
+      ["ARO", "On the whole=Softens the opinion.;cost a fortune=Idiom for very expensive.;That said=Introduces a contrast.", "Make it personal with a vivid moment."],
+      ["AR", "Given the choice=A flexible way to state a preference.;slightly chaotic=Precise and lively."]],
+    "A helpful person": [
+      ["ASSSTTTFFF", "She teach=Past story: she taught.;I afraid=Missing verb: I was afraid.", "Keep the past tense and link sentences with “so” and “when”."],
+      ["ASTTTF", "She noticed this and offered=Two past verbs joined smoothly.;without her help I might still be=A conditional.", "Show the feeling with a concrete moment."],
+      ["ASTTTTF", "I dreaded=Stronger than “I was afraid”.;picked up on=Phrasal verb: noticed.;would have been unthinkable=Advanced conditional.", "Let your attitude colour the story and vary the pace."],
+      ["ASTTTTFF", "without making a fuss=Natural idiom.;saw through that=Understood what was hidden.;less the grammar than the patience=Elegant contrast."]],
+    "A useful skill": [
+      ["ASTTTFF", "I will tell about=Say “I’m going to talk about”.;I learn it=Past: I learned it.", "Use the past tense and join the short sentences."],
+      ["ASTF", "At first=Orders the story.;take care of myself=Natural phrase.", "Add a problem you had and use phrasal verbs."],
+      ["ASTTF", "picked it up=Learned without formal lessons.;only trusted with=Precise and natural.;come in handy=Idiom: been useful.", "Add humour or reflection on what it changed in you."],
+      ["ASTTF", "loiter=Precise word: hang around.;you could have built a wall with=Humorous exaggeration.;gave me the nerve=Idiom: gave me courage."]],
+    "A memorable trip": [
+      ["ASTTFF", "I go with my family=Past: I went.;eat many food=Ate a lot of food.", "Use past verbs and say why one moment mattered."],
+      ["ASTF", "which was fun because=Links a detail and a reason.;taken together=Natural phrase with “holiday”.", "Choose one highlight and describe it more fully."],
+      ["ASTTF", "a real sense of excitement=Strong collocation.;rushed off their feet=Idiom: very busy.", "Start with a hook and end on an insight."],
+      ["ASTFF", "springs to mind=Natural way to choose a topic.;On paper=Sets up a contrast with reality."]],
+    "Helping others": [
+      ["ARO", "I think because=Start with the view: I think it is because…", "Develop one reason with an example."],
+      ["ARO", "it depends on=Avoids a too-simple answer.;However=Signals the other side.", "Add an example from society."],
+      ["AEE", "plays a big part=Natural alternative to “is important”.;step in=Phrasal verb: help or intervene.", "Question your own view and hedge it."],
+      ["AEEO", "put it down to=Phrasal verb: explain it by.;I suspect=Careful hedging."]],
+    "Learning skills": [
+      ["ARR", "school should=Plural: schools should.", "Explain one skill in detail."],
+      ["ARE", "without knowing how to save=A compact clause.", "Add a limit or another side."],
+      ["AEO", "the obvious gap=Concise, precise phrase.;feel relevant=Natural collocation.", "Challenge an assumption about school."],
+      ["ARO", "make a case for=Argue in favour of.;provided it didn’t=Sets a condition."]],
+    "Travel": [
+      ["AO", "sometimes tourist make=Plural: tourists sometimes make.", "Give an example for each side."],
+      ["AO", "it usually brings=A careful generalisation.", "State a condition: it helps if…"],
+      ["AEO", "On balance=Gives a weighed judgement.;pushed out=Forced to leave.", "Show that the answer depends on who benefits."],
+      ["AEOF", "who pockets the money=Idiomatic: who gets it.;a lifeline=Something people depend on."]]
+  };
+
+  function annotated(answer, [roles, notes, up], parent) {
+    const phrases = notes.split(";").map(x => x.split("="));
+    answer.split(/(?<=[.?!])\s+/).forEach((sentence, i) => {
+      const [label, colour, job] = ROLES[roles[i]] || ROLES.E;
+      const d = el("details", "", "", parent);
+      d.style.cssText = `border-left:4px solid ${colour};padding:6px 10px;margin:8px 0;`;
+      const top = el("summary", "", "", d);
+      top.style.cursor = "pointer";
+      el("small", label.toUpperCase(), "muted", top).style.display = "block";
+      const hits = phrases.filter(([p]) => sentence.includes(p));
+      let rest = sentence;
+      hits.forEach(([p]) => {
+        const at = rest.indexOf(p);
+        if (at < 0) return;
+        top.append(rest.slice(0, at));
+        el("strong", p, "", top);
+        rest = rest.slice(at + p.length);
+      });
+      top.append(rest);
+      el("p", job, "muted", d);
+      hits.forEach(([p, note]) => el("p", `“${p}”: ${note}`, "", d));
+    });
+    if (up) el("p", `To move up a band: ${up}`, "", parent).style.fontWeight = "700";
+  }
+
   const TIPS = ["Did I answer the question?", "Did I keep going without long pauses?", "Did I use a reason and an example?", "Did I check my tenses?"];
   let stream = null, recorder = null, url = null, tick = null, visit = 0;
 
@@ -245,10 +328,11 @@
     const samples = samplesFor(part, i);
     {
       el("h3", "Sample answers", "", stage);
+      el("p", "Colour and label show each sentence’s job. Tap a sentence to see why. Bold words are worth copying, or fixing at band 5.", "muted", stage);
       samples.forEach(([answer, note], n) => {
         const d = el("details", "", "", stage);
         el("summary", `Band ${n + 5} style`, "", d);
-        el("p", answer, "", d);
+        annotated(answer, ANN[title][n], d);
         el("p", note, "muted", d);
       });
     }
