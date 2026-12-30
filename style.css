@@ -225,7 +225,6 @@ p { margin: 0 0 12px; }
 .game-list li[data-lane="functional"] { --tile-accent: #e08e36; }
 .game-list li[data-lane="vault"] { --tile-accent: #e05263; }
 .game-list li[data-lane="speaking"] { --tile-accent: #d6568f; }
-#speakingList button { justify-content: flex-start; }
 
 .game-list strong { display: block; font-size: 0.98rem; font-weight: 800; color: var(--ink); }
 .game-list span { color: var(--soft); font-size: 0.8rem; line-height: 1.35; }

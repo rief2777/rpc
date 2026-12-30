@@ -146,24 +146,6 @@
   $("backHome")?.addEventListener("click", forget);
   window.addEventListener("pagehide", forget);
 
-  // A "Speaking" heading with its own tiles, above the games.
-  const heading = document.createElement("h2");
-  heading.textContent = "Speaking";
-  heading.style.fontSize = "1.05rem";
-  const list = document.createElement("ul");
-  list.className = "game-list";
-  list.id = "speakingList";
-  list.style.cssText = "grid-template-columns:1fr 1fr;margin-bottom:18px;";
-  $("gameList")?.before(heading, list);
-  const item = el("li", "", "", list);
-  item.dataset.lane = "speaking";
-  const entry = el("button", "", "", item);
-  entry.type = "button";
-  entry.id = "coachBtn";
-  const pill = el("small", "", "lane-pill", entry);
-  el("span", "", "lane-dot", pill);
-  pill.append("Speaking");
-  el("strong", "Speaking Coach", "", entry);
-  el("span", "Practise introducing yourself", "", entry);
-  entry.onclick = intro;
+  (window.SPEAKING_TILES ||= []).push({ id: "coachBtn", title: "Speaking Coach", desc: "Practise introducing yourself", open: intro });
+  renderHomeList();
 })();

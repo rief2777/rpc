@@ -570,6 +570,21 @@ function renderHomeList() {
   const list = $("gameList");
   if (!list) return;
   list.innerHTML = "";
+  // Speaking tiles come first. Their scripts add them to this list.
+  (window.SPEAKING_TILES || []).forEach(({ id, title, desc, open }) => {
+    const li = el("li", "", "", list);
+    li.dataset.lane = "speaking";
+    const b = el("button", "", "", li);
+    b.type = "button";
+    b.id = id;
+    const top = el("div", "", "", b);
+    const pill = el("small", "", "lane-pill", top);
+    el("span", "", "lane-dot", pill);
+    pill.append("Speaking");
+    el("strong", title, "", top);
+    el("span", desc, "", top);
+    b.onclick = open;
+  });
   const vaultItems = getVaultItems();
 
   if (vaultItems.length) {

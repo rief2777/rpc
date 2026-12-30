@@ -108,9 +108,59 @@
     return b;
   };
 
+  // Plain-language summary of the public band descriptors (ielts.org).
+  const GUIDE = [
+    ["Fluency and coherence", "Can you keep going and stay organised?",
+      ["Keeps going by repeating, correcting or slowing down; leans on the same linkers.", "Speaks at length, but sometimes loses the thread.", "Speaks at length easily; some pauses to find language.", "Fluent; pauses are mostly to think about ideas."]],
+    ["Vocabulary", "How flexible and precise are your words?",
+      ["Enough for the topic, but little flexibility.", "Can discuss at length; meaning is clear despite some wrong choices.", "Flexible, with some less common and idiomatic words.", "Wide and precise; idiom used well, with rare slips."]],
+    ["Grammar", "How varied and accurate are your sentences?",
+      ["Simple sentences mostly right; few complex ones, often wrong.", "Mixes simple and complex; errors rarely block meaning.", "Uses complex forms flexibly; many error-free sentences.", "Wide range; most sentences are error-free."]],
+    ["Pronunciation", "Judge this from your recording, not from text.",
+      ["Some control, but listeners have to work at times.", "Generally understood; control is uneven.", "Better than 6, with some strengths of 8.", "Easy to understand; stress and intonation used well."]]
+  ];
+
+  function guide() {
+    const stage = open("How to tell the bands apart");
+    el("p", "Compare one criterion at a time. Real scores combine all four.", "muted", stage);
+    GUIDE.forEach(([name, question, levels]) => {
+      el("h3", name, "", stage);
+      el("p", question, "muted", stage);
+      levels.forEach((text, n) => {
+        const p = el("p", "", "", stage);
+        el("strong", `Band ${n + 5}: `, "", p);
+        p.append(text);
+      });
+    });
+    wide("Try: guess the band", guess, stage, "primary");
+    wide("← All IELTS topics", menu, stage);
+  }
+
+  function guess() {
+    const stage = open("Guess the band");
+    const part = PARTS[Math.floor(Math.random() * PARTS.length)];
+    const i = Math.floor(Math.random() * part.topics.length);
+    const n = Math.floor(Math.random() * 4);
+    const [title, prompt] = part.topics[i];
+    const [answer, note] = samplesFor(part, i)[n];
+    el("p", prompt, "muted", stage);
+    el("p", answer, "big", stage);
+    const feedback = document.createElement("p");
+    feedback.setAttribute("role", "status");
+    const buttons = [5, 6, 7, 8].map(band => wide(`Band ${band}`, () => {
+      buttons.forEach(b => { b.disabled = true; });
+      feedback.textContent = `${band === n + 5 ? "Yes." : "Not quite."} This is the band ${n + 5} style sample. ${note}`;
+      wide("Another answer", guess, stage, "primary");
+      wide("← Band guide", guide, stage);
+    }, stage));
+    stage.append(feedback);
+  }
+
   function menu() {
     const stage = open("IELTS Speaking practice");
     el("p", "Original practice questions. Sample answers are illustrations, not examiner-scored.", "muted", stage);
+    wide("How to tell the bands apart", guide, stage, "primary");
+    wide("Guess the band", guess, stage);
     PARTS.forEach(part => {
       el("h3", part.name, "", stage);
       el("p", part.time, "muted", stage);
@@ -129,6 +179,8 @@
       if (left <= 0) { clearInterval(tick); done?.(); }
     }, 1000);
   }
+
+  const samplesFor = (part, i) => i === 0 ? part.samples : MORE[part.topics[i][0]].map((a, n) => [a, NOTES[part.name.slice(0, 6)][n]]);
 
   function task(part, i) {
     const [title, prompt] = part.topics[i];
@@ -190,7 +242,7 @@
       label.append(box, " " + tip);
     });
 
-    const samples = i === 0 ? part.samples : MORE[title].map((a, n) => [a, NOTES[part.name.slice(0, 6)][n]]);
+    const samples = samplesFor(part, i);
     {
       el("h3", "Sample answers", "", stage);
       samples.forEach(([answer, note], n) => {
@@ -204,21 +256,8 @@
   }
 
   $("backHome")?.addEventListener("click", stop);
-  $("coachBtn")?.addEventListener("click", stop);
   window.addEventListener("pagehide", stop);
 
-  const list = $("speakingList");
-  if (list) {
-    const item = el("li", "", "", list);
-    item.dataset.lane = "speaking";
-    const entry = el("button", "", "", item);
-    entry.type = "button";
-    entry.id = "ieltsBtn";
-    const pill = el("small", "", "lane-pill", entry);
-    el("span", "", "lane-dot", pill);
-    pill.append("Speaking");
-    el("strong", "IELTS Speaking", "", entry);
-    el("span", "Prompts, structure and sample answers", "", entry);
-    entry.onclick = menu;
-  }
+  (window.SPEAKING_TILES ||= []).push({ id: "ieltsBtn", title: "IELTS Speaking", desc: "Prompts, structure and sample answers", open: menu });
+  renderHomeList();
 })();
