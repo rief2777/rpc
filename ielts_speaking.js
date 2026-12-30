@@ -207,11 +207,15 @@
   $("coachBtn")?.addEventListener("click", stop);
   window.addEventListener("pagehide", stop);
 
-  const entry = document.createElement("button");
-  entry.type = "button";
-  entry.className = "quick-play";
-  entry.id = "ieltsBtn";
-  entry.innerHTML = `<div>IELTS Speaking<small>Prompts, structure and sample answers</small></div><span aria-hidden="true">→</span>`;
-  entry.onclick = menu;
-  ($("coachBtn") || $("quickPlayBtn"))?.after(entry);
+  const list = $("speakingList");
+  if (list) {
+    const item = el("li", "", "", list);
+    item.dataset.lane = "functional";
+    const entry = el("button", "", "", item);
+    entry.type = "button";
+    entry.id = "ieltsBtn";
+    el("strong", "IELTS Speaking", "", entry);
+    el("span", "Prompts, structure and sample answers", "", entry);
+    entry.onclick = menu;
+  }
 })();
