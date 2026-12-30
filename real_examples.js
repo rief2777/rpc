@@ -3,7 +3,7 @@ window.REAL_EXAMPLES = {
  "TG-01": [
   "{p:The Komodo dragon} {v:digs} {p:holes} {c:for protection} {c:with its powerful legs and claws}.",
   "Simple English Wikipedia, “Komodo dragon”",
-  "https://simple.wikipedia.com/wiki/Komodo_dragon"
+  "https://simple.wikipedia.org/wiki/Komodo_dragon"
  ],
  "GF-01": [
   "{p:Komodo National Park} {v:was founded} {c:in 1980} {c:to aid protection efforts}.",

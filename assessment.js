@@ -73,13 +73,13 @@ function estimateBadge(e) {
   if (!e) return "Not tested yet";
   if (!e.enough) return `Gathering data (${e.count} answer${e.count === 1 ? "" : "s"})`;
   if (e.limited || e.confidence === "low") return `Early estimate: ${e.band} (provisional)`;
-  if (e.confidence === "moderate") return `Estimate: ${e.band}`;
-  return `Estimated: ${e.band}`;
+  if (e.confidence === "moderate") return `Estimate: ${e.band} (moderate confidence)`;
+  return `Estimate: ${e.band} (high confidence)`;
 }
 
 function estimateCaption(e) {
   if (!e || !e.enough) return "";
-  if (e.limited) return `Based on ${e.count} recent answers · sample covers easier items only`;
+  if (e.limited) return `Based on ${e.count} recent answers · try more new questions`;
   if (e.confidence === "low") return `Based on ${e.count} recent answers · provisional`;
   return `Based on ${e.count} recent answers`;
 }
