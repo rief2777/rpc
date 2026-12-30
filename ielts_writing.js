@@ -172,6 +172,6 @@
   }
 
   $("backHome")?.addEventListener("click", stop);
-  (window.SPEAKING_TILES ||= []).push({ id: "writingBtn", lane: "writing", label: "Writing", title: "IELTS Writing", desc: "Task 1 and 2 with band samples", open: menu });
+  (window.SPEAKING_TILES ||= []).push({ id: "writingBtn", lane: "discourse", label: "Writing", title: "IELTS Writing", desc: "Task 1 and 2 with band samples", open: menu });
   renderHomeList();
 })();
