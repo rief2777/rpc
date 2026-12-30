@@ -210,10 +210,13 @@
   const list = $("speakingList");
   if (list) {
     const item = el("li", "", "", list);
-    item.dataset.lane = "functional";
+    item.dataset.lane = "speaking";
     const entry = el("button", "", "", item);
     entry.type = "button";
     entry.id = "ieltsBtn";
+    const pill = el("small", "", "lane-pill", entry);
+    el("span", "", "lane-dot", pill);
+    pill.append("Speaking");
     el("strong", "IELTS Speaking", "", entry);
     el("span", "Prompts, structure and sample answers", "", entry);
     entry.onclick = menu;

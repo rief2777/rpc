@@ -156,10 +156,13 @@
   list.style.cssText = "grid-template-columns:1fr 1fr;margin-bottom:18px;";
   $("gameList")?.before(heading, list);
   const item = el("li", "", "", list);
-  item.dataset.lane = "discourse";
+  item.dataset.lane = "speaking";
   const entry = el("button", "", "", item);
   entry.type = "button";
   entry.id = "coachBtn";
+  const pill = el("small", "", "lane-pill", entry);
+  el("span", "", "lane-dot", pill);
+  pill.append("Speaking");
   el("strong", "Speaking Coach", "", entry);
   el("span", "Practise introducing yourself", "", entry);
   entry.onclick = intro;
