@@ -234,3 +234,58 @@ window.LESSON_PRACTICE = {
   ["Kucingnya lucu.", "Its cat is cute.", "The cat is cute.", "Cat is cute."]
  ]
 };
+"ARG-01": [
+ ["Which is a testable claim?", "Online classes may reduce peer interaction.", "Online classes are bad.", "I don't like online classes."],
+ ["What links evidence to a claim?", "A warrant.", "A comma.", "A footnote."],
+ ["Which sentence hedges appropriately?", "This suggests some students may struggle.", "This proves all students fail.", "This is bad."]
+],
+"ARG-02": [
+ ["The policy failed after criticism. ___ prompted a revision.", "That criticism", "The policy", "It"],
+ ["Spaced reviews aid recall. ___ catch forgetting before the curve flattens.", "Such intervals", "Cafés", "Flashcards"],
+ ["The report was late. ___ delayed the audit.", "The delay", "The report", "It"]
+],
+"ARG-03": [
+ ["A new study on sleep was published in Nature yesterday.", "Yesterday, Nature published a new study on sleep.", "A new study on sleep was published in Nature yesterday.", "Nature yesterday published a new study on sleep."],
+ ["The team announced the results in a press conference.", "In a press conference, the team announced the results.", "The team announced the results in a press conference.", "The results were announced."],
+ ["A man wearing a red hat walked into the room.", "Into the room walked a man wearing a red hat.", "A man wearing a red hat walked into the room.", "Into the room a man in a red hat walked."]
+],
+"ARG-04": [
+ ["Prices rose and this worried people.", "The rise in prices caused concern.", "Prices rose and this worried people.", "Prices rose, worried people."],
+ ["The company decided to expand.", "The company's decision to expand...", "The company decided to expand.", "The company's decide to expand..."],
+ ["The population grew quickly.", "The rapid population growth...", "The population grew quickly.", "The population quick growth..."]
+],
+"ARG-05": [
+ ["This proves that all teenagers sleep badly.", "This suggests that some teenagers may sleep poorly.", "This proves that all teenagers sleep badly.", "This is bad."],
+ ["The results show a clear trend.", "The results suggest a possible trend.", "The results show a clear trend.", "The results prove everything."],
+ ["The drug works.", "The drug may help some patients.", "The drug works.", "The drug is a miracle."]
+],
+"ARG-06": [
+ ["Although remote work is convenient, ___", "it can feel isolating.", "but it is isolating.", "however isolating."],
+ ["___ it was late, we kept talking.", "Although", "But", "Despite"],
+ ["Remote work has benefits. ___, it can reduce mentoring.", "However", "Therefore", "For example"]
+],
+"SPD-01": [
+ ["What should you read first?", "Title and first/last sentences.", "Every word in order.", "Only the footnotes."],
+ ["What is pre-viewing for?", "Getting the gist before detail.", "Memorizing every word.", "Counting words."],
+ ["Which is the best first move?", "Skim structure.", "Read aloud.", "Translate each word."]
+],
+"SPD-02": [
+ ["Which is a good chunk?", "The rapid expansion | of urban campuses", "The | rapid | expansion | of | urban | campuses", "The rapid expansion of urban campuses has caused severe shortages."],
+ ["What does chunking reduce?", "Word-by-word fixation.", "Comprehension.", "Vocabulary."],
+ ["How wide should a chunk be?", "3–5 words.", "1 word.", "Whole paragraph."]
+],
+"SPD-03": [
+ ["What does 'however' signal?", "A reversal.", "An example.", "A definition."],
+ ["What does 'therefore' signal?", "A consequence.", "A contrast.", "A quotation."],
+ ["What does 'for example' signal?", "An illustration.", "A reversal.", "A conclusion."]
+],
+"SPD-04": [
+ ["Where does the main point often land?", "At the end of a paragraph.", "In the first word.", "In the title only."],
+ ["What is end-focus?", "Putting New information last.", "Putting Given information last.", "Using short words."],
+ ["Where is the topic sentence often?", "At the start of a paragraph.", "At the end only.", "Never in academic text."]
+],
+"SPD-05": [
+ ["Which words carry meaning?", "Content words.", "Articles.", "Prepositions."],
+ ["Which function word should you not skip?", "Not.", "The.", "Of."],
+ ["What is function-word skipping for?", "Reading faster without losing meaning.", "Ignoring grammar.", "Skipping whole sentences."]
+]
