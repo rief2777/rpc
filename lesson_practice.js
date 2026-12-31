@@ -232,8 +232,7 @@ window.LESSON_PRACTICE = {
   ["Rumahnya mahal.", "Her house is expensive.", "The house is expensive.", "House expensive."],
   ["Tasnya baru.", "His bag is new.", "The bag is new.", "Bag is new."],
   ["Kucingnya lucu.", "Its cat is cute.", "The cat is cute.", "Cat is cute."]
- ]
-};
+ ],
 "ARG-01": [
  ["Which is a testable claim?", "Online classes may reduce peer interaction.", "Online classes are bad.", "I don't like online classes."],
  ["What links evidence to a claim?", "A warrant.", "A comma.", "A footnote."],
@@ -289,3 +288,4 @@ window.LESSON_PRACTICE = {
  ["Which function word should you not skip?", "Not.", "The.", "Of."],
  ["What is function-word skipping for?", "Reading faster without losing meaning.", "Ignoring grammar.", "Skipping whole sentences."]
 ]
+};
