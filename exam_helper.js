@@ -38,16 +38,15 @@
   }
   const big = (label, fn, parent) => { btn(label, fn, "", parent).style.cssText = wide; };
 
-  function menu() {
-    const view = open("Exam Helper");
-    el("h2", "Which test are you preparing for?", "", view);
-    EXAMS.forEach(x => big(x.name, () => exam(x), view));
-    el("p", "Not sure? Ask the school or office which test and score they accept.", "muted", view);
-  }
-
   function exam(x) {
     const view = open(x.name);
     el("p", `Score: ${x.score}`, "muted", view);
+    // IELTS keeps its speaking and writing practice on the same page.
+    if (x.id === "ieltsExamBtn") {
+      [["ieltsBtn", "Speaking practice"], ["writingBtn", "Writing practice"]].forEach(([id, label]) => {
+        if ($(id)) big(label, () => $(id).click(), view);
+      });
+    }
     x.sections.forEach(([name, format, how, task]) => {
       const box = el("details", "", "", view);
       box.style.cssText = "margin:8px 0;";
@@ -61,9 +60,15 @@
     el("p", "Practice tips only, not official material. Formats change, so check before you book.", "muted", view);
     const link = el("a", "Official test page", "", view);
     link.href = x.url; link.target = "_blank"; link.rel = "noopener";
-    big("All tests", menu, view);
+    big("← Home", showHome, view);
   }
 
-  (window.SPEAKING_TILES ||= []).push({ id: "examBtn", lane: "discourse", label: "Exams", title: "Exam Helper", desc: "IELTS, TOEFL ITP and iBT, PTE", open: menu });
+  [["ieltsExamBtn", "IELTS", "Format, tips, speaking and writing practice"],
+   ["itpBtn", "TOEFL ITP", "Listening, structure and reading"],
+   ["ibtBtn", "TOEFL iBT", "All four skills"],
+   ["pteBtn", "PTE Academic", "All four skills"]].forEach(([id, title, desc], i) => {
+    EXAMS[i].id = id;
+    (window.SPEAKING_TILES ||= []).push({ id, lane: "discourse", label: "Exam", title, desc, open: () => exam(EXAMS[i]) });
+  });
   renderHomeList();
 })();

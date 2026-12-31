@@ -108,6 +108,11 @@
     ask();
   }
 
-  (window.SPEAKING_TILES ||= []).push({ id: "gauntletBtn", lane: "grammar", label: "Long play", title: "Gauntlet", desc: "Long play: 5 stages, shared lives", open: intro });
-  renderHomeList();
+  const entry = document.createElement("button");
+  entry.type = "button";
+  entry.className = "quick-play";
+  entry.id = "gauntletBtn";
+  entry.innerHTML = `<div>Gauntlet<small>Long play: 5 stages, shared lives</small></div><span aria-hidden="true">→</span>`;
+  entry.onclick = intro;
+  $("quickPlayBtn")?.after(entry);
 })();
