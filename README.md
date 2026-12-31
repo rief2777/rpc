@@ -1,70 +1,59 @@
 # Riefcourse Proficiency Corner
 
-A free, mobile-first English practice app built for phones and laptops. No installs, no build steps, no paywalls.
+A free, mobile-first English practice site. No installs, no accounts, no build step.
 
-Live site: [rief2777.github.io/rpc](https://rief2777.github.io/rpc/)
+**Live site:** [rief2777.github.io/rpc](https://rief2777.github.io/rpc/)
 
----
+## What’s inside
 
-## What It Is
-
-An interactive English study hub covering vocabulary, grammar, reading, writing, and everyday situations. It adapts to the learner's estimated level, caps sessions so practice stays focused, and gives short rule-based explanations whenever a question is missed.
-
----
-
-## Game Modes
-
-| Mode | Focus |
+| Area | Features |
 |---|---|
-| **Word Twins** | Formal vocabulary ↔ everyday phrasal verbs |
-| **Sentence Rescue** | Linking ideas, connectors, sentence flow |
-| **Grammar Drill** | Agreement, tense, punctuation, modifiers, error spotting |
-| **Paragraph Desk** | Paragraph structure and removing off-topic lines |
-| **Evidence Hunter** | Short reading comprehension + finding the proof line |
-| **Writing Studio** | Fixing weak sentences and drafting short paragraphs |
-| **Survival Trip** | Real-world travel and service English |
-| **Form Lab** | Word forms — nouns, verbs, adjectives, participles |
-| **Tense Lab** | The 12 core English tenses |
-| **Bomb Party** | Speed spelling/typing — find any valid word containing a letter combo before time runs out |
+| **Play** | Quick Play, Gauntlet, Word Twins, Sentence Rescue, Grammar Drill, Survival Trip, Form Lab, Tense Lab, Paragraph Desk, Evidence Hunter, Word Builder, Writing Studio, Bomb Party |
+| **Learn** | Lesson Library with grammar, tense guides, common Indonesian learner mistakes and SFL colour coding; a Vault for missed questions |
+| **Speak** | Speaking Coach (five everyday scenes) and Pronunciation Coach |
+| **Exams** | IELTS, TOEFL ITP, TOEFL iBT and PTE Academic helpers and practice; Mini Reading Mock |
 
----
+Sample answers and CEFR level tags are study aids. They are not official scores and have not been validated with learner data.
 
-## Core Features
+## Privacy
 
-- **Adaptive difficulty** — adjusts to how the learner performs in real time.
-- **CEFR level filter** — practice across All levels, A1–A2, B1–B2, or C1–C2.
-- **Short sessions** — capped runs so practice stays digestible.
-- **Quick Play** — a mixed adaptive warm-up across skills.
-- **Micro-lessons** — post-mistake explanations with a rule, a trap, and a fix.
-- **Learning Passport** — XP, streaks, badges, and a personal weak-spot vault.
-- **Modes** — Standard, Time Attack (per-question clock), Type It (free typing).
-- **Bomb Party** — letter-combo word challenge with ticking countdown and explosion SFX.
-- **Themes & sound** — light/dark mode, River Thames backdrop, optional music, and procedural sound effects.
-- **Offline-friendly** — runs purely in the browser with no backend.
+- Progress is saved in the learner’s browser. There is no Riefcourse server.
+- The coaches do not save or upload recordings.
+- The mock test and “Report a mistake” send nothing automatically. The learner chooses whether to send the message.
 
----
+## Run it locally
 
-## How It Works (High Level)
+```
+python -m http.server
+```
 
-- The app is a static site: plain HTML, CSS, and JavaScript.
-- Questions are organised by game mode and tagged by CEFR level.
-- A single engine handles adaptive question selection, scoring, hearts, timers, vault tracking, and XP.
-- Adding new content means dropping in a new question data file; the engine picks it up automatically.
-- Progress is stored locally in the browser — nothing is sent to a server.
+Then open `http://localhost:8000`.
 
----
+## Health check
+
+GitHub Actions runs `health_check.py` on each push. It looks for broken scripts, missing files and pages that fail to open, and checks basic question data. It does not check whether the English is correct.
+
+To run it yourself (needs Python and Node):
+
+```
+pip install playwright
+playwright install chromium
+python health_check.py
+```
+
+## Mock tests
+
+`mock-reading.html` holds questions and choices only. **Never commit the marking sheet or an answer key.**
 
 ## Credits
 
+- Icons: [Solar](https://icon-sets.iconify.design/solar/) by 480 Design, CC BY 4.0
+- Everyday word list: SCOWL, see `common_words_LICENSE.txt`
+- Bomb Party word list: [dwyl/english-words](https://github.com/dwyl/english-words)
+- Real-life example sentences: linked and credited inside each lesson
+- Font: [Literata](https://fonts.google.com/specimen/Literata)
 - Background photo: [Andras Stefuca on Pexels](https://www.pexels.com/photo/river-thames-winding-through-london-18351701/)
-- Font: [Literata](https://fonts.google.com/specimen/Literata) (Google Fonts)
-- Word list (Bomb Party): [dwyl/english-words](https://github.com/dwyl/english-words)
-- Original punctuation, modifier, and sentence-sense drills
 
----
+## Licence
 
-## License
-
-Personal / educational project.
-
-Icons: Solar by 480 Design, licensed under CC BY 4.0.
+Personal and educational project. Third-party material keeps its own licence.
