@@ -195,12 +195,6 @@
     btn(`Back to ${shelfOf(l).name}`, () => shelfView(shelfOf(l)), "", row);
   }
 
-  // Home screen entry, under Quick Play.
-  const entry = document.createElement("button");
-  entry.type = "button";
-  entry.className = "quick-play";
-  entry.id = "lessonsBtn";
-  entry.innerHTML = `<div>Lesson Library<small>Learn a rule, then check yourself</small></div><span aria-hidden="true">→</span>`;
-  entry.onclick = library;
-  $("quickPlayBtn")?.after(entry);
+  (window.SPEAKING_TILES ||= []).push({ id: "lessonsBtn", lane: "grammar", label: "Lessons", title: "Lesson Library", desc: "Learn a rule, then check yourself", open: library });
+  renderHomeList();
 })();

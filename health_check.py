@@ -30,13 +30,13 @@ with sync_playwright() as p:
     page.on("response", lambda r: r.status >= 400 and problems.append(f"{where}: cannot load {r.url.split('/')[-1]}"))
     try:
         page.goto(url)
-        page.wait_for_selector("#gameList li", timeout=15000)
+        page.wait_for_selector("#gameList li", state="attached", timeout=15000)
         games = page.locator("#gameList li").count()
         for i in range(games):
             page.goto(url)
             button = page.locator("#gameList li button").nth(i)
-            where = button.inner_text().split("\n")[0:2][-1]
-            button.click()
+            where = button.text_content().strip()[:40]
+            button.evaluate("b => b.click()")  # works on any home tab
             try:
                 page.wait_for_selector("#stage button", timeout=30000)
             except Exception:
@@ -63,11 +63,11 @@ with sync_playwright() as p:
         page.goto(url)
         codes = page.evaluate("Object.values(window.LESSON_BANK || {}).map(l => [l.title, !!(l.rule && l.example && l.example.fix && l.example.trap)])")
         problems.extend(f"lesson '{title}' is missing a rule or example" for title, ok in codes if not ok)
-        page.click("#lessonsBtn")
+        page.eval_on_selector("#lessonsBtn", "b => b.click()")
         page.fill("#stage input", "a")
         for i in range(page.locator("#stage input + div button").count()):
             page.goto(url)
-            page.click("#lessonsBtn")
+            page.eval_on_selector("#lessonsBtn", "b => b.click()")
             page.fill("#stage input", "a")
             item = page.locator("#stage input + div button").nth(i)
             where = "lesson " + item.inner_text()
