@@ -39,7 +39,7 @@ with sync_playwright() as p:
             button.evaluate("b => b.click()")  # works on any home tab
             try:
                 page.wait_for_timeout(500)  # some tiles open a separate page
-                page.wait_for_selector("#stage button, body > #app button", timeout=30000)
+                page.wait_for_selector("#stage button, #app button", timeout=30000)
             except Exception:
                 problems.append(f"{where}: opened but showed nothing to tap")
 
