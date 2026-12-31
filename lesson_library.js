@@ -4,6 +4,9 @@
   let done = new Set();
   try { done = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) {}
 
+  // Migrate legacy ID-01..ID-14 completion flags to INA-01..INA-14.
+  done = new Set([...done].map(c => (/^ID-\d+$/.test(c) ? "INA-" + c.slice(3) : c)));
+
   // Basics first, then intermediate, then the rest.
   const rank = l =>
     l.area === "Common Indonesian Mistakes" ? -1 :
@@ -21,7 +24,9 @@
     "Modifiers": ["grammar-drill", "Grammar Drill"],
     "SFL · Ideational": ["grammar-drill", "Grammar Drill"],
     "SFL · Interpersonal": ["survival-trip", "Survival Trip"],
-    "SFL · Textual": ["writing-studio", "Writing Studio"]
+    "SFL · Textual": ["writing-studio", "Writing Studio"],
+    "Argument & Coherence": ["writing-studio", "Writing Studio"],
+    "Speed Reading": ["speed-lab", "Speed Lab"]
   };
 
   const clean = s => String(s).replace(/^[✗✓]\s*/, "");
@@ -53,6 +58,8 @@
     { svg: "clock", name: "Tenses", areas: ["Tenses"] },
     { svg: "pencil", name: "Punctuation", areas: ["Punctuation", "Sentence Boundaries"] },
     { svg: "compass", name: "Meaning and style (SFL)", areas: ["SFL · Ideational", "SFL · Interpersonal", "SFL · Textual", "Functional Grammar"] },
+    { svg: "compass", name: "Argument & coherence", areas: ["Argument & Coherence"] },
+    { svg: "clock", name: "Speed reading", areas: ["Speed Reading"] },
     { svg: "pencil", name: "Formulas", areas: ["Formulas"] },
     { svg: "puzzle", name: "More grammar", areas: [] }
   ];
