@@ -37,8 +37,5 @@
 
   // The list is rebuilt when players return home, so sort it again each time.
   new MutationObserver(show).observe(list, { childList: true });
-  // Daily extras sit below the activities.
-  const footer = document.querySelector("#homeView footer");
-  ["passportCard", "wotdCard"].forEach(id => { if ($(id) && footer) footer.before($(id)); });
   show();
 })();
