@@ -31,6 +31,8 @@
     { svg: "basics", name: "Basics", areas: ["Basics"] },
     { svg: "intermediate", name: "Intermediate", areas: ["Intermediate"] },
     { svg: "advanced", name: "Advanced", areas: ["Advanced"] },
+    { svg: "puzzle", name: "Collocations", areas: ["Collocations"] },
+    { svg: "puzzle", name: "Phrasal verbs", areas: ["Phrasal Verbs"] },
     { svg: "clock", name: "Tenses", areas: ["Tenses"] },
     { svg: "pencil", name: "Punctuation", areas: ["Punctuation", "Sentence Boundaries"] },
     { svg: "compass", name: "Meaning and style (SFL)", areas: ["SFL · Ideational", "SFL · Interpersonal", "SFL · Textual", "Functional Grammar"] },

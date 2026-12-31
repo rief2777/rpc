@@ -25,13 +25,13 @@ window.LESSON_BANK = {
     rule: "Use had been + -ing to show duration leading up to a past moment.",
     mistakeCue: "You used Simple Past when the sentence highlights how long something had continued.",
     payAttentionTo: ["Trigger: for + duration + past checkpoint.", "Focus is duration, not completion.", "Contrast with Past Perfect when the action finished."],
-    example: { trap: "✗ She was tired because she studied all night.", fix: "✓ She was tired because she had been studying all night.", why: "The studying continued up to the point she became tired." }
+    example: { trap: "✗ She was tired because she has been studying all night.", fix: "✓ She was tired because she had been studying all night.", why: "The studying led up to a past moment, so use had been, not has been." }
   },
   "T-05": {
     code: "T-05", area: "Tenses", title: "Progressive vs. Stative Verbs",
     rule: "Do not use -ing with stative verbs (know, belong, need, seem, understand) in their state meaning.",
     mistakeCue: "You treated a mental state or possession as an action in progress.",
-    payAttentionTo: ["Stative: know, believe, own, belong, need, seem, prefer.", "Some verbs shift meaning: think = opinion (stative) vs. consider (active).", "If you can replace with is/are, it's stative."],
+    payAttentionTo: ["Stative: know, believe, own, belong, need, seem, prefer.", "Some verbs shift meaning: think = opinion (stative) vs. consider (active)."],
     example: { trap: "✗ I am knowing the answer.", fix: "✓ I know the answer.", why: "Knowing is a state, not an action." }
   },
   "T-06": {
@@ -74,7 +74,7 @@ window.LESSON_BANK = {
     rule: "Use an adjective—not an adverb—after linking verbs (sound, feel, smell, taste, seem, be).",
     mistakeCue: "You added -ly because the verb looked like an action.",
     payAttentionTo: ["If you can replace the verb with 'is', use an adjective.", "Adverbs describe how an action happens (speak clearly).", "Linking verbs: be, seem, feel, look, sound, smell, taste."],
-    example: { trap: "✗ The plan sounds differently now.", fix: "✓ The plan sounds fair.", why: "Sound is a linking verb here → adjective." }
+    example: { trap: "✗ The plan sounds differently now.", fix: "✓ The plan sounds different now.", why: "Sound is a linking verb here → adjective." }
   },
   "F-02": {
     code: "F-02", area: "Word Forms", title: "Word-Family Slot Clues",
@@ -84,7 +84,7 @@ window.LESSON_BANK = {
     example: { trap: "✗ Lack of consistent slows down revision.", fix: "✓ Lack of consistency slows down revision.", why: "After 'of' → noun slot → consistency." }
   },
   "M-01": {
-    code: "M-01", area: "Modals & Mood", title: "Mandative Subjunctive",
+    code: "M-01", area: "Modals & Mood", title: "Mandative Subjunctive", context: "The tutor is telling him to come early. It is a demand, not a fact.",
     rule: "Use the base verb after formal demand/recommendation clauses (essential that, recommend that, demand that).",
     mistakeCue: "You added -s in third person singular or used was/is inside the demand clause.",
     payAttentionTo: ["Trigger verbs: insist, demand, recommend, suggest, require.", "Trigger adjectives: essential, vital, necessary, important.", "Verb stays base form regardless of subject."],
@@ -109,7 +109,7 @@ window.LESSON_BANK = {
     rule: "Align the if-clause and the result clause to the correct timeline: past fact = had + V3; present state = were/had; consequence now = would + V1; consequence then = would have + V3.",
     mistakeCue: "You mismatched the time reference between the condition and the result.",
     payAttentionTo: ["Past condition + present result: If I had studied, I would know.", "Present condition + past result: If I were taller, I could have reached it.", "Never put 'would' inside the if-clause."],
-    example: { trap: "✗ If I would know, I would tell you.", fix: "✓ If I knew, I would tell you.", why: "No 'would' in the if-clause." }
+    example: { trap: "✗ If I had slept well, I would have felt fine now.", fix: "✓ If I had slept well, I would feel fine now.", why: "Past cause, present result: would + V1 with now." }
   },
   "P-01": {
     code: "P-01", area: "Sentence Structure", title: "Parallelism in Lists & Pairs",
@@ -127,7 +127,7 @@ window.LESSON_BANK = {
   },
   "P-03": {
     code: "P-03", area: "Punctuation", title: "Semicolons vs. Commas in Lists",
-    rule: "Use commas for simple lists. Use semicolons only when list items themselves contain commas, or before conjunctive adverbs joining independent clauses.",
+    rule: "Use commas for simple lists. Use semicolons when list items themselves contain commas, or to join two closely related sentences (with or without a word like however).",
     mistakeCue: "You put a semicolon in a plain list, or used a comma where a semicolon was needed before however / therefore.",
     payAttentionTo: ["Simple list: eggs, flour, milk, and sugar — commas only.", "Complex list: Monday, May 5; Tuesday, May 6; and Wednesday, May 7 — semicolons.", "Semicolon + adverb + comma: It was cold; therefore, we stayed inside."],
     example: { trap: "✗ The recipe calls for eggs, flour, milk; and sugar.", fix: "✓ The recipe calls for eggs, flour, milk, and sugar.", why: "A simple list needs only commas." }
@@ -235,14 +235,14 @@ window.LESSON_BANK = {
     rule: "Place negation on the clause or modal that carries the scope; invert polarity cleanly in tags and short answers.",
     mistakeCue: "You stacked double negatives or misread Do you mind...? in short answers.",
     payAttentionTo: ["With think/believe/expect, negate the matrix verb: I don't think it will rain.", "Negative openers (hardly, rarely) take positive tags.", "Do you mind...? → No = it's fine."],
-    example: { trap: "✗ I think it won't not work.", fix: "✓ I don't think the patch will hold.", why: "Negate the matrix verb, not the complement." }
+    example: { trap: "✗ I think it won't not work.", fix: "✓ I don't think it will work.", why: "Negate the matrix verb, not the complement." }
   },
   "SFL-TX-03": {
     code: "SFL-TX-03", area: "SFL · Textual", title: "Substitution, Ellipsis & Lexical Chains",
     rule: "Use one/ones, do so, or clean ellipsis to avoid repetition—only when the omitted element is unambiguously recoverable.",
     mistakeCue: "You dropped the head noun or verb auxiliary when two different antecedents were active.",
     payAttentionTo: ["Use so/not after hope/suppose/think.", "Keep lexical chains consistent across sentences.", "Check that one/ones points to a clear antecedent."],
-    example: { trap: "✗ I ordered the blue mug and the green, and they said no.", fix: "✓ I ordered the blue mug and the green one, and the shop was out of both.", why: "one substitutes cleanly for mug." }
+    example: { trap: "✗ I like the blue mug more than the green it.", fix: "✓ I like the blue mug more than the green one.", why: "one substitutes cleanly for mug." }
   },
   "SFL-TX-04": {
     code: "SFL-TX-04", area: "SFL · Textual", title: "Zig-Zag, Constant & Split Theme Patterns",
@@ -251,11 +251,4 @@ window.LESSON_BANK = {
     payAttentionTo: ["Zig-zag for cause and effect.", "Constant Theme for profiles or comparisons.", "Split for unpacking a plural claim."],
     example: { trap: "✗ Spaced reviews aid recall. Cafés sell espresso. Flashcards have backs.", fix: "✓ Spaced reviews aid recall. Such intervals catch forgetting right before the curve flattens.", why: "Rheme becomes the next Theme." }
   },
-  "G-01": {
-    code: "G-01", area: "Sentence Boundaries", title: "Comma Splices & Run-On Clauses",
-    rule: "Join two independent clauses with a semicolon, a period, or a coordinating conjunction + comma—never a comma alone.",
-    mistakeCue: "You stitched two full sentences together with only a comma or with however between commas.",
-    payAttentionTo: ["Conjunctive adverbs need a semicolon or period before them.", "Subordinators (although, because) make one clause dependent.", "Two independent clauses need a real connector."],
-    example: { trap: "✗ The server timed out, we retried the upload.", fix: "✓ The server timed out; therefore, we retried the upload.", why: "Semicolon + conjunctive adverb." }
-  }
 };

@@ -362,7 +362,7 @@ Object.assign(window.LESSON_BANK = window.LESSON_BANK || {}, {
   ],
   "context": "The phone rings and you decide now.",
   "example": {
-   "trap": "I’m going to get it, I decided last week.",
+   "trap": "I’m going to get it.",
    "fix": "I’ll get it.",
    "why": "This is an instant decision."
   }

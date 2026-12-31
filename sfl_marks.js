@@ -49,7 +49,7 @@ window.SFL_MARKS = {
  "The list of names is long.": "{p:The list of names} {v:is} {p:long}.",
  "The number of applicants is rising.": "{p:The number of applicants} {v:is rising}.",
  "Although he was tired, he finished. / The news is surprising.": "Although {p:he} {v:was} {p:tired}, {p:he} {v:finished}. / {p:The news} {v:is} {p:surprising}.",
- "The plan sounds fair.": "{p:The plan} {v:sounds} {p:fair}.",
+ "The plan sounds different now.": "{p:The plan} {v:sounds} {p:different} {c:now}.",
  "Lack of consistency slows down revision.": "{p:Lack of consistency} {v:slows down} {p:revision}.",
  "The tutor insists that he arrive early.": "{p:The tutor} {v:insists} that {p:he} {v:arrive} {c:early}.",
  "Running down the street, the boy heard the school bell ring.": "{v:Running} {c:down the street}, {p:the boy} {v:heard} {p:the school bell} {v:ring}.",
@@ -72,7 +72,7 @@ window.SFL_MARKS = {
  "The rapid expansion of urban campuses has caused shortages.": "{p:The rapid expansion of urban campuses} {v:has caused} {p:shortages}.",
  "Two annotators misclassified edge cases under the unrevised rubric.": "{p:Two annotators} {v:misclassified} {p:edge cases} {c:under the unrevised rubric}.",
  "Could you send over the revised invoice before noon?": "{v:Could} {p:you} {v:send over} {p:the revised invoice} {c:before noon}?",
- "I don't think the patch will hold.": "{p:I} {v:don't think} {p:the patch} {v:will hold}.",
+ "I don't think it will work.": "{p:I} {v:don't think} {p:it} {v:will work}.",
  "I ordered the blue mug and the green one, and the shop was out of both.": "{p:I} {v:ordered} {p:the blue mug and the green one}, and {p:the shop} {v:was} {p:out of both}.",
  "Spaced reviews aid recall. Such intervals catch forgetting right before the curve flattens.": "{p:Spaced reviews} {v:aid} {p:recall}. {p:Such intervals} {v:catch} {p:forgetting} right before {p:the curve} {v:flattens}.",
  "The server timed out; therefore, we retried the upload.": "{p:The server} {v:timed out}; therefore, {p:we} {v:retried} {p:the upload}.",
@@ -129,5 +129,6 @@ window.SFL_MARKS = {
  "I want to go home.": "{p:I} {v:want to go} {c:home}.",
  "I have lived here for five years.": "{p:I} {v:have lived} {c:here} {c:for five years}.",
  "Please explain this word to me.": "Please {v:explain} {p:this word} to {p:me}.",
- "I want to join the competition.": "{p:I} {v:want to join} {p:the competition}."
+ "I want to join the competition.": "{p:I} {v:want to join} {p:the competition}.",
+ "If I had slept well, I would feel fine now.": "If {p:I} {v:had slept} {c:well}, {p:I} {v:would feel} {p:fine} {c:now}."
 };
