@@ -319,9 +319,7 @@ window.LESSON_BANK = {
     mistakeCue: "You buried the new information mid-clause, or fronted Given info unnecessarily.",
     payAttentionTo: ["Given = known from context.", "New = the point of the message.", "End-weight: put longer/heavier elements last."],
     example: { trap: "✗ A new study on sleep was published in Nature yesterday.", fix: "✓ Yesterday, Nature published a new study on sleep.", why: "New/heavy element at the end." }
-  }
-};
-
+  },
 /* ===== Argument & Coherence ===== */
 "ARG-01": {
   code: "ARG-01", area: "Argument & Coherence", title: "Claim, Evidence, Warrant",
@@ -501,3 +499,4 @@ window.LESSON_BANK = {
     why: "Content words carry the message."
   }
 }
+};
