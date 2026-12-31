@@ -70,7 +70,7 @@
    ["ibtBtn", "TOEFL iBT", "All four skills"],
    ["pteBtn", "PTE Academic", "All four skills"]].forEach(([id, title, desc], i) => {
     EXAMS[i].id = id;
-    (window.SPEAKING_TILES ||= []).push({ id, lane: "discourse", label: "Exam", title, desc, open: () => exam(EXAMS[i]) });
+    (window.SPEAKING_TILES ||= []).push({ id, lane: "exam", label: "Exam", title, desc, open: () => exam(EXAMS[i]) });
   });
   renderHomeList();
 })();

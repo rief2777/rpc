@@ -8,6 +8,8 @@
     { name: "Final gate", levels: ["C1-C2"] }
   ];
   const BANKS = ["grammarDrill", "formLab", "tenseLab", "sentenceRescue", "survivalTrip"];
+  // Which game each bank belongs to, so answers count toward the right skill.
+  const GAME_OF = { grammarDrill: "grammar-drill", formLab: "form-lab", tenseLab: "tense-lab", sentenceRescue: "sentence-rescue", survivalTrip: "survival-trip" };
   const PER_STAGE = 6, MAX_LIVES = 5;
   const BEST = "riefcourse-gauntlet-best";
   const readBest = () => { try { return Number(localStorage.getItem(BEST)) || 0; } catch (e) { return 0; } };
@@ -44,7 +46,7 @@
     // Questions for this stage, rotating through the skills so they stay mixed.
     function deal() {
       const { levels } = STAGES[level];
-      const pools = shuf(BANKS).map(b => shuf((window.GAME_DATA[b] || []).filter(q => levels.includes(q.level) && q.options && q.answer && !used.has(q.prompt))));
+      const pools = shuf(BANKS).map(b => shuf((window.GAME_DATA[b] || []).filter(q => levels.includes(q.level) && q.options && q.answer && !used.has(q.prompt)).map(q => ({ ...q, game: GAME_OF[b] }))));
       queue = [];
       for (let i = 0; queue.length < PER_STAGE && pools.some(p => p.length); i++) {
         const q = pools[i % pools.length].pop();
@@ -68,6 +70,7 @@
         if (answered) return;
         answered = true;
         const ok = option === q.answer;
+        recordEvidence(q.game, q, 1 / q.options.length, ok);
         if (ok) { score++; awardXP(); markVaultClean(q); sfx("good"); }
         else { lives--; missed.push(q); addToVault(q); sfx("bad"); }
         showLives();
