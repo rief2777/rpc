@@ -4,9 +4,9 @@ window.GAME_REGISTRY["writing-studio"] = {
   lane: "discourse",
   laneLabel: "Writing",
   target: "Paragraph Coherence & Academic Precision",
-  goal: "Fix weak sentences and arrange 3–4 parts in order",
+  goal: "Fix weak sentences, cut drift, and arrange coherent paragraphs",
   passRule: "Clear 3 tasks before hearts run out",
-  blurb: "Fix & arrange 3–4 part paragraphs.",
+  blurb: "Fix, cut, and arrange 3–4 part paragraphs.",
   start: () => runWritingStudio()
 };
 
@@ -20,6 +20,7 @@ function runWritingStudio() {
   renderCompartmentHeader(meta);
 
   const TASKS = [
+    /* ===== Existing tasks ===== */
     {
       level: "A2",
       title: "Morning Routine",
@@ -106,6 +107,110 @@ function runWritingStudio() {
         "In most cases, balanced rules support both engagement and concentration."
       ],
       ask: "Arrange the 4 parts: critique → evidence → action → cautious conclusion."
+    },
+
+    /* ===== Argument & Coherence tasks ===== */
+    {
+      level: "B2",
+      title: "Claim vs. Evidence",
+      fix: {
+        weak: "Online classes are bad because I said so.",
+        better: "Online classes may reduce peer interaction, as several studies report.",
+        wrong: "Online classes are bad because I said so.",
+        why: "Replace personal assertion with a hedged claim + external support."
+      },
+      intruder: "My laptop battery lasts six hours.",
+      parts: [
+        "Online instruction has grown rapidly in recent years.",
+        "However, some students report fewer informal peer interactions.",
+        "For example, small breakout rooms can restore structured discussion."
+      ],
+      ask: "Arrange the 3 parts: context → claim → concrete move."
+    },
+    {
+      level: "C1",
+      title: "Thematic Progression (Zig-Zag)",
+      fix: {
+        weak: "The policy failed. People didn't like it. The government changed it.",
+        better: "The policy failed after public criticism, so the government revised it.",
+        wrong: "The policy failed. People didn't like it. The government changed it.",
+        why: "Chain the Rheme into the next Theme instead of restarting with new subjects."
+      },
+      intruder: "The office has a new coffee machine.",
+      parts: [
+        "The policy failed after public criticism.",
+        "That criticism prompted the government to revise the rules.",
+        "The revised rules now include a public consultation stage."
+      ],
+      ask: "Arrange the 3 parts so each Theme picks up the previous Rheme."
+    },
+    {
+      level: "C1",
+      title: "Given → New End-Focus",
+      fix: {
+        weak: "A new study on sleep was published in Nature yesterday.",
+        better: "Yesterday, Nature published a new study on sleep.",
+        wrong: "A new study on sleep was published in Nature yesterday.",
+        why: "Put Given/time first and let the New/heavy element land at the end."
+      },
+      intruder: "The cafeteria serves soup on Fridays.",
+      parts: [
+        "Researchers have long debated how sleep affects memory.",
+        "In a recent experiment, participants who slept eight hours recalled more items.",
+        "These results suggest that sleep timing, not just duration, matters."
+      ],
+      ask: "Arrange the 3 parts so the New information lands at the end of each clause."
+    },
+    {
+      level: "C1",
+      title: "Nominalization for Concision",
+      fix: {
+        weak: "Prices rose and this worried people, so the company changed the plan.",
+        better: "The rise in prices caused concern and prompted a plan revision.",
+        wrong: "Prices rose and this worried people, so the company changed the plan.",
+        why: "Pack the cause into a noun phrase ('the rise in prices') and keep one main verb."
+      },
+      intruder: "The factory is located near a river.",
+      parts: [
+        "The rise in prices caused concern among customers.",
+        "That concern prompted the company to revise its plan.",
+        "The revised plan now caps annual increases."
+      ],
+      ask: "Arrange the 3 parts so each clause has one clear process and one clear link."
+    },
+    {
+      level: "C1",
+      title: "Hedging Without Losing the Claim",
+      fix: {
+        weak: "This proves that all teenagers sleep badly.",
+        better: "This suggests that some teenagers may sleep poorly.",
+        wrong: "This proves that all teenagers sleep badly.",
+        why: "Match modality to evidence: 'suggests', 'some', 'may'."
+      },
+      intruder: "Teenagers enjoy music.",
+      parts: [
+        "A survey of thirty teenagers found irregular sleep patterns.",
+        "These patterns suggest that some students may struggle with morning classes.",
+        "Further studies with larger samples would help confirm the trend."
+      ],
+      ask: "Arrange the 3 parts: evidence → cautious interpretation → limitation."
+    },
+    {
+      level: "C1",
+      title: "Concession and Rebuttal",
+      fix: {
+        weak: "Although remote work is convenient, but it is isolating.",
+        better: "Although remote work is convenient, it can feel isolating.",
+        wrong: "Although remote work is convenient, but it is isolating.",
+        why: "Use one contrast marker, then follow with a qualified rebuttal."
+      },
+      intruder: "The office moved to a new building.",
+      parts: [
+        "Remote work offers clear convenience.",
+        "However, it can reduce informal mentoring.",
+        "Pairing remote days with structured check-ins can preserve both benefits."
+      ],
+      ask: "Arrange the 3 parts: concession → rebuttal → practical resolution."
     }
   ];
 
