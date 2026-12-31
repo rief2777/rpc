@@ -321,3 +321,183 @@ window.LESSON_BANK = {
     example: { trap: "✗ A new study on sleep was published in Nature yesterday.", fix: "✓ Yesterday, Nature published a new study on sleep.", why: "New/heavy element at the end." }
   }
 };
+
+/* ===== Argument & Coherence ===== */
+"ARG-01": {
+  code: "ARG-01", area: "Argument & Coherence", title: "Claim, Evidence, Warrant",
+  rule: "A defensible argument names a testable claim, grounds it in evidence, and makes the link between them explicit.",
+  mistakeCue: "You asserted a conclusion without evidence or left the evidence-claim link implicit.",
+  payAttentionTo: [
+    "Claim: a statement that could be false.",
+    "Evidence: data, examples, or cited findings.",
+    "Warrant: why the evidence supports the claim."
+  ],
+  context: "You are writing a short argumentative paragraph.",
+  example: {
+    trap: "✗ Online classes are bad because I said so.",
+    fix: "✓ Online classes may reduce peer interaction, as several studies report.",
+    why: "Hedged claim + external support."
+  }
+},
+"ARG-02": {
+  code: "ARG-02", area: "Argument & Coherence", title: "Thematic Progression (Zig-Zag)",
+  rule: "Keep a paragraph coherent by letting the Rheme of one clause become the Theme of the next.",
+  mistakeCue: "Every sentence starts with a brand-new subject, forcing the reader to rebuild the link.",
+  payAttentionTo: [
+    "Zig-zag: end-focus → next departure point.",
+    "Constant: repeat the same Theme for profiles.",
+    "Split: unpack a plural Rheme into several Themes."
+  ],
+  context: "You are linking three sentences about a failed policy.",
+  example: {
+    trap: "✗ The policy failed. People didn't like it. The government changed it.",
+    fix: "✓ The policy failed after public criticism, so the government revised it.",
+    why: "Rheme (criticism) becomes the next Theme."
+  }
+},
+"ARG-03": {
+  code: "ARG-03", area: "Argument & Coherence", title: "Given → New End-Focus",
+  rule: "Put Given information first and New information at the end; the end position carries the strongest emphasis.",
+  mistakeCue: "You buried the new information mid-clause or fronted Given content unnecessarily.",
+  payAttentionTo: [
+    "Given = already known or shared.",
+    "New = the point of the message.",
+    "Heavy elements go last (end-weight)."
+  ],
+  context: "You report a new finding.",
+  example: {
+    trap: "✗ A new study on sleep was published in Nature yesterday.",
+    fix: "✓ Yesterday, Nature published a new study on sleep.",
+    why: "New/heavy element lands at the end."
+  }
+},
+"ARG-04": {
+  code: "ARG-04", area: "Argument & Coherence", title: "Nominalization for Concision",
+  rule: "Pack a clause into a noun phrase when the action is backgrounded and the argument needs formal concision.",
+  mistakeCue: "You kept a long clause chain instead of a single nominalized head.",
+  payAttentionTo: [
+    "Prices rose → the rise in prices.",
+    "Watch verb agreement when a deverbal noun heads the clause.",
+    "Unpack again when agency matters."
+  ],
+  context: "You are writing a formal report paragraph.",
+  example: {
+    trap: "✗ Prices rose and this worried people, so the company changed the plan.",
+    fix: "✓ The rise in prices caused concern and prompted a plan revision.",
+    why: "One packed noun phrase + one clear process."
+  }
+},
+"ARG-05": {
+  code: "ARG-05", area: "Argument & Coherence", title: "Hedging Without Losing the Claim",
+  rule: "Match modality to evidence: may, suggests, some, tends to — without erasing the point.",
+  mistakeCue: "You overclaimed ('proves', 'all') or over-hedged until the claim vanished.",
+  payAttentionTo: [
+    "Proves → suggests for small studies.",
+    "All → some when the sample is limited.",
+    "Keep one clear main clause even with hedges."
+  ],
+  context: "A small survey shows a pattern.",
+  example: {
+    trap: "✗ This proves that all teenagers sleep badly.",
+    fix: "✓ This suggests that some teenagers may sleep poorly.",
+    why: "Modality matches the evidence strength."
+  }
+},
+"ARG-06": {
+  code: "ARG-06", area: "Argument & Coherence", title: "Concession and Rebuttal",
+  rule: "Acknowledge the strongest counterpoint (concession), then answer it (rebuttal) with a concrete move.",
+  mistakeCue: "You ignored the counterargument or answered it with a bare contradiction.",
+  payAttentionTo: [
+    "Concession: although X, ... / it is true that ...",
+    "Rebuttal: however, ... / even so, ...",
+    "Close with a practical resolution."
+  ],
+  context: "You are defending a position on remote work.",
+  example: {
+    trap: "✗ Although remote work is convenient, but it is isolating.",
+    fix: "✓ Although remote work is convenient, it can feel isolating; pairing remote days with structured check-ins preserves both benefits.",
+    why: "One contrast marker, then a concrete rebuttal."
+  }
+},
+
+/* ===== Speed Reading ===== */
+"SPD-01": {
+  code: "SPD-01", area: "Speed Reading", title: "Pre-view: Gist Before Detail",
+  rule: "Read the title, first sentence, and last sentence of each paragraph before reading in detail.",
+  mistakeCue: "You started word-by-word without checking what the text is about.",
+  payAttentionTo: [
+    "Title → topic.",
+    "First/last sentence → main claim.",
+    "Then scan for details."
+  ],
+  context: "You have 10 seconds to guess the topic of a passage.",
+  example: {
+    trap: "✗ Reading every word from the first line at the same speed.",
+    fix: "✓ Skim title + first/last sentence, then decide what to read closely.",
+    why: "Gist first reduces wasted fixations."
+  }
+},
+"SPD-02": {
+  code: "SPD-02", area: "Speed Reading", title: "Chunking Phrases",
+  rule: "Read in 3–5 word chunks rather than fixing on one word at a time.",
+  mistakeCue: "You fixated on every word and lost the phrase-level meaning.",
+  payAttentionTo: [
+    "Chunk boundaries often sit before prepositions or clauses.",
+    "Read the chunk as one meaning unit.",
+    "Don't subvocalize every word."
+  ],
+  context: "You read a long sentence quickly.",
+  example: {
+    trap: "✗ The / rapid / expansion / of / urban / campuses / has / caused / shortages.",
+    fix: "✓ The rapid expansion | of urban campuses | has caused | severe shortages.",
+    why: "Chunks carry meaning faster than single words."
+  }
+},
+"SPD-03": {
+  code: "SPD-03", area: "Speed Reading", title: "Signal Words",
+  rule: "Use however, therefore, for example, in contrast, and because to predict the next move before reading the detail.",
+  mistakeCue: "You missed the rhetorical move because you ignored the signal word.",
+  payAttentionTo: [
+    "However / by contrast → reversal.",
+    "Therefore / so → consequence.",
+    "For example → illustration."
+  ],
+  context: "You scan an argumentative paragraph.",
+  example: {
+    trap: "✗ Skipping however and reading every clause at the same weight.",
+    fix: "✓ Spot however → expect a reversal → read the next clause closely.",
+    why: "Signals mark which clause carries the turn."
+  }
+},
+"SPD-04": {
+  code: "SPD-04", area: "Speed Reading", title: "Given/New and End-Focus",
+  rule: "The main point often lands at the end of a sentence or paragraph.",
+  mistakeCue: "You stopped reading before the end-focus position.",
+  payAttentionTo: [
+    "Topic sentence = first sentence often.",
+    "Main point = end of paragraph often.",
+    "Heavy/New info tends to sit last."
+  ],
+  context: "You want the main claim of a paragraph.",
+  example: {
+    trap: "✗ Stopping after the first clause of each sentence.",
+    fix: "✓ Read to the end of the sentence where the New information lands.",
+    why: "End-focus carries the point."
+  }
+},
+"SPD-05": {
+  code: "SPD-05", area: "Speed Reading", title: "Function-Word Skipping",
+  rule: "Content words carry meaning; articles, prepositions, and auxiliaries are mostly predictable.",
+  mistakeCue: "You spent equal time on every function word.",
+  payAttentionTo: [
+    "Scan content words first.",
+    "Check function words only when meaning breaks.",
+    "Don't skip negation markers (not, never, hardly)."
+  ],
+  context: "You read a short paragraph under time pressure.",
+  example: {
+    trap: "✗ Fixating on 'the', 'of', 'has' at the same speed as nouns and verbs.",
+    fix: "✓ Read content words first; verify function words when something feels off.",
+    why: "Content words carry the message."
+  }
+}
