@@ -1,7 +1,7 @@
 /* Home tabs: show one kind of activity at a time. Tiles not listed here go under Play. */
 (() => {
   const TABS = [["play", "Play"], ["learn", "Learn"], ["speak", "Speak"], ["exams", "Exams"]];
-  const HOME = { lessonsBtn: "learn", coachBtn: "speak", pronounceBtn: "speak", ieltsExamBtn: "exams", itpBtn: "exams", ibtBtn: "exams", pteBtn: "exams", ieltsBtn: "inside", writingBtn: "inside" };
+  const HOME = { lessonsBtn: "learn", coachBtn: "speak", pronounceBtn: "speak", ieltsExamBtn: "exams", itpBtn: "exams", ibtBtn: "exams", pteBtn: "exams", mockBtn: "exams", ieltsBtn: "inside", writingBtn: "inside" };
   const list = $("gameList");
   if (!list) return;
   let current = "play";
