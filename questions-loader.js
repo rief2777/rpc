@@ -30,6 +30,7 @@
   });
   // wordTwins: leave untouched (arrays, not objects)
 })();
+
 /* ===== Content fixes from review, applied after tagging ===== */
 (() => {
   const D = window.GAME_DATA;
@@ -67,6 +68,7 @@
     });
   });
 })();
+
 /* ===== Level tags made consistent (CEFR-J grammar profile review) ===== */
 (() => {
   const levels = {
