@@ -47,6 +47,8 @@
         if ($(id)) big(label, () => $(id).click(), view);
       });
     }
+    const practise = (window.EXAM_PRACTICE || {})[x.id];
+    if (practise) btn("Practise now", practise, "primary", view).style.cssText = wide;
     x.sections.forEach(([name, format, how, task]) => {
       const box = el("details", "", "", view);
       box.style.cssText = "margin:8px 0;";
