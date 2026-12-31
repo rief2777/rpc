@@ -239,11 +239,35 @@
     stage.append(feedback);
   }
 
+  // Phrases for when you know what you mean but not how to say it.
+  const STUCK = [
+    ["You forgot the word", ["It’s the thing you use to …", "I can’t think of the exact word, but it’s a kind of …", "It’s similar to …, but …"], "I can’t think of the exact word, but it’s a kind of pan for steaming rice."],
+    ["You need time to think", ["That’s an interesting question.", "Let me think for a moment.", "I’ve never really thought about that, but …"], "I’ve never really thought about that, but I suppose schools could do more."],
+    ["You want to say it again, better", ["What I mean is …", "Let me put it another way.", "Or rather, …"], "Phones are bad. What I mean is, they make it hard to concentrate."],
+    ["You don’t understand the question", ["Sorry, could you repeat the question?", "Could you explain what you mean by …?", "Do you mean …?"], "Could you explain what you mean by “community”?"],
+    ["You’re not sure", ["As far as I know, …", "I’m not certain, but I’d guess …", "It probably depends on …"], "I’m not certain, but I’d guess most people travel by motorbike."],
+    ["You want to give an example", ["Take … for example.", "A good example of this is …", "In my case, …"], "Take my village, for example. Everyone helps at weddings."],
+    ["You lost your train of thought", ["Where was I? Oh yes, …", "Anyway, the point is …", "Going back to the question, …"], "Anyway, the point is that the trip brought us closer."]
+  ];
+
+  function stuck() {
+    const stage = open("When you’re stuck");
+    el("p", "Keep talking: describe it, buy a little time or ask. Use these naturally, not in every answer.", "muted", stage);
+    STUCK.forEach(([when, phrases, example]) => {
+      el("h3", when, "", stage);
+      const list = el("ul", "", "", stage);
+      phrases.forEach(p => el("li", p, "", list));
+      el("p", `Example: ${example}`, "muted", stage);
+    });
+    wide("← All IELTS topics", menu, stage);
+  }
+
   function menu() {
     const stage = open("IELTS Speaking practice");
     el("p", "Original practice questions. Sample answers are illustrations, not examiner-scored.", "muted", stage);
     wide("How to tell the bands apart", guide, stage, "primary");
     wide("Guess the band", guess, stage);
+    wide("When you’re stuck: useful phrases", stuck, stage);
     PARTS.forEach(part => {
       el("h3", part.name, "", stage);
       el("p", part.time, "muted", stage);
