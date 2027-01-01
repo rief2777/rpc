@@ -6,21 +6,22 @@ window.GAME_REGISTRY["writing-studio"] = {
   target: "Paragraph Coherence & Academic Precision",
   goal: "Fix weak sentences, cut drift, and arrange coherent paragraphs",
   passRule: "Clear 3 tasks before hearts run out",
-  blurb: "Fix, cut, and arrange 3–4 part paragraphs.",
+  blurb: "Fix, cut, and arrange 3-part paragraphs.",
   start: () => runWritingStudio()
 };
 
 function runWritingStudio() {
   clearTimers();
+
   const stage = $("stage");
   if (!stage) return;
+
   stage.innerHTML = "";
 
   const meta = window.GAME_REGISTRY["writing-studio"];
   renderCompartmentHeader(meta);
 
   const TASKS = [
-    /* ===== Existing tasks ===== */
     {
       level: "A2",
       title: "Morning Routine",
@@ -36,7 +37,8 @@ function runWritingStudio() {
         "Then, I have a quick breakfast and check my bag.",
         "After that, I walk to school before the bell rings."
       ],
-      ask: "Arrange the 3 parts in time order."
+      ask: "Arrange the 3 parts in time order.",
+      orderHint: "Look at the time markers: 'First', 'Then', and 'After that'. They signal the sequence."
     },
     {
       level: "B1",
@@ -53,7 +55,8 @@ function runWritingStudio() {
         "However, excessive use can reduce concentration during study sessions.",
         "Therefore, setting clear time limits helps learners stay focused."
       ],
-      ask: "Arrange the 3 parts: context → problem → solution."
+      ask: "Arrange the 3 parts: context → problem → solution.",
+      orderHint: "Start with the general context. 'However' introduces the problem, while 'Therefore' signals the response."
     },
     {
       level: "B1",
@@ -70,7 +73,8 @@ function runWritingStudio() {
         "Because of this, we booked a bus and changed our schedule.",
         "In the end, we arrived only two hours later than planned."
       ],
-      ask: "Arrange the 3 parts: situation → action → result."
+      ask: "Arrange the 3 parts: situation → action → result.",
+      orderHint: "'Because of this' refers to the cancelled train. 'In the end' introduces the final result."
     },
     {
       level: "B2",
@@ -88,7 +92,8 @@ function runWritingStudio() {
         "For example, setting a fixed finish time helps maintain a healthy boundary.",
         "Overall, clear routines make remote work more sustainable."
       ],
-      ask: "Arrange the 4 parts: advantage → drawback → example → conclusion."
+      ask: "Arrange the 4 parts: advantage → drawback → example → conclusion.",
+      orderHint: "The example illustrates the drawback, while 'Overall' signals the concluding statement."
     },
     {
       level: "C1",
@@ -106,10 +111,9 @@ function runWritingStudio() {
         "To address this, teachers can design short, focused offline tasks.",
         "In most cases, balanced rules support both engagement and concentration."
       ],
-      ask: "Arrange the 4 parts: critique → evidence → action → cautious conclusion."
+      ask: "Arrange the 4 parts: critique → evidence → action → cautious conclusion.",
+      orderHint: "The paragraph moves from a broad critique to supporting evidence, then a practical response and a qualified conclusion."
     },
-
-    /* ===== Argument & Coherence tasks ===== */
     {
       level: "B2",
       title: "Claim vs. Evidence",
@@ -125,7 +129,8 @@ function runWritingStudio() {
         "However, some students report fewer informal peer interactions.",
         "For example, small breakout rooms can restore structured discussion."
       ],
-      ask: "Arrange the 3 parts: context → claim → concrete move."
+      ask: "Arrange the 3 parts: context → claim → concrete move.",
+      orderHint: "The first sentence establishes the topic. The second identifies a concern, and the third gives a practical response."
     },
     {
       level: "C1",
@@ -142,7 +147,8 @@ function runWritingStudio() {
         "That criticism prompted the government to revise the rules.",
         "The revised rules now include a public consultation stage."
       ],
-      ask: "Arrange the 3 parts so each Theme picks up the previous Rheme."
+      ask: "Arrange the 3 parts so each Theme picks up the previous Rheme.",
+      orderHint: "Track the references: 'That criticism' refers to 'public criticism', and 'The revised rules' refers to the rules mentioned in the previous sentence."
     },
     {
       level: "C1",
@@ -159,7 +165,8 @@ function runWritingStudio() {
         "In a recent experiment, participants who slept eight hours recalled more items.",
         "These results suggest that sleep timing, not just duration, matters."
       ],
-      ask: "Arrange the 3 parts so the New information lands at the end of each clause."
+      ask: "Arrange the 3 parts so the New information lands at the end of each clause.",
+      orderHint: "'These results' refers to the experiment in the previous sentence. Follow that reference before introducing the interpretation."
     },
     {
       level: "C1",
@@ -176,7 +183,8 @@ function runWritingStudio() {
         "That concern prompted the company to revise its plan.",
         "The revised plan now caps annual increases."
       ],
-      ask: "Arrange the 3 parts so each clause has one clear process and one clear link."
+      ask: "Arrange the 3 parts so each clause has one clear process and one clear link.",
+      orderHint: "Follow the chain: 'The rise in prices' creates 'concern'; 'That concern' leads to a revised plan."
     },
     {
       level: "C1",
@@ -193,7 +201,8 @@ function runWritingStudio() {
         "These patterns suggest that some students may struggle with morning classes.",
         "Further studies with larger samples would help confirm the trend."
       ],
-      ask: "Arrange the 3 parts: evidence → cautious interpretation → limitation."
+      ask: "Arrange the 3 parts: evidence → cautious interpretation → limitation.",
+      orderHint: "The interpretation depends on the survey findings. The final sentence limits the strength of the conclusion."
     },
     {
       level: "C1",
@@ -210,7 +219,8 @@ function runWritingStudio() {
         "However, it can reduce informal mentoring.",
         "Pairing remote days with structured check-ins can preserve both benefits."
       ],
-      ask: "Arrange the 3 parts: concession → rebuttal → practical resolution."
+      ask: "Arrange the 3 parts: concession → rebuttal → practical resolution.",
+      orderHint: "'However' introduces the counterpoint. The final sentence proposes a response to that concern."
     }
   ];
 
@@ -220,53 +230,82 @@ function runWritingStudio() {
     hard:   { time: 120, hearts: 3 }
   }[activeDiff] || { time: 150, hearts: 4 };
 
-  let queue = shuf(TASKS);
-  let taskIdx = 0, score = 0, hearts = diffCfg.hearts, timeLeft = diffCfg.time;
+  // Each round contains three tasks, matching the game's stated goal.
+  const queue = shuf([...TASKS]).slice(0, 3);
+
+  let taskIdx = 0;
+  let score = 0;
+  let hearts = diffCfg.hearts;
+  let timeLeft = diffCfg.time;
   let playing = true;
 
   const top = el("div", "", "stat", stage);
+
   const renderTop = () => {
-    top.innerHTML = `Writing Studio · ⏱️ ${fmtTime(Math.max(0, timeLeft))} · ${"❤️".repeat(Math.max(0, hearts))} · ⭐ ${score} · ${taskIdx + 1}/${queue.length}`;
+    top.innerHTML =
+      `Writing Studio · ⏱️ ${fmtTime(Math.max(0, timeLeft))} · ` +
+      `${"❤️".repeat(Math.max(0, hearts))} · ⭐ ${score} · ` +
+      `${Math.min(taskIdx + 1, queue.length)}/${queue.length}`;
   };
 
   const endGame = (won, msg) => {
     playing = false;
     clearTimers();
+
     stage.innerHTML = "";
     renderCompartmentHeader(meta);
+
     el("p", msg, "big", stage);
-    el("p", `Score: ${score} · Time: ${fmtTime(Math.max(0, timeLeft))}`, "muted", stage);
+    el(
+      "p",
+      `Tasks completed: ${score} / ${queue.length} · Time: ${fmtTime(Math.max(0, timeLeft))}`,
+      "muted",
+      stage
+    );
+
     btn("Play again", runWritingStudio, "primary", stage);
     btn("← Home", showHome, "", stage);
   };
 
   const renderTask = () => {
     if (!playing) return;
+
     if (taskIdx >= queue.length) {
       sfx("stamp");
-      return endGame(true, "🎉 Writing Studio complete!");
+      return endGame(true, "Writing Studio complete!");
     }
 
     const t = queue[taskIdx];
+
     let step = 1;
     let arranged = [];
     let solved = false;
 
     const draw = (msg = "", isBad = false) => {
       stage.innerHTML = "";
+
       renderCompartmentHeader(meta);
       stage.appendChild(top);
       renderTop();
 
       el("h2", `${t.level} · ${t.title}`, "", stage);
 
-      /* STEP 1: Rewrite weak sentence */
+      // STEP 1: Rewrite the weak sentence.
       const s1 = el("div", "", "slot", stage);
-      el("strong", `Step 1: Rewrite the weak sentence${step > 1 ? " ✓" : ""}`, "", s1);
+
+      el(
+        "strong",
+        `Step 1: Rewrite the weak sentence${step > 1 ? " ✓" : ""}`,
+        "",
+        s1
+      );
+
       if (step === 1) {
         el("p", `Weak: "${t.fix.weak}"`, "bad", s1);
         el("p", "Pick the cleaner rewrite:", "muted", s1);
+
         const grid = el("div", "", "opt-grid", s1);
+
         shuf([t.fix.better, t.fix.wrong]).forEach(choice => {
           btn(choice, () => {
             if (choice === t.fix.better) {
@@ -277,8 +316,12 @@ function runWritingStudio() {
               hearts--;
               sfx("bad");
               renderTop();
-              if (hearts <= 0) return endGame(false, "Out of hearts!");
-              draw("Not quite — " + t.fix.why, true);
+
+              if (hearts <= 0) {
+                return endGame(false, "Out of hearts!");
+              }
+
+              draw("Not quite. " + t.fix.why, true);
             }
           }, "", grid);
         });
@@ -287,13 +330,26 @@ function runWritingStudio() {
         el("p", t.fix.why, "muted", s1);
       }
 
-      /* STEP 2: Remove intruder */
+      // STEP 2: Remove the unrelated sentence.
       if (step >= 2) {
         const s2 = el("div", "", "slot", stage);
-        el("strong", `Step 2: Remove the off-topic sentence${step > 2 ? " ✓" : ""}`, "", s2);
+
+        el(
+          "strong",
+          `Step 2: Remove the off-topic sentence${step > 2 ? " ✓" : ""}`,
+          "",
+          s2
+        );
+
         if (step === 2) {
-          const options = shuf([t.intruder, t.parts[0], t.parts[1] || t.parts[0]]);
+          const options = shuf([
+            t.intruder,
+            t.parts[0],
+            t.parts[1] || t.parts[0]
+          ]);
+
           const grid = el("div", "", "opt-grid", s2);
+
           options.forEach(line => {
             btn(line, () => {
               if (line === t.intruder) {
@@ -304,8 +360,16 @@ function runWritingStudio() {
                 hearts--;
                 sfx("bad");
                 renderTop();
-                if (hearts <= 0) return endGame(false, "Out of hearts!");
-                draw("That sentence belongs to the topic.", true);
+
+                if (hearts <= 0) {
+                  return endGame(false, "Out of hearts!");
+                }
+
+                draw(
+                  "That sentence contributes to the paragraph's topic. " +
+                  "Look for the one that does not.",
+                  true
+                );
               }
             }, "", grid);
           });
@@ -314,28 +378,44 @@ function runWritingStudio() {
         }
       }
 
-      /* STEP 3: Arrange 3–4 parts */
+      // STEP 3: Arrange the paragraph.
       if (step >= 3) {
         const s3 = el("div", "", "slot", stage);
-        el("strong", "Step 3: Arrange the parts in order", "", s3);
+
+        el("strong", "Step 3: Arrange the parts", "", s3);
         el("p", t.ask, "muted", s3);
 
         t.parts.forEach((_, i) => {
           const slot = el("div", "", "slot", s3);
+
           el("small", `${i + 1}.`, "muted", slot);
+
           if (arranged[i]) {
-            btn(arranged[i], () => {
-              arranged.splice(i, 1);
-              draw();
-            }, "", slot).disabled = solved;
+            const selected = btn(
+              arranged[i],
+              () => {
+                if (solved) return;
+
+                arranged.splice(i, 1);
+                draw();
+              },
+              "",
+              slot
+            );
+
+            selected.disabled = solved;
           } else {
             el("span", "___", "muted", slot);
           }
         });
 
-        const remaining = t.parts.filter(p => !arranged.includes(p));
-        if (remaining.length) {
+        const remaining = t.parts.filter(
+          part => !arranged.includes(part)
+        );
+
+        if (remaining.length && !solved) {
           const grid = el("div", "", "opt-grid", s3);
+
           shuf(remaining).forEach(part => {
             btn(part, () => {
               arranged.push(part);
@@ -345,36 +425,65 @@ function runWritingStudio() {
         }
 
         if (arranged.length === t.parts.length && !solved) {
-          btn("Check order", () => {
-            const ok = arranged.every((p, i) => p === t.parts[i]);
-            if (ok) {
-              score++;
-              awardXP(15, { silent: true });
-              sfx("stamp");
-              solved = true;
-              draw("✓ Perfect order!");
-            } else {
-              hearts--;
-              sfx("bad");
-              renderTop();
-              arranged = [];
-              if (hearts <= 0) return endGame(false, "Out of hearts!");
-              draw("Wrong order — try again. -1 ❤️", true);
-            }
-          }, "primary", s3);
+          btn(
+            "Check order",
+            () => {
+              const correct = arranged.every(
+                (part, i) => part === t.parts[i]
+              );
+
+              if (correct) {
+                score++;
+                awardXP(15, { silent: true });
+                sfx("stamp");
+
+                solved = true;
+                draw("This sequence follows the requested structure.");
+              } else {
+                hearts--;
+                sfx("bad");
+                renderTop();
+
+                arranged = [];
+
+                if (hearts <= 0) {
+                  return endGame(false, "Out of hearts!");
+                }
+
+                draw(
+                  "This sequence does not follow the requested structure. " +
+                  (t.orderHint || "Check the links between the sentences."),
+                  true
+                );
+              }
+            },
+            "primary",
+            s3
+          );
         }
       }
 
       if (msg) {
-        const fb = el("p", msg, isBad ? "bad" : "", stage);
+        const fb = el(
+          "p",
+          msg,
+          isBad ? "bad" : "",
+          stage
+        );
+
         fb.style.fontWeight = "700";
       }
 
       if (solved) {
-        btn("Next task →", () => {
-          taskIdx++;
-          renderTask();
-        }, "primary", stage);
+        btn(
+          "Next task →",
+          () => {
+            taskIdx++;
+            renderTask();
+          },
+          "primary",
+          stage
+        );
       }
     };
 
@@ -383,11 +492,16 @@ function runWritingStudio() {
 
   sessionTimer = setInterval(() => {
     if (!playing) return;
+
     timeLeft--;
     renderTop();
-    if (timeLeft <= 10 && timeLeft > 0) sfx("tick");
+
+    if (timeLeft <= 10 && timeLeft > 0) {
+      sfx("tick");
+    }
+
     if (timeLeft <= 0) {
-      endGame(false, `⏰ Time's up! Score: ${score}`);
+      endGame(false, `Time's up! Tasks completed: ${score}`);
     }
   }, 1000);
 
