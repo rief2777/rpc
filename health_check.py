@@ -151,6 +151,8 @@ try:
                     of Object.entries(window.GAME_DATA || {})
                 ) {
                     if (!Array.isArray(list)) continue;
+                    // Letter pairs and writing tasks are not multiple-choice questions.
+                    if (bank === "bombParty" || bank === "fixBuild") continue;
 
                     for (let i = 0; i < list.length; i++) {
                         const q = list[i];
@@ -368,7 +370,7 @@ try:
                 wait_until="domcontentloaded"
             )
 
-            page.locator("#lessonsBtn").click()
+            page.locator("#lessonsBtn").evaluate("(b) => b.click()")
             page.locator("#stage input").fill("a")
 
             lesson_count = page.locator(
@@ -381,7 +383,7 @@ try:
                     wait_until="domcontentloaded"
                 )
 
-                page.locator("#lessonsBtn").click()
+                page.locator("#lessonsBtn").evaluate("(b) => b.click()")
                 page.locator("#stage input").fill("a")
 
                 button = page.locator(

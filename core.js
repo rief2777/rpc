@@ -444,7 +444,7 @@ function showHome() {
   clearTimers();
   activeGameId = null;
   if ($("playView")) $("playView").hidden = true;
-  if ($("homeView")) $("("homeView").hidden = false;
+  if ($("homeView")) $("homeView").hidden = false;
   if ($("floatControls")) $("floatControls").hidden = false;
   renderPassport();
   renderWordOfTheDay();
