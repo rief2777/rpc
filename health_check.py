@@ -323,7 +323,8 @@ try:
                             options &&
                             answer &&
                             !q.why &&
-                            !q.explanation
+                            !q.explanation &&
+                            !q.receipt
                         ) {
                             warnings.push(
                                 label + " has no explanation"
