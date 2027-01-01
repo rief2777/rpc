@@ -9,8 +9,8 @@
 
   // [lesson code, test on the question's explanation]
   const RULES = [
-    ["GF-04", /third conditional/i],
-    ["GF-03", /second conditional/i],
+    ["C-02", /third conditional/i],
+    ["I-05X", /second conditional/i],
     ["I-01", /inversion/i],
     ["A-02", /a number of|the number of/i],
     ["M-02", /dangl|misplaced modifier/i],
@@ -24,6 +24,67 @@
     ["X-10", /is the adverb|use (the|an) adverb/i]
   ];
 
+  // Add focused support lessons without overwriting existing lesson definitions.
+  window.LESSON_BANK = window.LESSON_BANK || {};
+
+  Object.assign(window.LESSON_BANK, {
+    "C-02": window.LESSON_BANK["C-02"] || {
+      code: "C-02",
+      area: "Conditionals",
+      title: "Third Conditional",
+      rule: "Use if + had + past participle for an unreal past condition, and would have + past participle for its imagined result.",
+      mistakeCue: "You used a form that does not place both the condition and its imagined result in the past.",
+      payAttentionTo: [
+        "If-clause: had + past participle.",
+        "Result clause: would have + past participle.",
+        "Do not put would have in the if-clause."
+      ],
+      example: {
+        trap: "✗ If I would have studied harder, I would have passed the exam.",
+        fix: "✓ If I had studied harder, I would have passed the exam.",
+        why: "The unreal condition and its imagined result both refer to the past."
+      }
+    },
+
+    "A1-CONN-01": window.LESSON_BANK["A1-CONN-01"] || {
+      code: "A1-CONN-01",
+      area: "Discourse",
+      title: "Basic Connectors: and, but, because, so, or",
+      rule: "Choose a connector by the relationship between the ideas: and adds information, but shows contrast, because gives a reason, so introduces a result, and or offers a choice.",
+      mistakeCue: "You chose a connector that changes the relationship between the two ideas.",
+      payAttentionTo: [
+        "Reason: We stayed inside because it was raining.",
+        "Result: It was raining, so we stayed inside.",
+        "Contrast: I was tired, but I finished the work.",
+        "Choice: Would you like tea or coffee?"
+      ],
+      example: {
+        trap: "✗ It was raining because we stayed inside.",
+        fix: "✓ It was raining, so we stayed inside.",
+        why: "Staying inside is the result of the rain, not its cause."
+      }
+    },
+
+    "A1-FUNC-01": window.LESSON_BANK["A1-FUNC-01"] || {
+      code: "A1-FUNC-01",
+      area: "Functional English",
+      title: "Everyday Responses and Politeness",
+      rule: "Choose a response that fits what the other person is doing and the situation: asking, offering, thanking, apologising, or giving information.",
+      mistakeCue: "Your response was grammatically possible but did not perform the right social function in the conversation.",
+      payAttentionTo: [
+        "After Thank you, a common response is You're welcome.",
+        "When someone offers help, explain what you need or politely decline.",
+        "When asking for something, use a clear request and a polite marker such as please.",
+        "When you make a mistake or arrive late, acknowledge it with an apology."
+      ],
+      example: {
+        trap: "✗ Someone says, 'Thank you.' You answer, 'Goodbye.'",
+        fix: "✓ Someone says, 'Thank you.' You answer, 'You're welcome.'",
+        why: "The response should match the speech act: thanks calls for an acknowledgment."
+      }
+    }
+  });
+
   window.lessonFor = (game, q) => {
     const bank = window.LESSON_BANK || {};
     let code;
@@ -34,12 +95,16 @@
       const i = TENSES.indexOf(name);
 
       if (name === "third conditional") {
-        code = "GF-04";
+        code = "C-02";
       }
 
       if (i >= 0) {
         code = `TG-${String(i + 1).padStart(2, "0")}`;
       }
+    } else if (game === "sentence-rescue") {
+      code = "A1-CONN-01";
+    } else if (game === "survival-trip") {
+      code = "A1-FUNC-01";
     } else if (game === "grammar-drill" || game === "form-lab") {
       if (
         Array.isArray(q.options) &&
