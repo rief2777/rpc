@@ -177,6 +177,7 @@ function runQuiz({ items, label, meta }) {
         const resBox = el("div", "", "question-box", stage);
         el("div", ok ? "Correct" : `Answer: ${q.answer}`, "question-main", resBox);
         if (q.why) el("div", q.why, "question-sub", resBox);
+        if (!ok) window.showLessonFor?.(gameKey, q, resBox);
 
         const row = el("div", "", "row", stage);
         btn(idx + 1 < total && hearts > 0 ? "Next" : "See results", () => {
