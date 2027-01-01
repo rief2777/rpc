@@ -2,6 +2,7 @@
 (() => {
   const TENSES = ["present simple", "present continuous", "present perfect", "present perfect continuous", "past simple", "past continuous",
     "past perfect", "past perfect continuous", "future simple", "future continuous", "future perfect", "future perfect continuous"];
+
   // [lesson code, test on the question's explanation]
   const RULES = [
     ["GF-04", /third conditional/i], ["GF-03", /second conditional/i], ["I-01", /inversion/i],
@@ -11,9 +12,11 @@
     ["I-01X", /takes? a gerund|requires a gerund|followed by the -ing|takes -ing/i],
     ["B-08", /comparative/i], ["X-10", /is the adverb|use (the|an) adverb/i]
   ];
+
   window.lessonFor = (game, q) => {
     const bank = window.LESSON_BANK || {};
     let code;
+
     if (game === "tense-lab") {
       // "Past simple (unreal)" is not the ordinary past, so only exact names match.
       const name = String(q.tense || "").toLowerCase().trim();
@@ -24,17 +27,30 @@
       if (q.options.every(o => /^(a|an|the|—|no article)$/i.test(o.trim()))) code = "B-03";
       else code = (RULES.find(([, test]) => test.test(q.why || "")) || [])[0];
     }
+
     return bank[code] || null;
   };
+
   window.showLessonFor = (game, q, parent) => {
     const lesson = window.lessonFor(game, q);
     if (!lesson) return;
+
     const box = document.createElement("details");
     box.style.cssText = "margin-top:10px;";
-    el("summary", `Learn this: ${lesson.title}`, "", box).style.cssText = "cursor:pointer;font-weight:700;";
+
+    el("summary", `Learn this: ${lesson.title}`, "", box)
+      .style.cssText = "cursor:pointer;font-weight:700;";
+
     el("p", lesson.rule, "", box);
-    const fix = lesson.example?.fix;
-    if (fix) el("p", `Example: ${fix.replace(/^[✗✓]\s*/, "")}`, "muted", box);
+
+    // Prefer a positive example of the target structure.
+    // Tense lessons store these in `uses`; other lessons use `example.fix`.
+    const example = lesson.uses?.[0]?.[1] || lesson.example?.fix;
+
+    if (example) {
+      el("p", `Example: ${String(example).replace(/^[✗✓]\s*/, "")}`, "muted", box);
+    }
+
     parent.append(box);
   };
 })();
