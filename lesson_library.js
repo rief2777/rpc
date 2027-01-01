@@ -176,6 +176,17 @@
       chip(parent, k, SFL[k][0]);
       parent.append("  ");
     });
+    // One worked example, so the labels mean something.
+    const help = el("details", "", "", parent);
+    el("summary", "What do the colours mean?", "", help).style.cursor = "pointer";
+    const example = el("div", "", "", help);
+    marked(example, "{p:Dani} {v:reads} {p:a comic} {c:at night}.");
+    [["p", "who or what takes part (siapa/apa)"], ["v", "what happens or is (kata kerja)"],
+     ["c", "when, where or how (keterangan)"], ["a", "what someone or something is like (sifat)"]].forEach(([k, meaning]) => {
+      const row = el("div", "", "", help);
+      chip(row, k, SFL[k][0]);
+      row.append(`: ${meaning}`);
+    });
   }
 
   function lesson(l) {
