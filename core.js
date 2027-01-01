@@ -550,13 +550,41 @@ function renderPassport() {
         });
       }, "primary", row);
     }
-    btn("Reset", () => {
-      if (confirm("Erase all progress?")) {
-        passport = { xp: 0, games: {}, bests: {}, streak: 0, bestStreak: 0, levelBests: {}, unlockedNotice: [], diagnostics: {} };
-        vault = {}; recentSeen = {};
+
+    btn("Reset game progress", () => {
+      const confirmed = confirm(
+        "Reset game progress?\n\n" +
+        "This will clear:\n" +
+        "• Passport XP and game records\n" +
+        "• Best scores and mastery records\n" +
+        "• Weak-Spot Vault items\n" +
+        "• Recently seen question history\n\n" +
+        "Lesson completion, IELTS writing drafts, learner name, " +
+        "level selection, theme, audio settings, and other saved data will remain."
+      );
+
+      if (confirmed) {
+        passport = {
+          xp: 0,
+          games: {},
+          bests: {},
+          streak: 0,
+          bestStreak: 0,
+          levelBests: {},
+          unlockedNotice: [],
+          diagnostics: {}
+        };
+
+        vault = {};
+        recentSeen = {};
         passportExpanded = false;
-        savePassport(); saveVault(); saveRecentSeen();
-        renderPassport(); renderHomeList();
+
+        savePassport();
+        saveVault();
+        saveRecentSeen();
+
+        renderPassport();
+        renderHomeList();
       }
     }, "", row);
   }
