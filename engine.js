@@ -68,6 +68,7 @@ function poolForGame(id) {
       options: c.options,
       why: c.receipt,
       level: c.level,
+      difficulty: c.difficulty,
       lines: c.sentences,
       proof: c.proofIndex
     }));
