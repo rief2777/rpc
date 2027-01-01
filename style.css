@@ -314,3 +314,9 @@ progress { width: 100%; height: 6px; margin: 6px 0; accent-color: var(--accent);
 footer { margin-top: 28px; color: var(--soft); font-size: 0.88rem; }
 footer a { color: var(--ink); font-weight: 700; text-decoration: underline; }
 [hidden] { display: none !important; }
+/* Easier tapping on phones, and room below the floating buttons. */
+@media (pointer: coarse), (max-width: 600px) {
+  #homeView button, #homeView select, #playView .hud-bar button, #floatControls button { min-height: 44px; }
+  #homeView a[href*="instagram"] { display: inline-block; padding: 12px 4px; }
+}
+#homeView { padding-bottom: 88px; }
