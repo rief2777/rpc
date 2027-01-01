@@ -98,6 +98,7 @@ function estimateAbility(responses) {
   const w = logs.map(l => Math.exp(l - max));
   return grid.reduce((s, t, i) => s + t * w[i], 0) / w.reduce((s, x) => s + x, 0);
 }
+
 function runQuiz({ items, label, meta }) {
   clearTimers();
   const stage = $("stage");
@@ -177,7 +178,9 @@ function runQuiz({ items, label, meta }) {
         const resBox = el("div", "", "question-box", stage);
         el("div", ok ? "Correct" : `Answer: ${q.answer}`, "question-main", resBox);
         if (q.why) el("div", q.why, "question-sub", resBox);
-        if (!ok) window.showLessonFor?.(gameKey, q, resBox);
+
+        // Use the original game ID in Quick Play so the correct lesson can be suggested.
+        if (!ok) window.showLessonFor?.(q.game || gameKey, q, resBox);
 
         const row = el("div", "", "row", stage);
         btn(idx + 1 < total && hearts > 0 ? "Next" : "See results", () => {
