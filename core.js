@@ -215,48 +215,98 @@ function markVaultClean(q) {
 const getVaultItems = () => Object.entries(vault).filter(([, v]) => v.item).map(([k, v]) => ({ ...v.item, vaultKey: k }));
 
 /* ===== WORD OF THE DAY ===== */
+
+/*
+ * Use Jakarta's calendar date rather than the device's default timezone.
+ * This keeps the daily word and displayed date consistent for RPC users
+ * in Indonesia, even if their device timezone is configured differently.
+ */
 function getLocalDateString() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function formatGregorianDate(date) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
     month: "2-digit",
-    year: "numeric"
-  }).format(date).replace(/\//g, "-");
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
-function formatHijriDate(date) {
-  const options = { day: "numeric", month: "long", year: "numeric" };
-  const locales = [
-    "id-ID-u-ca-islamic-umalqura",
-    "id-ID-u-ca-islamic"
-  ];
+function formatGregorianDate(dateString) {
+  const [year, month, day] = dateString.split("-");
+  return `${day}-${month}-${year}`;
+}
 
-  for (const locale of locales) {
+/*
+ * Hijri dates come from the MABIMS API.
+ * The service uses published Kemenag calendar data where available.
+ * It is independent from Kemenag, so this is not an official Kemenag API.
+ */
+const HIJRI_CACHE_PREFIX = "rpc-hijri-date:";
+
+async function fetchHijriDate(dateString) {
+  const cacheKey = `${HIJRI_CACHE_PREFIX}${dateString}`;
+
+  // Reuse a successful lookup for this Gregorian date.
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+
+    if (cached && cached.date === dateString && cached.text && cached.source) {
+      return cached;
+    }
+  } catch (e) {}
+
+  try {
+    const url = `https://api.mabims.dev/api/v1/convert?date=${encodeURIComponent(dateString)}&calendar=gregorian`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { Accept: "application/json" }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Hijri API returned HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const output = data && data.output;
+
+    // Validate the response before displaying or caching it.
+    if (
+      !output ||
+      !Number.isInteger(output.day) ||
+      !output.month_name ||
+      !Number.isInteger(output.year)
+    ) {
+      throw new Error("Hijri API response was incomplete");
+    }
+
+    const result = {
+      date: dateString,
+      text: `${output.day} ${output.month_name} ${output.year} H`,
+      source: data.source || "unknown",
+      warnings: Array.isArray(data.warnings) ? data.warnings : []
+    };
+
     try {
-      const formatter = new Intl.DateTimeFormat(locale, options);
-      if (formatter.resolvedOptions().calendar.startsWith("islamic")) {
-        return formatter.format(date);
-      }
+      localStorage.setItem(cacheKey, JSON.stringify(result));
     } catch (e) {}
-  }
 
-  return "Unavailable";
+    return result;
+  } catch (error) {
+    console.warn("Could not load the Hijri date:", error);
+    return null;
+  }
 }
 
 function getWordOfTheDay() {
   const pairs = (window.GAME_DATA && window.GAME_DATA.wordTwins) || [];
   if (!pairs.length) return null;
 
-  const dateObject = new Date();
   const today = getLocalDateString();
   let hash = 0;
+
   for (let i = 0; i < today.length; i++) {
     hash = ((hash << 5) - hash) + today.charCodeAt(i);
     hash |= 0;
@@ -267,8 +317,7 @@ function getWordOfTheDay() {
 
   return {
     date: today,
-    displayDate: formatGregorianDate(dateObject),
-    hijriDate: formatHijriDate(dateObject),
+    displayDate: formatGregorianDate(today),
     formal,
     everyday,
     why,
@@ -280,9 +329,15 @@ function getWordOfTheDay() {
 function renderWordOfTheDay() {
   const wrap = $("wotdCard");
   if (!wrap) return;
+
   wrap.innerHTML = "";
+
   const wotd = getWordOfTheDay();
-  if (!wotd) { wrap.hidden = true; return; }
+  if (!wotd) {
+    wrap.hidden = true;
+    return;
+  }
+
   wrap.hidden = false;
 
   const head = el("div", "", "ref-meta", wrap);
@@ -296,14 +351,32 @@ function renderWordOfTheDay() {
   dates.style.flexDirection = "column";
   dates.style.alignItems = "flex-end";
   dates.style.gap = "3px";
+
   el("small", wotd.displayDate, "muted", dates);
-  if (wotd.hijriDate !== "Unavailable") {
-    el("small", `Hijri: ${wotd.hijriDate}`, "muted", dates);
-  }
+
+  const hijriLine = el("small", "Hijri: Loading…", "muted", dates);
+  wrap.dataset.wotdDate = wotd.date;
+
+  fetchHijriDate(wotd.date).then(result => {
+    // Ignore an old response if the card has since been re-rendered.
+    if (wrap.dataset.wotdDate !== wotd.date) return;
+
+    if (!result) {
+      hijriLine.textContent = "Hijri: Unavailable";
+      return;
+    }
+
+    const label = result.source === "mabims-computed"
+      ? `Hijri: ${result.text} (calculated)`
+      : `Hijri: ${result.text}`;
+
+    hijriLine.textContent = label;
+  });
 
   const pairRow = el("p", "", "", wrap);
   pairRow.style.fontSize = "1.05rem";
   pairRow.innerHTML = `<strong>${wotd.formal}</strong> <span class="muted">→</span> <strong>${wotd.everyday}</strong>`;
+
   if (wotd.why) el("p", wotd.why, "muted", wrap);
 
   const row = el("div", "", "row", wrap);
