@@ -243,6 +243,7 @@ function runSpeedReading() {
   let qIdx = 0;
   let score = 0;
   let attempted = 0;
+  let mistakes = 0;
   let hearts = diffCfg.hearts;
   let playing = true;
   let readingStartedAt = 0;
@@ -273,8 +274,12 @@ function runSpeedReading() {
     renderCompartmentHeader(meta);
 
     const pct = accuracy();
+    const passed = won && mistakes <= 3;
+    const resultTitle = won
+      ? (passed ? "Speed Lab passed!" : "Speed Lab completed")
+      : msg;
 
-    el("h2", msg, "big", stage);
+    el("h2", resultTitle, "big", stage);
 
     el(
       "p",
@@ -285,7 +290,7 @@ function runSpeedReading() {
 
     el(
       "p",
-      `Accuracy: ${pct}%`,
+      `Accuracy: ${pct}% · Mistakes: ${mistakes}/${totalQuestions}`,
       "muted",
       stage
     );
@@ -306,17 +311,17 @@ function runSpeedReading() {
       );
     }
 
-    if (won && pct < 80) {
+    if (won && !passed) {
       el(
         "p",
-        "You completed the passages, but some answers need review. Try again and focus on the connections between ideas.",
+        "You completed the passages, but made more than three mistakes. Review the explanations and try again.",
         "muted",
         stage
       );
-    } else if (won) {
+    } else if (passed) {
       el(
         "p",
-        "You completed the reading tasks with strong accuracy.",
+        "You completed all five passages with no more than three mistakes.",
         "muted",
         stage
       );
@@ -459,7 +464,6 @@ function runSpeedReading() {
       el("p", q.q, "big", stage);
 
       const grid = el("div", "", "opt-grid", stage);
-
       const buttons = [];
 
       shuf(q.options).forEach(option => {
@@ -477,6 +481,7 @@ function runSpeedReading() {
               awardXP(10, { silent: true });
               sfx("good");
             } else {
+              mistakes++;
               hearts--;
               sfx("bad");
             }
