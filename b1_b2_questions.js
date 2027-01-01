@@ -188,18 +188,18 @@
   const sentenceRescue = [
     {
       prompt: "The road was icy. She drove slowly.",
-      sub: "Pick the most logical way to join the sentences.",
+      sub: "Join the sentences using 'so' to show a result.",
       answer: "The road was icy, so she drove slowly.",
       options: [
         "The road was icy, so she drove slowly.",
-        "The road was icy, but she drove slowly.",
-        "The road was icy unless she drove slowly."
+        "The road was icy, so she drive slowly.",
+        "The road was icy because she drove slowly."
       ],
       why: "'So' introduces a result. The icy road explains why she drove slowly."
     },
     {
       prompt: "He is rich. He lives simply.",
-      sub: "Pick the most logical way to join the sentences.",
+      sub: "Join the sentences using 'although' to show a contrast.",
       answer: "Although he is rich, he lives simply.",
       options: [
         "Although he is rich, he lives simply.",
@@ -210,7 +210,7 @@
     },
     {
       prompt: "You study regularly. You will improve.",
-      sub: "Pick the most logical way to join the sentences.",
+      sub: "Join the sentences using 'if' to express a condition.",
       answer: "If you study regularly, you will improve.",
       options: [
         "If you study regularly, you will improve.",
@@ -221,35 +221,35 @@
     },
     {
       prompt: "The task is difficult. ___, it is rewarding.",
-      sub: "Choose the best linking word.",
+      sub: "Choose the linking word that introduces a contrasting idea.",
       answer: "However",
       options: ["However", "Therefore", "For example"],
-      why: "'However' introduces a contrasting idea: the task is difficult, but it is rewarding."
+      why: "'However' introduces a contrasting idea. The task is difficult, but it is rewarding."
     },
     {
       prompt: "Water is scarce here. ___, farmers choose their crops carefully.",
-      sub: "Choose the best linking word.",
+      sub: "Choose the linking phrase that introduces a consequence.",
       answer: "As a result",
       options: ["As a result", "In contrast", "Similarly"],
       why: "'As a result' introduces a consequence. Limited water influences which crops farmers choose."
     },
     {
       prompt: "Many animals migrate. Swallows, ___, fly south in autumn.",
-      sub: "Choose the best linking word.",
+      sub: "Choose the phrase that introduces a specific example.",
       answer: "for instance",
       options: ["for instance", "however", "otherwise"],
       why: "'For instance' introduces a specific example of the broader statement."
     },
     {
-      prompt: "The city has invested heavily in cycling lanes. ___, air quality has improved.",
-      sub: "Choose the best linking word.",
+      prompt: "The city invested in cycling lanes to reduce traffic emissions. ___, air quality improved.",
+      sub: "Choose the linking word that introduces the intended result.",
       answer: "Consequently",
       options: ["Consequently", "Nevertheless", "For example"],
-      why: "'Consequently' introduces a result. The sentence presents improved air quality as a consequence of the investment."
+      why: "'Consequently' introduces a result. The sentence presents improved air quality as the intended consequence of the investment."
     },
     {
-      prompt: "The proposal was rejected. ___, the team kept working on it.",
-      sub: "Choose the best linking word.",
+      prompt: "The proposal was rejected. ___, the team continued working on it.",
+      sub: "Choose the linking word that introduces an unexpected continuation.",
       answer: "Nevertheless",
       options: ["Nevertheless", "Therefore", "For instance"],
       why: "'Nevertheless' introduces an outcome that contrasts with what the reader might expect after the rejection."
@@ -287,7 +287,6 @@
     },
     {
       prompt: "The ___ of solar panels has dropped sharply.",
-      sub: "Choose the right form.",
       answer: "cost",
       options: ["cost", "costly", "costing"],
       why: "'Cost' is a noun functioning as the subject of 'has dropped'."
