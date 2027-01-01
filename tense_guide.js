@@ -1,4 +1,4 @@
-/* Core tense lessons: meaning, formula, examples, timeline, contrast. Original wording. */
+/* Core tense lessons: meaning, formula, examples, timeline, contrast. */
 (() => {
   // code, title, rule, [+, -, ?], [[use, example]], time words, timeline, compare, [trap, fix, why], practice [sentence, right, wrong, wrong]
   const T = [
@@ -24,8 +24,8 @@
       ["have / has + been + V-ing", "have / has + not + been + V-ing", "Have / Has + subject + been + V-ing?"],
       [["How long", "I have been waiting for an hour."], ["Recent evidence", "Your eyes are red. Have you been crying?"]],
       "for, since, all day, lately, how long", "start ×≈≈≈≈≈≈ NOW", "Present Perfect counts results: I have written three emails. This tense shows duration: I have been writing all morning.",
-      ["I am studying since 7.", "I have been studying since 7.", "Since + a starting point needs a perfect tense."],
-      [["It ___ raining since noon.", "has been", "is", "was"], ["How long have you been ___?", "working", "work", "worked"], ["She has ___ three reports today.", "written", "been writing", "writing"]]],
+      ["I am studying since 7.", "I have been studying since 7.", "When an activity started in the past and continues now, use a perfect form with since + a starting point."],
+      [["It ___ raining since noon.", "has been", "is", "was"], ["How long have you been ___?", "working", "work", "worked"], ["She has ___ three reports today, and all three are finished.", "written", "been writing", "writing"]]],
     ["TG-05", "Past Simple", "Use it for finished actions and states at a finished time.",
       ["V2", "did not + V1", "Did + subject + V1?"],
       [["One event", "We moved in 2019."], ["Sequence", "He opened the door and left."], ["Past habit", "I played outside every day as a child."]],
@@ -36,7 +36,7 @@
       ["was / were + V-ing", "was / were + not + V-ing", "Was / Were + subject + V-ing?"],
       [["At a moment", "At eight I was having dinner."], ["Interrupted", "She was sleeping when the phone rang."], ["Two together", "I was cooking while he was cleaning."]],
       "while, when, at that moment, at 8 p.m. last night", "——≈≈×≈≈—— NOW (× interrupts)", "Past Simple is for the shorter event that interrupts.",
-      ["While I walked home, I was seeing an accident.", "While I was walking home, I saw an accident.", "The long action is continuous; the sudden one is simple."],
+      ["While I walked home, I was seeing an accident.", "While I was walking home, I saw an accident.", "Use Past Continuous to present an action as background or in progress. Use Past Simple to present another event as a completed occurrence."],
       [["They ___ TV when I arrived.", "were watching", "watch", "have watched"], ["He was driving when the tyre ___.", "burst", "was bursting", "has burst"], ["What were you ___ at noon?", "doing", "do", "did"]]],
     ["TG-07", "Past Perfect", "Use it for the earlier of two past times.",
       ["had + V3", "had + not + V3", "Had + subject + V3?"],
@@ -53,7 +53,7 @@
     ["TG-09", "Future Simple (will)", "Use will for predictions, promises and decisions made while speaking.",
       ["will + V1", "will not (won't) + V1", "Will + subject + V1?"],
       [["Decision now", "The phone is ringing. I will get it."], ["Promise", "I won't tell anyone."], ["Prediction", "I think she will pass."]],
-      "tomorrow, soon, I think, probably", "NOW ——→ ×", "Use am / is / are going to + V1 for plans already made, or when you can see it coming.",
+      "tomorrow, soon, I think, probably", "NOW ——→ ×", "Use going to for intentions and predictions based on present evidence. Use Present Continuous for future arrangements that have been made.",
       ["I will to call you.", "I will call you.", "Will is followed by V1 without to."],
       [["A: It's hot. B: I ___ the window.", "'ll open", "open", "opened"], ["Look at those clouds. It ___ rain.", "is going to", "going to", "will to"], ["If it rains, we ___ inside.", "will stay", "stayed", "would stay"]]],
     ["TG-10", "Future Continuous", "Use it for an action that will be in progress at a future moment.",
@@ -65,8 +65,8 @@
     ["TG-11", "Future Perfect", "Use it for something completed before a future time.",
       ["will + have + V3", "won't + have + V3", "Will + subject + have + V3?"],
       [["Deadline", "I will have finished by Friday."], ["Total by then", "By June she will have read 20 books."]],
-      "by, by then, by the time", "NOW ——×(done)——|deadline", "After by the time, use a present tense: by the time you arrive.",
-      ["By the time you will arrive, I will leave.", "By the time you arrive, I will have left.", "Present after by the time; Future Perfect for the earlier action."],
+      "by, by then, by the time", "NOW ——×(done)——|deadline", "In a future time clause beginning with by the time, use a present form rather than will. Present Simple and Present Perfect are both possible.",
+      ["By the time you will arrive, I will leave.", "By the time you arrive, I will have left.", "Use a present form after by the time; use Future Perfect for the action completed before that point."],
       [["By 2030, they ___ the bridge.", "will have built", "will build have", "have built"], ["She will have ___ by then.", "gone", "went", "go"], ["By the time he ___, we will have eaten.", "comes", "will come", "came"]]],
     ["TG-12", "Future Perfect Continuous", "Use it for how long an activity will have continued by a future time.",
       ["will + have + been + V-ing", "won't + have + been + V-ing", "Will + subject + have + been + V-ing?"],
@@ -75,6 +75,7 @@
       ["By July I will be living here for two years.", "By July I will have been living here for two years.", "For two years up to a future point needs have been."],
       [["By noon we will have been ___ for six hours.", "driving", "driven", "drive"], ["Next month he will have ___ teaching for ten years.", "been", "be", "being"], ["By Friday I ___ have been waiting a week.", "will", "am", "had"]]]
   ];
+
   const bank = {}, practice = {};
   T.forEach(([code, title, rule, form, uses, words, timeline, compare, [trap, fix, why], qs]) => {
     bank[code] = {
@@ -84,6 +85,7 @@
     };
     practice[code] = qs;
   });
+
   // The guide comes first, followed by the existing contrast lessons.
   window.LESSON_BANK = { ...bank, ...(window.LESSON_BANK || {}) };
   window.LESSON_PRACTICE = { ...(window.LESSON_PRACTICE || {}), ...practice };
