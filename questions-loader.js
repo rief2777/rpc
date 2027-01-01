@@ -3,7 +3,6 @@
   const D = window.GAME_DATA;
   if (!D) return;
 
-  // Apply drafted tags from level_tags.js to items that have no level.
   const T = window.LEVEL_TAGS || {};
   const fields = q => Array.isArray(q) ? [q[0], q[1]] : [
     q.prompt || q.q || q.task,
@@ -18,9 +17,7 @@
     else q.level = level;
   }));
 
-  // Legacy items from questions.js have no level. Mark them as "mixed".
-  // IMPORTANT: wordTwins items are arrays [word, twin, why], NOT objects.
-  const tag = (arr) => (arr || []).map(q =>
+  const tag = arr => (arr || []).map(q =>
     Array.isArray(q) ? q : { ...q, level: q.level || "mixed" }
   );
 
@@ -37,16 +34,13 @@
   ].forEach(k => {
     if (Array.isArray(D[k])) D[k] = tag(D[k]);
   });
-
-  // wordTwins: leave untouched (arrays, not objects).
 })();
 
-/* ===== Content fixes from review, applied after tagging ===== */
+/* ===== Content fixes from review ===== */
 (() => {
   const D = window.GAME_DATA;
   if (!D) return;
 
-  // Correct or broken sentences that were marked as errors.
   const bad = [
     "(A) Only she",
     "(A) Everyone (B) should bring",
@@ -57,7 +51,6 @@
     !bad.some(b => q.prompt.startsWith(b))
   );
 
-  // Distractors that were also correct English.
   const swap = [
     ["I ___ this film twice.", "saw", "am seeing"],
     ["I ___ that movie three times.", "saw", "am seeing"],
@@ -72,7 +65,6 @@
     }
   }));
 
-  // The passage never names the speaker "Emma".
   const fix = s => s.replace(/\bEmma\b/g, "the speaker");
 
   D.evidenceHunter.forEach(e => {
@@ -82,7 +74,6 @@
     e.opts = e.opts.map(fix);
   });
 
-  // Remove exact repeats (same prompt and answer).
   [
     "grammarDrill",
     "formLab",
@@ -109,7 +100,7 @@
   };
 
   ((window.GAME_DATA || {}).tenseLab || []).forEach(q => {
-    const level = levels[String(q.prompt).replace(/’/g, "'");
+    const level = levels[String(q.prompt).replace(/’/g, "'")];
     if (level) q.level = level;
   });
 })();
@@ -119,7 +110,6 @@
   const D = window.GAME_DATA;
   if (!D) return;
 
-  // Remove the elementary items previously carrying a B1-B2 label.
   const oldPrompts = new Set([
     "You did not hear the clerk. What do you say?",
     "You want to pay by card in a shop.",
@@ -133,7 +123,6 @@
     !oldPrompts.has(q.prompt)
   );
 
-  // Replace them with situations requiring more precise pragmatic choices.
   const revised = [
     {
       prompt: "A station clerk has just announced a platform number, but you did not hear it. You need to confirm the information.",
