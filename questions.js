@@ -1928,7 +1928,7 @@ window.GAME_DATA = {
    "answer": "is never",
    "options": [
     "is never",
-    "never is",
+    "is not never",
     "does never",
     "never does"
    ],
@@ -2016,7 +2016,7 @@ window.GAME_DATA = {
    "answer": "in",
    "options": [
     "in",
-    "on",
+    "of",
     "at",
     "to"
    ],
@@ -2040,7 +2040,7 @@ window.GAME_DATA = {
     "much",
     "many",
     "long ago",
-    "often"
+    "cost"
    ],
    "why": "Use much for price."
   },
@@ -2392,7 +2392,7 @@ window.GAME_DATA = {
     "take",
     "do",
     "make up",
-    "get"
+    "put"
    ],
    "why": "We take notes."
   },
@@ -3012,8 +3012,8 @@ window.GAME_DATA = {
   {
    "prompt": "That was the ___ answer in the set.",
    "sub": "Choose the right form.",
-   "answer": "concisest",
-   "options": ["concisest", "conciser", "concisely"],
+   "answer": "most concise",
+   "options": ["most concise", "more concise", "concisely"],
    "why": "Superlative adjective after 'the'."
   },
   {

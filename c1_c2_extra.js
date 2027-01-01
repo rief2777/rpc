@@ -276,7 +276,7 @@
       options: [
         "would not have sounded",
         "will not sound",
-        "would not sound"
+        "did not sound"
       ],
       tense: "Third conditional with inversion",
       why: "The inverted 'Had the sensor failed' expresses an unreal past condition. Its hypothetical result takes 'would have' plus the past participle.",

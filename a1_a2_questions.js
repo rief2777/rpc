@@ -16,9 +16,9 @@
     { prompt: "___ you at home yesterday?", answer: "Were", options: ["Were", "Was", "Did"], why: "The past form of 'be' used with 'you' is 'were'." },
     { prompt: "I don't have ___ money in my pocket.", answer: "any", options: ["any", "some", "a"], why: "'Money' is uncountable. 'Any' is commonly used in negative sentences." },
     { prompt: "This book is ___ than that one.", answer: "cheaper", options: ["cheaper", "cheap", "cheapest"], why: "Use the comparative form 'cheaper' when comparing two things with 'than'." },
-    { prompt: "___ you like a cup of tea?", answer: "Would", options: ["Would", "Are", "Do"], why: "'Would you like...?' is a polite way to offer something." },
+    { prompt: "___ you like a cup of tea?", answer: "Would", options: ["Would", "Are", "Is"], why: "'Would you like...?' is a polite way to offer something." },
     { prompt: "We ___ to the cinema last night.", answer: "went", options: ["went", "go", "have gone"], why: "'Last night' refers to a finished time in the past, so use the past simple." },
-    { prompt: "The weather ___ very nice today.", answer: "is", options: ["is", "are", "was"], why: "'Weather' is an uncountable singular noun, so use 'is'." },
+    { prompt: "The weather ___ very nice today.", answer: "is", options: ["is", "are", "be"], why: "'Weather' is an uncountable singular noun, so use 'is'." },
     { prompt: "Can you ___ the window, please?", answer: "open", options: ["open", "opened", "opening"], why: "Modal verbs such as 'can' are followed by the base form of the verb." },
     { prompt: "She ___ coffee every morning.", answer: "drinks", options: ["drinks", "drink", "is drinking"], why: "Use the present simple for habits. Add '-s' to the verb with a third-person singular subject." },
     { prompt: "There ___ some milk in the fridge.", answer: "is", options: ["is", "are", "has"], why: "'Milk' is uncountable, so use the singular form 'is'." },
@@ -155,16 +155,16 @@
   ].map(q => ({ ...q, level: "A1-A2" }));
 
   const formLab = [
-    { prompt: "She is a ___ girl.", answer: "kind", options: ["kind", "kindly", "kindness"], why: "An adjective describes the noun 'girl'. 'Kindness' is a noun, while 'kindly' is usually an adverb." },
-    { prompt: "He speaks ___ .", answer: "clearly", options: ["clearly", "clear", "clearness"], why: "An adverb describes how someone performs an action. 'Clearly' describes the verb 'speaks'." },
+    { prompt: "She is a ___ girl.", answer: "kind", options: ["kind", "kinder", "kindness"], why: "An adjective describes the noun 'girl'. 'Kindness' is a noun, and 'kinder' needs a comparison." },
+    { prompt: "He speaks ___.", answer: "clearly", options: ["clearly", "clear", "clearness"], why: "An adverb describes how someone performs an action. 'Clearly' describes the verb 'speaks'." },
     { prompt: "They have a ___ house.", answer: "big", options: ["big", "bigly", "bigness"], why: "An adjective describes the noun 'house'." },
-    { prompt: "She runs ___ .", answer: "fast", options: ["fast", "fastly", "fastness"], why: "'Fast' can function as both an adjective and an adverb. 'Fastly' is not the standard form." },
+    { prompt: "She runs ___.", answer: "fast", options: ["fast", "fastly", "fastness"], why: "'Fast' can function as both an adjective and an adverb. 'Fastly' is not the standard form." },
     { prompt: "It is a ___ day today.", answer: "sunny", options: ["sunny", "sun", "sunshine"], why: "The sentence needs an adjective to describe 'day'." },
-    { prompt: "He did the work ___ .", answer: "well", options: ["well", "good", "goodness"], why: "The sentence needs an adverb to describe how he did the work. 'Well' is the adverb corresponding to 'good'." },
+    { prompt: "He did the work ___.", answer: "well", options: ["well", "good", "goodness"], why: "The sentence needs an adverb to describe how he did the work. 'Well' is the adverb corresponding to 'good'." },
     { prompt: "This is a ___ book.", answer: "boring", options: ["boring", "bored", "bore"], why: "'Boring' describes something that causes boredom. 'Bored' describes how a person feels." },
     { prompt: "I feel ___ today.", answer: "tired", options: ["tired", "tiring", "tire"], why: "'Tired' describes how the person feels. 'Tiring' describes something that causes tiredness." },
     { prompt: "Please be ___ with the glass.", answer: "careful", options: ["careful", "carefully", "care"], why: "Use an adjective after the linking verb 'be' to describe the person." },
-    { prompt: "They arrived ___ .", answer: "late", options: ["late", "lately", "lateness"], why: "'Late' describes when they arrived. 'Lately' means recently." }
+    { prompt: "They arrived ___.", answer: "late", options: ["late", "lately", "lateness"], why: "'Late' describes when they arrived. 'Lately' means recently." }
   ].map(q => ({ ...q, level: "A1-A2" }));
 
   const survivalTrip = [

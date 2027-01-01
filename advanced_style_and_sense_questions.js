@@ -238,16 +238,11 @@
   "level": "C1-C2"
  },
  {
-  "prompt": "(A) The school (B) has updated (C) their (D) timetable.",
+  "prompt": "(A) The library (B) has updated (C) it’s (D) timetable.",
   "sub": "Which part is wrong?",
-  "answer": "their",
-  "options": [
-   "The school",
-   "has updated",
-   "their",
-   "timetable."
-  ],
-  "why": "In formal English, one institution takes \"its\".",
+  "answer": "it’s",
+  "options": ["The library", "has updated", "it’s", "timetable."],
+  "why": "“It’s” means “it is”. Use “its” for possession.",
   "level": "B1-B2"
  },
  {

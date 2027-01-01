@@ -81,7 +81,7 @@ window.GAME_DATA.grammarDrill = (window.GAME_DATA.grammarDrill || []).concat([
     "options": [
       "drinking",
       "has drunk",
-      "had drunk",
+      "has drink",
       "drinks"
     ],
     "answer": "has drunk",

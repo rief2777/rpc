@@ -50,3 +50,35 @@
   }));
   window.CONTENT_FIXES = { rows: FIXES.length, applied };
 })();
+
+/* Main idea items: the odd sentence now shares the topic but does not support the point. */
+(() => {
+  const ODD = {
+    "Cycling improves health": "Many cyclists choose bicycles in bright colours.",
+    "Libraries help communities": "Libraries often arrange books by subject number.",
+    "Plastic harms sea life": "Plastic is used to make many household goods.",
+    "Exercise reduces stress": "Gyms usually charge a monthly membership fee.",
+    "Online shopping is convenient": "Online shops often use delivery companies.",
+    "Trees cool cities": "Different tree species grow at different speeds.",
+    "Learning a language opens job options": "Some languages use their own writing systems.",
+    "Breakfast helps students focus": "Breakfast foods differ from country to country.",
+    "The hotel gives good service": "The hotel has eighty rooms on four floors.",
+    "Live events are exciting": "Tickets for live events are often sold online.",
+    "Cities should support cycling": "Bicycles were invented long before electric cars.",
+    "A gap year builds independence": "Students usually take a gap year before university.",
+    "Sleep supports memory": "Adults and children often go to bed at different times.",
+    "Vocabulary grows through reading": "Many readers prefer printed books to screens.",
+    "Standardised test scores": "Many standardised tests are now taken on computers.",
+    "Vocabulary development": "Dictionaries usually list words in alphabetical order.",
+    "Cities should invest in cycling": "Cycling clubs often organise weekend rides outside the city.",
+    "A gap year can develop": "Some universities allow students to postpone their place."
+  };
+  (window.GAME_DATA?.sentenceRescue || []).forEach(q => {
+    if (!q.prompt.startsWith("Main idea: ")) return;
+    const key = Object.keys(ODD).find(k => q.prompt.startsWith("Main idea: " + k));
+    if (!key) return;
+    q.options = q.options.map(o => (o === q.answer ? ODD[key] : o));
+    q.answer = ODD[key];
+    q.why = "It is on the same topic, but it does not support the main idea.";
+  });
+})();
