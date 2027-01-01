@@ -160,7 +160,7 @@ function masteredBands() {
   return countByBand;
 }
 
-/* CEFR earned ONLY from band mastery, not XP */
+/* Practice estimate based on game clears, not formal CEFR assessment. */
 function getMasteredCefr() {
   const m = masteredBands();
   if (m["C1-C2"] >= BAND_MASTERY_TARGET["C1-C2"] && m["B1-B2"] >= BAND_MASTERY_TARGET["B1-B2"]) {
@@ -284,7 +284,6 @@ let teacherUnlocked = false;
 try {
   const s = localStorage.getItem("riefcourse-level");
   if (s && LEVELS.includes(s)) activeLevel = s;
-  // First visit only: start at A1-A2. Anyone with saved progress keeps "All".
   else if (![SEEN_KEY, PASS_KEY].some(k => localStorage.getItem(k))) activeLevel = "A1-A2";
   teacherUnlocked = localStorage.getItem(UNLOCK_KEY) === "1";
 } catch (e) {}
@@ -325,7 +324,6 @@ function filterLevel(arr) {
   if (!Array.isArray(arr)) return [];
   if (activeLevel === "All") return arr;
   const exact = arr.filter(q => q && q.level === activeLevel);
-  // Untagged items are used only when a game has nothing tagged for this level.
   return exact.length ? exact : arr.filter(q => !q?.level || q.level === "mixed");
 }
 
@@ -446,7 +444,7 @@ function showHome() {
   clearTimers();
   activeGameId = null;
   if ($("playView")) $("playView").hidden = true;
-  if ($("homeView")) $("homeView").hidden = false;
+  if ($("homeView")) $("("homeView").hidden = false;
   if ($("floatControls")) $("floatControls").hidden = false;
   renderPassport();
   renderWordOfTheDay();
@@ -498,21 +496,21 @@ function renderPassport() {
   if (passportExpanded) {
     const panel = el("div", "", "passport-panel", card);
 
-    el("p", `Mastered CEFR: ${mastered.code} (${mastered.band}) — ${mastered.desc}`, "muted", panel);
-    el("p", `Engagement: Level ${level} (${xp} XP). XP rewards effort; CEFR reflects 80%+ mastery clears.`, "muted", panel);
+    el("p", `RPC practice estimate: ${mastered.code} band (${mastered.band})`, "muted", panel);
+    el("p", `Engagement: Level ${level} (${xp} XP). XP rewards participation; practice estimates summarise game clears, not certified CEFR proficiency.`, "muted", panel);
 
     const bar = el("progress", "", "", panel);
     bar.max = 100; bar.value = xpInLevel;
     el("p", `${xpInLevel}/100 XP to Level ${level + 1}`, "muted", panel);
 
-    el("h2", "Band Mastery", "", panel);
+    el("h2", "Practice clears by band", "", panel);
     Object.entries(BAND_MASTERY_TARGET).forEach(([bandName, target]) => {
       const cleared = bands[bandName] || 0;
       const pct = Math.min(100, Math.round((cleared / target) * 100));
       const box = el("div", "", "skill-diag", panel);
       const rowTop = el("div", "", "skill-row", box);
       el("strong", bandName, "", rowTop);
-      el("span", `${cleared}/${target} modes cleared`, "muted", rowTop);
+      el("span", `${cleared}/${target} game modes at 80%+ best score`, "muted", rowTop);
       const sb = el("progress", "", "", box);
       sb.max = 100; sb.value = pct;
     });
@@ -534,7 +532,7 @@ function renderPassport() {
       sbar.max = 100; sbar.value = est ? Math.round(est.accuracy * 100) : 0;
     });
 
-    el("p", "Estimates use your multiple-choice answers across sessions. They cover reading, grammar and vocabulary practice, not speaking, listening or free writing.", "muted", panel);
+    el("p", "These are provisional practice estimates based on best scores in selected game modes. They are not CEFR proficiency results or a substitute for a validated assessment. Current multiple-choice evidence mainly covers reading, grammar and vocabulary, not speaking, listening or independent writing.", "muted", panel);
 
     const row = el("div", "", "row", panel);
     if (vaultItems.length) {
@@ -572,7 +570,6 @@ function renderHomeList() {
   const list = $("gameList");
   if (!list) return;
   list.innerHTML = "";
-  // Speaking tiles come first. Their scripts add them to this list.
   (window.SPEAKING_TILES || []).forEach(({ id, title, desc, open, lane = "speaking", label = "Speaking" }) => {
     const li = el("li", "", "", list);
     li.dataset.lane = lane;
