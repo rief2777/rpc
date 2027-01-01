@@ -12,11 +12,14 @@ const ehUpdateTheta = (theta, b, score) =>
 
 function poolForGame(id) {
   const D = window.GAME_DATA || {};
+
   if (id === "word-twins") {
     const pairs = D.wordTwins || [];
     const all = pairs.map(p => p[1]);
+
     return filterLevel(pairs.map(([hard, twin, why, level]) => {
       const others = [...new Set(all.filter(t => t !== twin))];
+
       return {
         prompt: hard,
         sub: "Pick the everyday twin.",
@@ -27,11 +30,13 @@ function poolForGame(id) {
       };
     }));
   }
+
   if (id === "sentence-rescue") return filterLevel(D.sentenceRescue || []);
   if (id === "grammar-drill") return filterLevel(D.grammarDrill || []);
   if (id === "survival-trip") return filterLevel(D.survivalTrip || []);
   if (id === "form-lab") return filterLevel(D.formLab || []);
   if (id === "tense-lab") return filterLevel(D.tenseLab || []);
+
   if (id === "paragraph-desk") {
     return filterLevel((D.paragraphDesk || []).map(t => ({
       prompt: t.task,
@@ -42,67 +47,154 @@ function poolForGame(id) {
       why: t.why
     })));
   }
+
   if (id === "evidence-hunter") {
     const old = (D.evidenceHunter || []).map(e => ({
-      prompt: e.q, sub: (e.lines || []).join(" "), answer: e.ans, level: e.level, lines: e.lines, proof: e.proof, options: e.opts, why: e.why
+      prompt: e.q,
+      sub: (e.lines || []).join(" "),
+      answer: e.ans,
+      level: e.level,
+      lines: e.lines,
+      proof: e.proof,
+      options: e.opts,
+      why: e.why
     }));
+
     const cat = (D.evidenceHunterCAT || []).map(c => ({
       prompt: c.prompt,
       sub: (c.sentences || []).join(" "),
       answer: c.options[c.correctOptionIndex],
       options: c.options,
       why: c.receipt,
-      level: c.level, lines: c.sentences, proof: c.proofIndex
+      level: c.level,
+      lines: c.sentences,
+      proof: c.proofIndex
     }));
+
     return filterLevel([...old, ...cat]);
   }
+
   return [];
 }
 
 const LOG_KEY = "riefcourse-responses";
-const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) { return []; } };
+
+const readLog = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LOG_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+};
+
 function logResponse(game, q, ok) {
   const log = readLog();
-  log.push([new Date().toISOString(), game, `${q.sub ? q.sub + " | " : ""}${q.prompt}`, q.level || "", ok ? 1 : 0]);
-  try { localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-3000))); } catch (e) {}
+
+  log.push([
+    new Date().toISOString(),
+    game,
+    `${q.sub ? q.sub + " | " : ""}${q.prompt}`,
+    q.level || "",
+    ok ? 1 : 0
+  ]);
+
+  try {
+    localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-3000)));
+  } catch (e) {}
 }
+
 function downloadLog() {
   const cell = v => `"${String(v).replace(/"/g, '""')}"`;
-  const rows = [["time", "game", "item", "level", "correct"], ...readLog()];
-  const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  const rows = [
+    ["time", "game", "item", "level", "correct"],
+    ...readLog()
+  ];
+
+  const url = URL.createObjectURL(
+    new Blob(
+      ["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")],
+      { type: "text/csv" }
+    )
+  );
+
   const a = el("a", "", "", document.body);
-  a.href = url; a.download = "riefcourse-answers.csv"; a.click(); a.remove();
+  a.href = url;
+  a.download = "riefcourse-answers.csv";
+  a.click();
+  a.remove();
+
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Next item: the unused one closest to the learner's current estimate.
-// Recently seen items are penalised; a little noise avoids a fixed order.
+// Return a starting estimate from the learner's existing skill record.
+function startingTheta(skill) {
+  if (!skill || typeof skillEstimate !== "function") return 1.4;
+
+  const previous = skillEstimate(skill);
+
+  if (!previous || !previous.enough) return 1.4;
+
+  if (previous.band === "A1-A2") return 1.0;
+  if (previous.band === "B1-B2") return 1.7;
+  if (previous.band === "C1-C2") return 2.3;
+
+  return 1.4;
+}
+
+// Select an unused question closest to the relevant skill estimate.
+// A function can be supplied so mixed sessions use separate estimates.
 function pickAdaptive(candidates, theta, seen) {
-  let best = 0, bestCost = Infinity;
+  let best = 0;
+  let bestCost = Infinity;
+
   candidates.forEach((q, i) => {
-    const cost = Math.abs(estimateDifficulty(q) - theta) + (seen.has(questionFingerprint(q)) ? 1 : 0) + Math.random() * 0.4;
-    if (cost < bestCost) { best = i; bestCost = cost; }
+    const target = typeof theta === "function" ? theta(q) : theta;
+
+    const cost =
+      Math.abs(estimateDifficulty(q) - target) +
+      (seen.has(questionFingerprint(q)) ? 1 : 0) +
+      Math.random() * 0.4;
+
+    if (cost < bestCost) {
+      best = i;
+      bestCost = cost;
+    }
   });
+
   return candidates.splice(best, 1)[0];
 }
 
-// Ability estimate that allows for lucky guesses (grid-based EAP).
-// c = chance of guessing right, b = item difficulty from its level tag.
-function estimateAbility(responses) {
-  const grid = Array.from({ length: 45 }, (_, i) => 0.5 + i * 0.05);
-  const logs = grid.map(t => responses.reduce((sum, { b, c, ok }) => {
-    const p = c + (1 - c) / (1 + Math.exp(-2.5 * (t - b)));
-    return sum + Math.log(ok ? p : 1 - p);
-  }, -((t - 1.6) ** 2) / (2 * 0.7 ** 2)));
+// Ability estimate using a guessing-aware response model.
+// The prior is centred on the learner's previous estimate for that skill.
+function estimateAbility(responses, prior = 1.6) {
+  const grid = Array.from(
+    { length: 45 },
+    (_, i) => 0.5 + i * 0.05
+  );
+
+  const logs = grid.map(t =>
+    responses.reduce((sum, { b, c, ok }) => {
+      const p = c + (1 - c) / (1 + Math.exp(-2.5 * (t - b)));
+
+      return sum + Math.log(ok ? p : 1 - p);
+    }, -((t - prior) ** 2) / (2 * 0.7 ** 2))
+  );
+
   const max = Math.max(...logs);
-  const w = logs.map(l => Math.exp(l - max));
-  return grid.reduce((s, t, i) => s + t * w[i], 0) / w.reduce((s, x) => s + x, 0);
+  const weights = logs.map(l => Math.exp(l - max));
+
+  return grid.reduce(
+    (sum, t, i) => sum + t * weights[i],
+    0
+  ) / weights.reduce((sum, w) => sum + w, 0);
 }
 
 function runQuiz({ items, label, meta }) {
   clearTimers();
+
   const stage = $("stage");
   if (!stage) return;
+
   stage.innerHTML = "";
 
   if (!items || !items.length) {
@@ -117,91 +209,250 @@ function runQuiz({ items, label, meta }) {
   const total = Math.min(10, items.length);
   const pool = [];
 
-  let idx = 0, score = 0, hearts = heartsForDiff(), theta = 1.4;
-  const responses = [];
+  let idx = 0;
+  let score = 0;
+  let hearts = heartsForDiff();
+
+  // Responses are separated by skill.
+  const responsesBySkill = {};
+
+  const getQuestionSkill = q =>
+    skillOfGame(q.game || gameKey) || skillOfGame(gameKey) || "general";
+
+  const getQuestionTheta = q => {
+    const skill = getQuestionSkill(q);
+    const responses = responsesBySkill[skill] || [];
+
+    return estimateAbility(
+      responses,
+      startingTheta(skill)
+    );
+  };
 
   const finish = reason => {
     clearTimers();
     sfx("stamp");
     stage.innerHTML = "";
+
     const card = el("div", "", "briefing-card", stage);
+
     el("h2", reason, "", card);
     el("p", `This round: ${score} / ${total}`, "muted", card);
+
     const own = skillOfGame(activeGameId);
-    SKILL_META.filter(skill => (own ? skill.key === own : skillEstimate(skill.key))).forEach(skill =>
-      el("p", `${skill.label}, all sessions: ${describeEstimate(skill.key)}`, "muted", card));
-    el("p", "A practice estimate from these questions, not an official CEFR level.", "muted", card);
+
+    SKILL_META
+      .filter(skill => (
+        own
+          ? skill.key === own
+          : skillEstimate(skill.key)
+      ))
+      .forEach(skill => {
+        el(
+          "p",
+          `${skill.label}, all sessions: ${describeEstimate(skill.key)}`,
+          "muted",
+          card
+        );
+      });
+
+    el(
+      "p",
+      "A practice estimate from these questions, not an official CEFR level.",
+      "muted",
+      card
+    );
 
     if (activeGameId && activeGameId !== "quick-play") {
-      // Only fully level-tagged sessions count toward mastery.
-      if (typeof recordLevelPerformance === "function" && total >= 5 && pool.every(q => q.level === activeLevel)) {
-        recordLevelPerformance(activeLevel, activeGameId, score, total);
+      // Only fully level-tagged sessions count toward practice mastery.
+      if (
+        typeof recordLevelPerformance === "function" &&
+        total >= 5 &&
+        pool.every(q => q.level === activeLevel)
+      ) {
+        recordLevelPerformance(
+          activeLevel,
+          activeGameId,
+          score,
+          total
+        );
       }
     }
 
     const row = el("div", "", "row", card);
-    btn("Play again", () => runQuiz({ items, label, meta }), "primary", row);
+
+    btn(
+      "Play again",
+      () => runQuiz({ items, label, meta }),
+      "primary",
+      row
+    );
+
     btn("Home", showHome, "", row);
     btn("Download my answers", downloadLog, "", row);
   };
 
   const next = () => {
     if (hearts <= 0 || idx >= total) {
-      return finish(hearts <= 0 ? "Out of hearts" : "Session complete");
+      return finish(
+        hearts <= 0 ? "Out of hearts" : "Session complete"
+      );
     }
 
-    const q = pickAdaptive(candidates, theta, seen);
+    const q = pickAdaptive(
+      candidates,
+      getQuestionTheta,
+      seen
+    );
+
     pool.push(q);
     markQuestionsSeen(gameKey, [q]);
+
     stage.innerHTML = "";
 
     const hud = el("div", "", "hud-bar", stage);
-    hud.innerHTML = `<span>${label}</span><span>${idx + 1}/${total}</span><span>${"♥ ".repeat(hearts).trim()}</span><span>${score} pts</span>`;
+
+    hud.innerHTML = `
+      <span>${label}</span>
+      <span>${idx + 1}/${total}</span>
+      <span>${"♥ ".repeat(hearts).trim()}</span>
+      <span>${score} pts</span>
+    `;
 
     const qBox = el("div", "", "question-box", stage);
-    if (q.sub) el("div", q.sub, "question-sub", qBox);
+
+    if (q.sub) {
+      el("div", q.sub, "question-sub", qBox);
+    }
+
     el("div", q.prompt, "question-main", qBox);
 
     const grid = el("div", "", "opt-grid", stage);
+
     shuf(q.options).forEach((opt, i) => {
       const settle = ok => {
-        const proofChoices = q.lines && Number.isInteger(q.proof) ? q.lines.length : 1;
-        const chance = 1 / (q.options.length * proofChoices);
-        responses.push({ b: estimateDifficulty(q), c: chance, ok });
+        const proofChoices =
+          q.lines && Number.isInteger(q.proof)
+            ? q.lines.length
+            : 1;
+
+        const chance =
+          1 / (q.options.length * proofChoices);
+
+        const skill = getQuestionSkill(q);
+
+        if (!responsesBySkill[skill]) {
+          responsesBySkill[skill] = [];
+        }
+
+        responsesBySkill[skill].push({
+          b: estimateDifficulty(q),
+          c: chance,
+          ok
+        });
+
+        // Keep the long-term skill record and the session estimate separate.
         recordEvidence(gameKey, q, chance, ok);
-        theta = estimateAbility(responses);
 
         logResponse(gameKey, q, ok);
+
         stage.innerHTML = "";
-        if (ok) { score++; awardXP(); markVaultClean(q); } else { hearts--; breakStreak(); sfx("bad"); addToVault(q); }
+
+        if (ok) {
+          score++;
+          awardXP();
+          markVaultClean(q);
+        } else {
+          hearts--;
+          breakStreak();
+          sfx("bad");
+          addToVault(q);
+        }
 
         const resBox = el("div", "", "question-box", stage);
-        el("div", ok ? "Correct" : `Answer: ${q.answer}`, "question-main", resBox);
-        if (q.why) el("div", q.why, "question-sub", resBox);
 
-        // Use the original game ID in Quick Play so the correct lesson can be suggested.
-        if (!ok) window.showLessonFor?.(q.game || gameKey, q, resBox);
+        el(
+          "div",
+          ok ? "Correct" : `Answer: ${q.answer}`,
+          "question-main",
+          resBox
+        );
+
+        if (q.why) {
+          el("div", q.why, "question-sub", resBox);
+        }
+
+        // Preserve the original game ID in Quick Play.
+        if (!ok) {
+          window.showLessonFor?.(
+            q.game || gameKey,
+            q,
+            resBox
+          );
+        }
 
         const row = el("div", "", "row", stage);
-        btn(idx + 1 < total && hearts > 0 ? "Next" : "See results", () => {
-          idx++;
-          next();
-        }, "primary", row);
+
+        btn(
+          idx + 1 < total && hearts > 0
+            ? "Next"
+            : "See results",
+          () => {
+            idx++;
+            next();
+          },
+          "primary",
+          row
+        );
       };
 
-      // Reading items: a right answer only counts once it is proved.
+      // Reading questions require both a correct answer and its evidence.
       btn(`${i + 1}. ${opt}`, () => {
         const right = norm(opt) === norm(q.answer);
-        if (!right || !q.lines || !Number.isInteger(q.proof)) return settle(right);
+
+        if (!right || !q.lines || !Number.isInteger(q.proof)) {
+          return settle(right);
+        }
+
         sfx("stamp");
+
         qBox.innerHTML = "";
-        el("div", `Your answer: ${opt}`, "question-sub", qBox);
-        el("div", "Which sentence proves it?", "question-main", qBox);
+
+        el(
+          "div",
+          `Your answer: ${opt}`,
+          "question-sub",
+          qBox
+        );
+
+        el(
+          "div",
+          "Which sentence proves it?",
+          "question-main",
+          qBox
+        );
+
         grid.innerHTML = "";
-        q.lines.forEach((line, n) => btn(line, () => {
-          settle(n === q.proof);
-          if (n !== q.proof) el("p", `Your answer was right. The proof is: “${q.lines[q.proof]}”`, "muted", stage);
-        }, "", grid));
+
+        q.lines.forEach((line, n) => {
+          btn(
+            line,
+            () => {
+              settle(n === q.proof);
+
+              if (n !== q.proof) {
+                el(
+                  "p",
+                  `Your answer was right. The proof is: “${q.lines[q.proof]}”`,
+                  "muted",
+                  stage
+                );
+              }
+            },
+            "",
+            grid
+          );
+        });
       }, "", grid);
     });
   };
@@ -209,29 +460,67 @@ function runQuiz({ items, label, meta }) {
   next();
 }
 
-function registerMCQ({ id, title, lane, laneLabel, target, goal, passRule, blurb, poolFn }) {
+function registerMCQ({
+  id,
+  title,
+  lane,
+  laneLabel,
+  target,
+  goal,
+  passRule,
+  blurb,
+  poolFn
+}) {
   window.GAME_REGISTRY[id] = {
-    id, title, lane, laneLabel, target, goal, passRule, blurb,
-    start: meta => runQuiz({ items: poolFn(), label: title, meta })
+    id,
+    title,
+    lane,
+    laneLabel,
+    target,
+    goal,
+    passRule,
+    blurb,
+    start: meta => runQuiz({
+      items: poolFn(),
+      label: title,
+      meta
+    })
   };
 }
 
 window.quickPlay = function() {
   const mix = [];
-  ["word-twins", "sentence-rescue", "grammar-drill", "form-lab", "survival-trip", "tense-lab"].forEach(id => {
+
+  [
+    "word-twins",
+    "sentence-rescue",
+    "grammar-drill",
+    "form-lab",
+    "survival-trip",
+    "tense-lab"
+  ].forEach(id => {
     const p = poolForGame(id);
-    if (p.length) shuf(p).slice(0, 2).forEach(q => mix.push({ ...q, game: id }));
+
+    if (p.length) {
+      shuf(p).slice(0, 2).forEach(q => {
+        mix.push({ ...q, game: id });
+      });
+    }
   });
+
   if (!mix.length) {
     alert("No questions loaded for Quick Play.");
     return;
   }
+
   activeGameId = "quick-play";
+
   if ($("homeView")) $("homeView").hidden = true;
   if ($("floatControls")) $("floatControls").hidden = true;
   if ($("playView")) $("playView").hidden = false;
   if ($("stage")) $("stage").hidden = false;
   if ($("activeTitle")) $("activeTitle").textContent = "Quick Play";
+
   runQuiz({
     items: mix,
     label: "Quick Play",
