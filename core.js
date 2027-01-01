@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 const shuf = arr => {
   const b = [...arr];
@@ -234,8 +235,13 @@ function getLocalDateString() {
 }
 
 function formatGregorianDate(dateString) {
-  const [year, month, day] = dateString.split("-");
-  return `${day}-${month}-${year}`;
+  const date = new Date(`${dateString}T00:00:00Z`);
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(date);
 }
 
 /*
@@ -342,19 +348,42 @@ function renderWordOfTheDay() {
 
   const head = el("div", "", "ref-meta", wrap);
   head.style.display = "flex";
+  head.style.flexWrap = "wrap";
   head.style.justifyContent = "space-between";
   head.style.alignItems = "center";
-  head.innerHTML = `<h2>${window.ICONS.sparkles || ""} Word of the Day</h2>`;
+  head.style.columnGap = "16px";
+  head.style.rowGap = "10px";
+  head.style.paddingBottom = "12px";
+  head.style.borderBottom = "1px solid var(--border, rgba(127, 127, 127, 0.25))";
+
+  const heading = el("h2", "", "", head);
+  heading.style.display = "flex";
+  heading.style.alignItems = "center";
+  heading.style.gap = "7px";
+  heading.style.margin = "0";
+
+  if (window.ICONS.sparkles) {
+    const icon = el("span", "", "", heading);
+    icon.innerHTML = window.ICONS.sparkles;
+    icon.setAttribute("aria-hidden", "true");
+  }
+
+  el("span", "Word of the Day", "", heading);
 
   const dates = el("div", "", "", head);
   dates.style.display = "flex";
   dates.style.flexDirection = "column";
   dates.style.alignItems = "flex-end";
   dates.style.gap = "3px";
+  dates.style.flex = "0 0 auto";
+  dates.style.textAlign = "right";
+  dates.style.fontVariantNumeric = "tabular-nums";
 
   el("small", wotd.displayDate, "muted", dates);
 
-  const hijriLine = el("small", "Hijri: Loading…", "muted", dates);
+  // Reserve the second line while the API responds, avoiding a layout jump.
+  const hijriLine = el("small", "\u00a0", "muted", dates);
+  hijriLine.style.minHeight = "1em";
   wrap.dataset.wotdDate = wotd.date;
 
   fetchHijriDate(wotd.date).then(result => {
@@ -362,24 +391,35 @@ function renderWordOfTheDay() {
     if (wrap.dataset.wotdDate !== wotd.date) return;
 
     if (!result) {
-      hijriLine.textContent = "Hijri: Unavailable";
+      hijriLine.textContent = "Unavailable";
       return;
     }
 
-    const label = result.source === "mabims-computed"
-      ? `Hijri: ${result.text} (calculated)`
-      : `Hijri: ${result.text}`;
-
-    hijriLine.textContent = label;
+    hijriLine.textContent = result.source === "mabims-computed"
+      ? `${result.text} (calculated)`
+      : result.text;
   });
 
-  const pairRow = el("p", "", "", wrap);
-  pairRow.style.fontSize = "1.05rem";
-  pairRow.innerHTML = `<strong>${wotd.formal}</strong> <span class="muted">→</span> <strong>${wotd.everyday}</strong>`;
+  const content = el("div", "", "", wrap);
+  content.style.paddingTop = "12px";
 
-  if (wotd.why) el("p", wotd.why, "muted", wrap);
+  const pairRow = el("p", "", "", content);
+  pairRow.style.fontSize = "1.1rem";
+  pairRow.style.fontWeight = "600";
+  pairRow.style.lineHeight = "1.45";
+  pairRow.style.margin = "0 0 8px";
+
+  el("span", wotd.formal, "", pairRow);
+  el("span", " → ", "muted", pairRow);
+  el("span", wotd.everyday, "", pairRow);
+
+  if (wotd.why) {
+    const explanation = el("p", wotd.why, "muted", content);
+    explanation.style.margin = "0";
+  }
 
   const row = el("div", "", "row", wrap);
+  row.style.marginTop = "14px";
   btn("Practise in Word Twins", () => startGame("word-twins"), "", row);
 }
 
