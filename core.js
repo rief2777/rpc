@@ -284,6 +284,8 @@ let teacherUnlocked = false;
 try {
   const s = localStorage.getItem("riefcourse-level");
   if (s && LEVELS.includes(s)) activeLevel = s;
+  // First visit only: start at A1-A2. Anyone with saved progress keeps "All".
+  else if (![SEEN_KEY, PASS_KEY].some(k => localStorage.getItem(k))) activeLevel = "A1-A2";
   teacherUnlocked = localStorage.getItem(UNLOCK_KEY) === "1";
 } catch (e) {}
 
