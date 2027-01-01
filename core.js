@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 const shuf = arr => {
   const b = [...arr];
@@ -81,31 +80,53 @@ const CEFR_BANDS = [
 const BAND_ORDER = { "A1-A2": 1, "B1-B2": 2, "C1-C2": 3 };
 const BAND_MASTERY_TARGET = { "A1-A2": 6, "B1-B2": 8, "C1-C2": 6 };
 
+// Only games that submit calibrated question evidence belong in Skill Diagnosis.
+// The wider game catalogue is classified separately below.
 const SKILL_META = [
   {
     key: "grammar",
     label: "Grammar & Tenses",
-    ids: ["grammar-drill", "form-lab", "tense-lab"],
-    desc: "Verb forms, agreement, perfect tenses, word forms."
+    ids: ["grammar-drill", "tense-lab", "form-lab"],
+    desc: "Grammar, tense and word-form questions from scored practice."
   },
   {
     key: "lexis",
     label: "Vocabulary & Lexis",
-    ids: ["word-twins", "sentence-rescue", "word-builder"],
-    desc: "Phrasal verbs, formal ↔ everyday twins, anagrams."
+    ids: ["word-twins"],
+    desc: "Vocabulary choice and register in scored question-bank practice."
   },
   {
     key: "discourse",
     label: "Reading & Discourse",
-    ids: ["paragraph-desk", "evidence-hunter", "writing-studio"],
-    desc: "Paragraph order, off-topic spotting, proof lines, writing."
+    ids: ["sentence-rescue", "paragraph-desk", "evidence-hunter"],
+    desc: "Connectors, paragraph relevance, reading comprehension and textual evidence."
   },
   {
     key: "functional",
-    label: "Situational & Speed",
-    ids: ["survival-trip", "bomb-party"],
-    desc: "Travel replies and fast word recognition under time."
+    label: "Functional English",
+    ids: ["survival-trip"],
+    desc: "Context-appropriate responses in everyday situations."
   }
+];
+
+// Explicit catalogue order keeps the home screen grouped by learning purpose.
+// Some activities award XP but do not yet submit evidence to Skill Diagnosis.
+const GAME_CATALOGUE = [
+  { id: "grammar-drill", lane: "grammar", laneLabel: "Grammar" },
+  { id: "tense-lab", lane: "grammar", laneLabel: "Tenses" },
+  { id: "form-lab", lane: "grammar", laneLabel: "Word Forms" },
+
+  { id: "word-twins", lane: "lexis", laneLabel: "Vocabulary" },
+  { id: "word-builder", lane: "lexis", laneLabel: "Spelling" },
+  { id: "bomb-party", lane: "lexis", laneLabel: "Word Recall" },
+
+  { id: "sentence-rescue", lane: "discourse", laneLabel: "Connectors" },
+  { id: "paragraph-desk", lane: "discourse", laneLabel: "Structure" },
+  { id: "evidence-hunter", lane: "discourse", laneLabel: "Reading" },
+  { id: "speed-lab", lane: "discourse", laneLabel: "Reading Fluency" },
+  { id: "writing-studio", lane: "discourse", laneLabel: "Writing" },
+
+  { id: "survival-trip", lane: "functional", laneLabel: "Situational" }
 ];
 
 function getCefrByXpOnly(xp) {
@@ -761,6 +782,7 @@ function renderHomeList() {
   const list = $("gameList");
   if (!list) return;
   list.innerHTML = "";
+
   (window.SPEAKING_TILES || []).forEach(({ id, title, desc, open, lane = "speaking", label = "Speaking" }) => {
     const li = el("li", "", "", list);
     li.dataset.lane = lane;
@@ -775,6 +797,7 @@ function renderHomeList() {
     el("span", desc, "", top);
     b.onclick = open;
   });
+
   const vaultItems = getVaultItems();
 
   if (vaultItems.length) {
@@ -804,15 +827,28 @@ function renderHomeList() {
     list.appendChild(li);
   }
 
-  Object.values(window.GAME_REGISTRY).forEach(g => {
+  const registeredGames = Object.values(window.GAME_REGISTRY);
+  const catalogueIds = new Set(GAME_CATALOGUE.map(item => item.id));
+
+  const orderedGames = [
+    ...GAME_CATALOGUE
+      .map(item => window.GAME_REGISTRY[item.id])
+      .filter(Boolean),
+    ...registeredGames
+      .filter(game => !catalogueIds.has(game.id))
+      .sort((a, b) => a.title.localeCompare(b.title))
+  ];
+
+  orderedGames.forEach(g => {
+    const classification = GAME_CATALOGUE.find(item => item.id === g.id);
     const li = el("li", "", "", list);
-    li.dataset.lane = g.lane || "grammar";
+    li.dataset.lane = classification?.lane || g.lane || "grammar";
     const b = el("button", "", "", li);
     b.type = "button";
     const top = el("div", "", "", b);
     const pill = el("small", "", "lane-pill", top);
     el("span", "", "lane-dot", pill);
-    pill.append(g.laneLabel || "Practice");
+    pill.append(classification?.laneLabel || g.laneLabel || "Practice");
     el("strong", g.title, "", top);
     el("span", g.goal || g.blurb || "", "", top);
     const xp = (passport.games && passport.games[g.id]) || 0;
