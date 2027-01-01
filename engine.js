@@ -493,9 +493,9 @@ window.quickPlay = function() {
   // Ten-question blueprint: grammar 3, lexis 2, discourse 3, functional English 2.
   // Each source contributes at most two items so one activity cannot dominate.
   const blueprint = [
-    { key: "grammar", target: 3, games: ["grammar-drill", "form-lab", "tense-lab"] },
-    { key: "lexis", target: 2, games: ["word-twins", "sentence-rescue"] },
-    { key: "discourse", target: 3, games: ["paragraph-desk", "evidence-hunter"] },
+    { key: "grammar", target: 3, games: ["grammar-drill", "tense-lab", "form-lab"] },
+    { key: "lexis", target: 2, games: ["word-twins"] },
+    { key: "discourse", target: 3, games: ["sentence-rescue", "paragraph-desk", "evidence-hunter"] },
     { key: "functional", target: 2, games: ["survival-trip"] }
   ];
 
