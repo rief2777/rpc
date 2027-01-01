@@ -9,8 +9,8 @@
 
   // [lesson code, test on the question's explanation]
   const RULES = [
-    ["C-02", /third conditional/i],
-    ["I-05X", /second conditional/i],
+    ["GF-04", /third conditional/i],
+    ["GF-03", /second conditional/i],
     ["I-01", /inversion/i],
     ["A-02", /a number of|the number of/i],
     ["M-02", /dangl|misplaced modifier/i],
@@ -28,24 +28,6 @@
   window.LESSON_BANK = window.LESSON_BANK || {};
 
   Object.assign(window.LESSON_BANK, {
-    "C-02": window.LESSON_BANK["C-02"] || {
-      code: "C-02",
-      area: "Conditionals",
-      title: "Third Conditional",
-      rule: "Use if + had + past participle for an unreal past condition, and would have + past participle for its imagined result.",
-      mistakeCue: "You used a form that does not place both the condition and its imagined result in the past.",
-      payAttentionTo: [
-        "If-clause: had + past participle.",
-        "Result clause: would have + past participle.",
-        "Do not put would have in the if-clause."
-      ],
-      example: {
-        trap: "✗ If I would have studied harder, I would have passed the exam.",
-        fix: "✓ If I had studied harder, I would have passed the exam.",
-        why: "The unreal condition and its imagined result both refer to the past."
-      }
-    },
-
     "A1-CONN-01": window.LESSON_BANK["A1-CONN-01"] || {
       code: "A1-CONN-01",
       area: "Discourse",
@@ -90,15 +72,14 @@
     let code;
 
     if (game === "tense-lab") {
-      // "Past simple (unreal)" is not the ordinary past, so only exact names match.
       const name = String(q.tense || "").toLowerCase().trim();
       const i = TENSES.indexOf(name);
 
-      if (name === "third conditional") {
-        code = "C-02";
-      }
-
-      if (i >= 0) {
+      if (name === "second conditional") {
+        code = "GF-03";
+      } else if (name === "third conditional") {
+        code = "GF-04";
+      } else if (i >= 0) {
         code = `TG-${String(i + 1).padStart(2, "0")}`;
       }
     } else if (game === "sentence-rescue") {
@@ -132,8 +113,6 @@
 
     el("p", lesson.rule, "", box);
 
-    // Tense lessons use their first target example.
-    // Other lessons use their corrected example.
     const example = lesson.area === "Tenses"
       ? lesson.uses?.[0]?.[1] || lesson.example?.fix
       : lesson.example?.fix;
