@@ -1,8 +1,9 @@
 function estimateDifficulty(q) {
-  if (q.level === "A1-A2") return 1.0;
-  if (q.level === "B1-B2") return 1.7;
-  if (q.level === "C1-C2") return 2.3;
-  if (typeof q.difficulty === "number") return q.difficulty;
+  // Explicit calibrated values take priority over broad CEFR-band defaults.
+  if (Number.isFinite(q?.difficulty)) return q.difficulty;
+  if (q?.level === "A1-A2") return 1.0;
+  if (q?.level === "B1-B2") return 1.7;
+  if (q?.level === "C1-C2") return 2.3;
   return 1.3;
 }
 
@@ -489,24 +490,71 @@ function registerMCQ({
 }
 
 window.quickPlay = function() {
+  // Ten-question blueprint: grammar 3, lexis 2, discourse 3, functional English 2.
+  // Each source contributes at most two items so one activity cannot dominate.
+  const blueprint = [
+    { key: "grammar", target: 3, games: ["grammar-drill", "form-lab", "tense-lab"] },
+    { key: "lexis", target: 2, games: ["word-twins", "sentence-rescue"] },
+    { key: "discourse", target: 3, games: ["paragraph-desk", "evidence-hunter"] },
+    { key: "functional", target: 2, games: ["survival-trip"] }
+  ];
+
+  const groups = blueprint.map(group => ({
+    ...group,
+    selected: 0,
+    cursor: 0,
+    sources: group.games.map(id => ({
+      id,
+      items: shuf(poolForGame(id)).map(q => ({ ...q, game: id })),
+      taken: 0
+    })).filter(source => source.items.length)
+  }));
+
   const mix = [];
 
-  [
-    "word-twins",
-    "sentence-rescue",
-    "grammar-drill",
-    "form-lab",
-    "survival-trip",
-    "tense-lab"
-  ].forEach(id => {
-    const p = poolForGame(id);
+  function drawOne(group) {
+    const count = group.sources.length;
+    if (!count) return false;
 
-    if (p.length) {
-      shuf(p).slice(0, 2).forEach(q => {
-        mix.push({ ...q, game: id });
-      });
+    for (let offset = 0; offset < count; offset++) {
+      const sourceIndex = (group.cursor + offset) % count;
+      const source = group.sources[sourceIndex];
+
+      if (source.items.length && source.taken < 2) {
+        mix.push(source.items.pop());
+        source.taken++;
+        group.selected++;
+        group.cursor = (sourceIndex + 1) % count;
+        return true;
+      }
     }
-  });
+
+    return false;
+  }
+
+  function drawFromGroup(group, amount) {
+    let drawn = 0;
+    while (drawn < amount && drawOne(group)) drawn++;
+    return drawn;
+  }
+
+  // Fill the intended skill distribution first.
+  groups.forEach(group => drawFromGroup(group, group.target));
+
+  // If a level has a thin question bank in one area, redistribute its unused
+  // slots across the other available skills instead of shortening the round.
+  let madeProgress = true;
+  while (mix.length < 10 && madeProgress) {
+    madeProgress = false;
+
+    const balancedOrder = [...groups].sort((a, b) =>
+      (a.selected / a.target) - (b.selected / b.target)
+    );
+
+    balancedOrder.forEach(group => {
+      if (mix.length < 10 && drawOne(group)) madeProgress = true;
+    });
+  }
 
   if (!mix.length) {
     alert("No questions loaded for Quick Play.");
@@ -522,11 +570,11 @@ window.quickPlay = function() {
   if ($("activeTitle")) $("activeTitle").textContent = "Quick Play";
 
   runQuiz({
-    items: mix,
+    items: shuf(mix),
     label: "Quick Play",
     meta: {
-      target: "Mixed Skills Warm-up",
-      goal: "Complete 10 adaptive mixed questions",
+      target: "Balanced mixed-skill practice",
+      goal: "Complete up to 10 adaptive questions across grammar, vocabulary, reading and situational English",
       passRule: "Keep hearts above 0"
     }
   });
