@@ -223,18 +223,58 @@ function getLocalDateString() {
   return `${y}-${m}-${day}`;
 }
 
+function formatGregorianDate(date) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(date).replace(/\//g, "-");
+}
+
+function formatHijriDate(date) {
+  const options = { day: "numeric", month: "long", year: "numeric" };
+  const locales = [
+    "id-ID-u-ca-islamic-umalqura",
+    "id-ID-u-ca-islamic"
+  ];
+
+  for (const locale of locales) {
+    try {
+      const formatter = new Intl.DateTimeFormat(locale, options);
+      if (formatter.resolvedOptions().calendar.startsWith("islamic")) {
+        return formatter.format(date);
+      }
+    } catch (e) {}
+  }
+
+  return "Unavailable";
+}
+
 function getWordOfTheDay() {
   const pairs = (window.GAME_DATA && window.GAME_DATA.wordTwins) || [];
   if (!pairs.length) return null;
+
+  const dateObject = new Date();
   const today = getLocalDateString();
   let hash = 0;
   for (let i = 0; i < today.length; i++) {
     hash = ((hash << 5) - hash) + today.charCodeAt(i);
     hash |= 0;
   }
+
   const idx = Math.abs(hash) % pairs.length;
   const [formal, everyday, why] = pairs[idx];
-  return { date: today, formal, everyday, why, index: idx, total: pairs.length };
+
+  return {
+    date: today,
+    displayDate: formatGregorianDate(dateObject),
+    hijriDate: formatHijriDate(dateObject),
+    formal,
+    everyday,
+    why,
+    index: idx,
+    total: pairs.length
+  };
 }
 
 function renderWordOfTheDay() {
@@ -249,7 +289,17 @@ function renderWordOfTheDay() {
   head.style.display = "flex";
   head.style.justifyContent = "space-between";
   head.style.alignItems = "center";
-  head.innerHTML = `<h2>${window.ICONS.sparkles || ""} Word of the Day</h2><small class="muted">${wotd.date}</small>`;
+  head.innerHTML = `<h2>${window.ICONS.sparkles || ""} Word of the Day</h2>`;
+
+  const dates = el("div", "", "", head);
+  dates.style.display = "flex";
+  dates.style.flexDirection = "column";
+  dates.style.alignItems = "flex-end";
+  dates.style.gap = "3px";
+  el("small", wotd.displayDate, "muted", dates);
+  if (wotd.hijriDate !== "Unavailable") {
+    el("small", `Hijri: ${wotd.hijriDate}`, "muted", dates);
+  }
 
   const pairRow = el("p", "", "", wrap);
   pairRow.style.fontSize = "1.05rem";
