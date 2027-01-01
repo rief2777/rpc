@@ -186,8 +186,8 @@ try:
                         const options = q.options || q.opts;
 
                         const answer =
-                            q.answer ||
-                            q.ans ||
+                            q.answer ??
+                            q.ans ??
                             (
                                 Array.isArray(options) &&
                                 Number.isInteger(q.correctOptionIndex)
@@ -238,19 +238,26 @@ try:
                                 }
 
                                 if (
-                                    answer !== null &&
-                                    answer !== undefined &&
-                                    !options.some(
-                                        x =>
-                                            String(x).trim() ===
-                                            String(answer).trim()
-                                    )
+                                    answer === null ||
+                                    answer === undefined ||
+                                    String(answer).trim() === ""
                                 ) {
                                     errors.push(
-                                        label +
-                                        " answer is not present "
-                                        + "in its options"
+                                        label + " has options but no declared answer"
                                     );
+                                } else {
+                                    const answerMatches = options.filter(
+                                        option =>
+                                            String(option).trim() ===
+                                            String(answer).trim()
+                                    ).length;
+
+                                    if (answerMatches !== 1) {
+                                        errors.push(
+                                            label +
+                                            " answer must match exactly one option"
+                                        );
+                                    }
                                 }
                             }
                         }
@@ -269,6 +276,15 @@ try:
                             errors.push(
                                 label +
                                 " has an invalid correctOptionIndex"
+                            );
+                        }
+
+                        if (
+                            options !== undefined &&
+                            !q.level
+                        ) {
+                            warnings.push(
+                                label + " has answer options but no level tag"
                             );
                         }
 
