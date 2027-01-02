@@ -1,5 +1,7 @@
+
 /* Longer wrong options, so the right answer can't be guessed from its length.
-   Each row: [question, right answer, wrong option to replace, replacement]. Loaded after the question files. */
+   Each row: [question, right answer, wrong option to replace, replacement].
+   Loaded after the question files. */
 (() => {
   const FIXES = [
     ["What shows that people ignore adverts?", "People scroll past them", "Buses carry adverts", "Buses carry large adverts"],
@@ -36,22 +38,31 @@
     ["He ___ his homework yet.", "hasn't finished", "not finished", "doesn't finished"],
     ["By next June, she ___ here for ten years.", "will have worked", "works", "has been working"]
   ];
+
   const plain = s => String(s).replace(/[’‘]/g, "'").trim();
   let applied = 0;
+
   Object.values(window.GAME_DATA || {}).filter(Array.isArray).forEach(bank => bank.forEach(q => {
-    // Some banks use prompt/answer/options, older ones q/ans/opts.
     const options = q && (q.options || q.opts);
     if (!Array.isArray(options)) return;
+
     FIXES.forEach(([prompt, answer, from, to]) => {
-      if (plain(q.prompt || q.q) !== plain(prompt) || plain(q.answer ?? q.ans ?? options[q.correctOptionIndex]) !== plain(answer)) return;
+      if (plain(q.prompt || q.q) !== plain(prompt) ||
+          plain(q.answer ?? q.ans ?? options[q.correctOptionIndex]) !== plain(answer)) return;
+
       const i = options.findIndex(o => plain(o) === plain(from));
-      if (i >= 0) { options[i] = to; applied++; }
+      if (i >= 0) {
+        options[i] = to;
+        applied++;
+      }
     });
   }));
+
   window.CONTENT_FIXES = { rows: FIXES.length, applied };
 })();
 
-/* Advanced Survival Trip: the old wrong replies were also acceptable. Each new one has a clear fault. */
+/* Advanced Survival Trip: the old wrong replies were also acceptable.
+   Each new one has a clear fault. */
 (() => {
   const WRONG = {
     "Your manager proposes a deadline": ["That date is impossible, and whoever chose it did not think.", "Yes, no problem at all, everything will certainly be finished."],
@@ -63,6 +74,7 @@
     "client requests a discount": ["No. If you cannot afford it, go somewhere else.", "Of course, I’ll take half off and check whether that’s allowed later."],
     "draft requires substantial revision": ["This is a mess. I can’t believe you sent it.", "It’s perfect, so let’s submit it exactly as it is."]
   };
+
   (window.GAME_DATA?.survivalTrip || []).forEach(q => {
     const key = Object.keys(WRONG).find(k => q.prompt.includes(k));
     if (key) q.options = [q.answer, ...WRONG[key]];
@@ -79,7 +91,106 @@
     ["clear up", "spell out", "get across"], ["help out", "chip in", "team up", "join in"],
     ["put together", "set up", "line up"], ["make up", "come up with"], ["wrap up", "sum up"]
   ];
+
   window.sameMeaning = (a, b) => GROUPS.some(g => g.includes(a) && g.includes(b));
+
   // “Look after” means care for, which is not quite “supervise”.
-  (window.GAME_DATA?.wordTwins || []).forEach(pair => { if (pair[0] === "supervise") pair[1] = "watch over"; });
+  (window.GAME_DATA?.wordTwins || []).forEach(pair => {
+    if (pair[0] === "supervise") pair[1] = "watch over";
+  });
+})();
+
+/* Evidence Hunter: targeted revisions from the question audit. */
+(() => {
+  const bank = window.GAME_DATA?.evidenceHunterCAT;
+  if (!Array.isArray(bank)) return;
+
+  const revisions = {
+    "EH-06": {
+      languageNote: "B1 · Interpreting performance metrics.",
+      sentences: [
+        "The median time needed to close customer-support tickets fell by 30% after a new message system launched.",
+        "During the same month, several billing complaints were marked as resolved without a reply to the customer.",
+        "The help page also fixed two spelling mistakes."
+      ],
+      prompt: "Why should managers examine the reported 30% reduction before calling it an improvement?",
+      options: [
+        "Some tickets may have been closed without actually resolving the complaints",
+        "The spelling corrections made the message system slower",
+        "A reduction in ticket-closure time always proves customers are happier"
+      ],
+      correctOptionIndex: 0,
+      proofIndex: 1,
+      receipt: "The metric records when a ticket is marked closed, not whether the customer's issue was actually resolved. Closing complaints without replies can make the average look better."
+    },
+
+    "EH-08": {
+      languageNote: "B2 · Sampling bias and missing evidence.",
+      sentences: [
+        "An opinion piece claims that remote work weakens workplace culture across industries.",
+        "Its evidence is an anonymous poll of 40 executives, all of whom manage on-site factory teams; no remote employees were surveyed.",
+        "The piece also provides no employee-retention data or direct accounts of workers' experiences."
+      ],
+      prompt: "Which limitation most directly weakens the claim about remote-work culture?",
+      options: [
+        "The sample represents on-site managers rather than remote workers, and the piece lacks employee-level evidence",
+        "Anonymous polls cannot be used in opinion pieces",
+        "Forty respondents is too large a sample for workplace research"
+      ],
+      correctOptionIndex: 0,
+      proofIndex: 1,
+      receipt: "The poll represents managers of on-site factory teams, not remote workers. The article also lacks employee-level evidence, such as workers' accounts or retention data, to support its broad claim."
+    },
+
+    "EH-10": {
+      languageNote: "B2 · Correlation, causation and confounding variables.",
+      sentences: [
+        "A beach town records more ice-cream sales on days when more swimming accidents are reported.",
+        "Those same days are usually hotter, and more people spend time at the beach and in the water.",
+        "A report concludes that buying ice cream causes swimming accidents."
+      ],
+      prompt: "Which missing factor most clearly weakens the report's conclusion?",
+      options: [
+        "Hot weather may increase both ice-cream sales and the number of people swimming, creating a misleading association",
+        "Ice cream is usually sold in different flavours during summer",
+        "Swimming accidents are never recorded on hot days"
+      ],
+      correctOptionIndex: 0,
+      proofIndex: 1,
+      receipt: "Hot weather is a plausible confounding factor: it can increase ice-cream purchases and the number of people swimming. The association alone does not show that buying ice cream causes accidents."
+    },
+
+    "EH-11": {
+      languageNote: "C1 · Confounding variables in observational research.",
+      sentences: [
+        "An observational study found lower one-year hospital readmission rates among adults who owned dogs.",
+        "Before the study period, dog owners were on average twelve years younger and more physically active than non-owners.",
+        "The researchers did not adjust for these baseline differences in their analysis."
+      ],
+      prompt: "Why can't the study attribute the lower readmission rate to dog ownership alone?",
+      options: [
+        "Age and pre-existing activity levels may explain some or all of the difference",
+        "The hospital used identical discharge instructions for both groups",
+        "Readmission rates cannot be compared over a one-year period"
+      ],
+      correctOptionIndex: 0,
+      proofIndex: 1,
+      receipt: "Age and activity differences existed before the study period and were not adjusted for. These factors could partly account for the association, so the result does not establish that dog ownership caused fewer readmissions."
+    }
+  };
+
+  let applied = 0;
+
+  bank.forEach(q => {
+    const revision = revisions[q.id];
+    if (!revision) return;
+
+    Object.assign(q, revision);
+    applied++;
+  });
+
+  window.EVIDENCE_HUNTER_REPAIRS = {
+    expected: Object.keys(revisions).length,
+    applied
+  };
 })();
