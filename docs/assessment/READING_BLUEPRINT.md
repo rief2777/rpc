@@ -446,3 +446,42 @@ The three-version model will initially be tested using one passage family.
 It is a development framework, not an assumption that three versions will produce equivalent or independently validated proficiency measurements.
 
 RPC will evaluate whether the model improves accessibility and provides meaningful differences in reading demands before expanding it to the full assessment.
+
+Content Decomposition Before Adaptation
+
+Before producing Versions A, B, and C, RPC must extract and organise the essential information from the source text.
+
+Purpose: Preserve informational completeness while adjusting linguistic complexity.
+
+Workflow
+
+1. Read and verify the source text.
+2. Identify its central topic and purpose.
+3. Extract essential ideas, facts, explanations, and supporting details.
+4. Identify relationships between information units, including cause and effect, comparison, sequence, and contrast.
+5. Assign unique IDs to the information units.
+6. Distinguish essential information from optional examples and supplementary details.
+7. Create a content blueprint before writing any adapted version.
+8. Produce Versions A, B, and C using the same essential information units.
+9. Audit each version against the content blueprint.
+
+Information unit record
+
+Field	Description
+Unit ID	Unique identifier
+Information	Essential fact or idea
+Function	Definition, explanation, example, evidence, or conclusion
+Relationship	Connection to other information units
+Importance	Essential or supplementary
+Source evidence	Location in the original source
+
+Version consistency rules
+
+* All versions must preserve the essential information units.
+* Versions may differ in sentence structure, vocabulary, cohesion, paragraph organisation, and contextual support.
+* Version A must not omit essential information simply to reduce difficulty.
+* Version C must not introduce additional factual claims merely to increase difficulty.
+* Any changes to factual meaning must be documented and reviewed.
+* Supplementary details may be adjusted only when their removal does not alter the central meaning or intended assessment construct.
+
+Core principle: Simplify the expression, not the information.
