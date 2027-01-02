@@ -237,6 +237,7 @@ function runQuiz({ items, label, meta }) {
     stage.innerHTML = "";
 
     const card = el("div", "", "briefing-card", stage);
+    card.classList.add("rpc-enter");
 
     el("h2", reason, "", card);
     el("p", `This round: ${score} / ${total}`, "muted", card);
@@ -322,6 +323,7 @@ function runQuiz({ items, label, meta }) {
     `;
 
     const qBox = el("div", "", "question-box", stage);
+    qBox.classList.add("rpc-enter");
 
     if (q.sub) {
       el("div", q.sub, "question-sub", qBox);
@@ -330,6 +332,7 @@ function runQuiz({ items, label, meta }) {
     el("div", q.prompt, "question-main", qBox);
 
     const grid = el("div", "", "opt-grid", stage);
+    grid.classList.add("rpc-enter");
 
     shuf(q.options).forEach((opt, i) => {
       const settle = ok => {
@@ -372,6 +375,7 @@ function runQuiz({ items, label, meta }) {
         }
 
         const resBox = el("div", "", "question-box", stage);
+        resBox.classList.add(ok ? "rpc-feedback-in" : "rpc-feedback-wrong");
 
         el(
           "div",
@@ -419,6 +423,9 @@ function runQuiz({ items, label, meta }) {
         sfx("stamp");
 
         qBox.innerHTML = "";
+        qBox.classList.remove("rpc-enter");
+        void qBox.offsetWidth;
+        qBox.classList.add("rpc-enter");
 
         el(
           "div",
@@ -435,6 +442,9 @@ function runQuiz({ items, label, meta }) {
         );
 
         grid.innerHTML = "";
+        grid.classList.remove("rpc-enter");
+        void grid.offsetWidth;
+        grid.classList.add("rpc-enter");
 
         q.lines.forEach((line, n) => {
           btn(
