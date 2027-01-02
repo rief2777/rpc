@@ -50,3 +50,21 @@
   }));
   window.CONTENT_FIXES = { rows: FIXES.length, applied };
 })();
+
+/* Advanced Survival Trip: the old wrong replies were also acceptable. Each new one has a clear fault. */
+(() => {
+  const WRONG = {
+    "Your manager proposes a deadline": ["That date is impossible, and whoever chose it did not think.", "Yes, no problem at all, everything will certainly be finished."],
+    "A colleague repeatedly interrupts": ["Can you be quiet until I have completely finished?", "Never mind, my point was probably not worth hearing."],
+    "You want a professor to reconsider": ["You marked this wrongly, so please change it today.", "I need a higher grade, so could you just add some points?"],
+    "A hotel guest is upset": ["You must have booked the wrong room yourself.", "That is the computer’s fault, so there is nothing I can do."],
+    "decline an additional assignment": ["That is not my problem. Ask somebody else.", "Sure, I’ll have it all done today, on top of everything else."],
+    "final stage of a technical explanation": ["You explained that badly. Start again.", "Yes, that is all completely clear, thank you."],
+    "client requests a discount": ["No. If you cannot afford it, go somewhere else.", "Of course, I’ll take half off and check whether that’s allowed later."],
+    "draft requires substantial revision": ["This is a mess. I can’t believe you sent it.", "It’s perfect, so let’s submit it exactly as it is."]
+  };
+  (window.GAME_DATA?.survivalTrip || []).forEach(q => {
+    const key = Object.keys(WRONG).find(k => q.prompt.includes(k));
+    if (key) q.options = [q.answer, ...WRONG[key]];
+  });
+})();

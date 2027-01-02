@@ -192,86 +192,86 @@ window.LESSON_BANK = {
   /* ===== SFL · IDEATIONAL ===== */
   "SFL-ID-01": {
     code: "SFL-ID-01", area: "SFL · Ideational", title: "Transitivity: Six Process Types",
-    rule: "Classify clauses by experiential meaning: Participants, Process type (material, mental, relational, verbal, behavioural, existential), and Circumstances.",
+    rule: "Every clause has a process (the verb part). It may be doing, thinking or feeling, being or having, saying, behaving, or existing. The people and things in it are participants.",
     mistakeCue: "You treated a sensing or being clause as physical action, or missed the participant role.",
     payAttentionTo: ["Material = doing/happening (build, run).", "Mental = sensing (know, prefer, notice).", "Relational = being/having (be, seem, become).", "Verbal = saying (tell, ask, report).", "Behavioural = physiological (smile, cough).", "Existential = there is/are."],
     example: { trap: "✗ Treating 'The results seem clear' as a material action.", fix: "✓ Relational attributive: Carrier (The results) + Process (seem) + Attribute (clear).", why: "Seem is a relational process, not action." }
   },
   "SFL-ID-02": {
     code: "SFL-ID-02", area: "SFL · Ideational", title: "Relational Clauses: Attributive vs. Identifying",
-    rule: "Attributive clauses assign a quality (Carrier + Attribute); identifying clauses equate two nouns (Token + Value).",
+    rule: "“Be” can describe something (The soup is hot) or say which one it is (Rina is the manager). The second kind can be turned around: The manager is Rina.",
     mistakeCue: "You used an adjective where an identifying noun was needed, or reversed Token and Value.",
     payAttentionTo: ["Attributive: The soup is hot (cannot swap: Hot is the soup = wrong).", "Identifying: Rina is the manager (Rina = the manager; swappable with the manager is Rina).", "Look for the definite article cue in identifying clauses."],
     example: { trap: "✗ The manager is Rina. (used attributively)", fix: "✓ Identifying: Token (Rina) + Process (is) + Value (the manager).", why: "Two nouns equate; both can reverse." }
   },
   "SFL-ID-03": {
     code: "SFL-ID-03", area: "SFL · Ideational", title: "Circumstances: Time, Place, Manner, Cause",
-    rule: "Circumstances are optional adverbials answering when, where, how, why, with whom.",
+    rule: "A circumstance tells when, where, how, why or with whom. It is extra information, not a person or thing doing the action.",
     mistakeCue: "You marked a circumstance as a participant, or omitted a required one in a passive clause.",
     payAttentionTo: ["Time: at nine, since 2020, by Friday.", "Place: in Medan, to school.", "Manner: carefully, by card, with a pen.", "Cause: because of rain.", "Accompaniment: with her aunt."],
     example: { trap: "✗ Marking 'at nine' as a participant.", fix: "✓ Circumstance of time: {c:at nine}.", why: "It answers when, not who/what." }
   },
   "SFL-ID-04": {
     code: "SFL-ID-04", area: "SFL · Ideational", title: "Grammatical Metaphor & Nominalization",
-    rule: "Unpack dense noun phrases into congruent clause roles (Actor + Process) when checking logic; re-pack them deliberately for academic conciseness.",
+    rule: "Formal English often turns a verb into a noun: prices rose becomes the rise in prices. The verb must agree with the main noun.",
     mistakeCue: "You kept a nominalized headline (budget reduction) vague instead of verifying who did what or whether the verb still agrees.",
     payAttentionTo: ["Nominalization can hide causality.", "Watch verb agreement when a deverbal noun heads the clause.", "Expansion of X have caused — expansion is singular."],
     example: { trap: "✗ The rapid expansion of urban campuses have caused shortages.", fix: "✓ The rapid expansion of urban campuses has caused shortages.", why: "Head noun expansion is singular." }
   },
   "SFL-ID-05": {
     code: "SFL-ID-05", area: "SFL · Ideational", title: "Agentless Passives & Rhetorical Responsibility",
-    rule: "Distinguish foregrounded Medium/Goal clauses (passive without by) from explicit Agentive clauses when evaluating claims.",
+    rule: "A passive can hide who did something: Mistakes were made. Name the doer when the reader needs to know who is responsible.",
     mistakeCue: "You treated an agentless passive (errors were observed) as proof of a neutral process when responsibility was omitted.",
     payAttentionTo: ["Use agentless passive when the process or result is new information.", "Restore the Agent (by + NP) when accountability matters.", "Ask: who actually did this?"],
     example: { trap: "✗ Mistakes were made in the dataset.", fix: "✓ Two annotators misclassified edge cases under the unrevised rubric.", why: "Naming the agent reveals accountability." }
   },
   "SFL-ID-06": {
     code: "SFL-ID-06", area: "SFL · Ideational", title: "Nominal Groups & Qualifiers",
-    rule: "A nominal group can carry Deictic (the), Numerative (two), Epithet (old), Classifier (wooden), Thing (table), and Qualifier (of oak).",
+    rule: "In a noun group, describing words usually go in a set order: the two small red apples.",
     mistakeCue: "You misplaced a qualifier or used an adjective where a classifier noun compound was needed.",
     payAttentionTo: ["Order: Deictic → Numerative → Epithet → Classifier → Thing → Qualifier.", "Classifier is often a noun: wooden table vs. wood table.", "Qualifier comes after the Thing: the table of oak."],
-    example: { trap: "✗ the oak wooden table", fix: "✓ the wooden oak table (or the oak table)", why: "Material classifier precedes the Thing; don't double-classify." }
+    example: { trap: "✗ the oak wooden table", fix: "✓ the oak table", why: "“Oak” already tells us it is wood, so “wooden” is not needed." }
   },
 
   /* ===== SFL · INTERPERSONAL ===== */
   "SFL-IP-01": {
     code: "SFL-IP-01", area: "SFL · Interpersonal", title: "Mood Structure: Subject + Finite",
-    rule: "The Mood element is Subject + Finite (tense/modal/polarity). Everything else is Residue (Predicator, Complement, Adjunct).",
+    rule: "The subject and the first auxiliary carry the main information about time. In “She has been waiting”, “has” is the finite part.",
     mistakeCue: "You identified the whole verb phrase as Finite, or missed the Subject in a tag question.",
     payAttentionTo: ["Finite carries tense or modality: is, has, can.", "Predicator is the lexical verb after Finite.", "Subject is the noun/pronoun that agrees with Finite."],
     example: { trap: "✗ Marking 'has been waiting' as one Finite.", fix: "✓ Finite: has; Predicator: been waiting.", why: "Only the first auxiliary carries tense." }
   },
   "SFL-IP-02": {
     code: "SFL-IP-02", area: "SFL · Interpersonal", title: "Polarity & Negative Scope",
-    rule: "Negation attaches to the Finite or to a clausal element; its scope changes the meaning.",
+    rule: "Where you put “not” can change the meaning. We usually say “I don’t think it will work.”",
     mistakeCue: "You placed 'not' on the wrong element or created a double negative.",
     payAttentionTo: ["Negate the Finite: I don't think it will work.", "Not all X = some do, some don't.", "Double negative in standard English = unintended positive."],
     example: { trap: "✗ I think it won't not work.", fix: "✓ I don't think it will work.", why: "Matrix negation with think is standard." }
   },
   "SFL-IP-03": {
     code: "SFL-IP-03", area: "SFL · Interpersonal", title: "Speech Function & Congruence Shifts",
-    rule: "Match Mood to speech function: statement (declarative), question (interrogative), command (imperative), offer (modalized interrogative).",
+    rule: "A question can work as a polite request. “Could you send it?” is softer than “Send it.”",
     mistakeCue: "You gave a blunt imperative in a high-stakes turn, or answered a confirmation check with the wrong auxiliary.",
     payAttentionTo: ["Goods-and-services often shifts to Could you... or Would you mind...", "Information exchanges match polarity tags and auxiliaries.", "Did you...? → Yes, I did — not Yes, I am."],
     example: { trap: "✗ Send me the revised invoice before noon.", fix: "✓ Could you send over the revised invoice before noon?", why: "Interrogative + modal softens the directive." }
   },
   "SFL-IP-04": {
     code: "SFL-IP-04", area: "SFL · Interpersonal", title: "Modality: Probability, Usuality, Obligation, Inclination",
-    rule: "Modalization (probability/usuality) qualifies information; Modulation (obligation/inclination) qualifies goods-and-services.",
+    rule: "Modal verbs show how likely or how necessary something is. Use one at a time.",
     mistakeCue: "You used a probability modal where obligation was meant, or stacked modals.",
     payAttentionTo: ["Probability: may, might, could, must.", "Usuality: always, usually, sometimes.", "Obligation: must, should, have to.", "Inclination: will, would, be willing to."],
     example: { trap: "✗ You must maybe submit it.", fix: "✓ You should submit it, or you must submit it — choose one degree.", why: "Don't stack obligation and probability." }
   },
   "SFL-IP-05": {
     code: "SFL-IP-05", area: "SFL · Interpersonal", title: "Appraisal: Attitude, Engagement, Graduation",
-    rule: "Attitude = Affect (feelings), Judgement (character), Appreciation (things). Engagement = monogloss vs. heterogloss. Graduation = force/focus.",
+    rule: "Words can show how sure you are or how strongly you feel. “This tends to work” is more careful than “This is the best.”",
     mistakeCue: "You stated an opinion as fact (monogloss) in a context needing attribution, or over-intensified.",
     payAttentionTo: ["Affect: I'm thrilled. Judgement: She's reliable. Appreciation: The design is elegant.", "Heterogloss: 'According to X...' / 'It seems...'", "Graduation: very, slightly, somewhat."],
     example: { trap: "✗ This is the best method.", fix: "✓ This method tends to work well in most cases.", why: "Heterogloss + graduation instead of monogloss certainty." }
   },
   "SFL-IP-06": {
     code: "SFL-IP-06", area: "SFL · Interpersonal", title: "Tenor, Power & Politeness",
-    rule: "Tenor = role relationships, power, and contact. High power distance calls for more hedging or deference.",
+    rule: "How politely we speak depends on who we are talking to. Use softer requests with people you do not know well or who are senior to you.",
     mistakeCue: "You used an imperative to a stranger/supervisor, or over-hedged with a peer.",
     payAttentionTo: ["High power distance → could you, would you mind.", "Low power distance → direct imperative OK.", "Contact frequency affects explicitness."],
     example: { trap: "✗ Give me the report.", fix: "✓ Could you send me the report when you have a moment?", why: "Higher distance → modalized interrogative." }
@@ -280,42 +280,42 @@ window.LESSON_BANK = {
   /* ===== SFL · TEXTUAL ===== */
   "SFL-TX-01": {
     code: "SFL-TX-01", area: "SFL · Textual", title: "Theme & Rheme: Unmarked and Marked",
-    rule: "Theme is the departure point of the clause; Rheme is the rest. Unmarked Theme = Subject in declaratives; Marked Theme = fronted adjunct/complement.",
+    rule: "The Theme is what comes first in a clause: it tells the reader where the sentence starts from.",
     mistakeCue: "You fronted an unrelated detail or broke topic continuity without a textual signpost.",
     payAttentionTo: ["Unmarked: The train leaves at nine (Theme = The train).", "Marked: At nine, the train leaves (Theme = At nine).", "Textual Themes: however, moreover, by contrast."],
     example: { trap: "✗ Drifting from transit emissions to a clock's accuracy mid-paragraph.", fix: "✓ Keep topical Themes anchored to the thesis or mark the shift explicitly.", why: "Cohesion breaks without a linking Theme." }
   },
   "SFL-TX-02": {
     code: "SFL-TX-02", area: "SFL · Textual", title: "Thematic Progression: Constant, Zig-Zag, Split",
-    rule: "Constant: same Theme repeated. Zig-zag: previous Rheme becomes next Theme. Split: one Rheme unpacked into several Themes.",
+    rule: "Link sentences by picking up an idea from the one before: Reviews help memory. These reviews take little time.",
     mistakeCue: "Every sentence started with a brand-new noun phrase, forcing the reader to rebuild the link.",
     payAttentionTo: ["Zig-zag for cause and effect.", "Constant Theme for profiles or comparisons.", "Split for unpacking a plural claim."],
     example: { trap: "✗ Spaced reviews aid recall. Cafés sell espresso. Flashcards have backs.", fix: "✓ Spaced reviews aid recall. Such intervals catch forgetting right before the curve flattens.", why: "Rheme becomes the next Theme." }
   },
   "SFL-TX-03": {
     code: "SFL-TX-03", area: "SFL · Textual", title: "Cohesion: Reference, Ellipsis, Substitution, Conjunction, Lexical",
-    rule: "Five cohesion resources keep text tied together across clauses and sentences.",
+    rule: "Words such as one, not, it and also connect sentences, so we do not repeat everything.",
     mistakeCue: "You dropped the head noun or verb auxiliary when two different antecedents were active.",
     payAttentionTo: ["Reference: he, she, this, that.", "Ellipsis: I like the blue mug more than the green __.", "Substitution: one, do so, so/not.", "Conjunction: however, therefore, then.", "Lexical: repetition, synonym, collocation."],
     example: { trap: "✗ I like the blue mug more than the green it.", fix: "✓ I like the blue mug more than the green one.", why: "one substitutes cleanly for mug." }
   },
   "SFL-TX-04": {
     code: "SFL-TX-04", area: "SFL · Textual", title: "Grammatical Cohesion: Reference Chains",
-    rule: "Track pronoun and demonstrative references so each one has a clear, recent antecedent.",
+    rule: "Readers must know what “it” or “they” means. If two things are possible, repeat the noun.",
     mistakeCue: "You used 'it' or 'this' when two nouns were candidates, creating ambiguity.",
     payAttentionTo: ["Nearest compatible antecedent wins.", "Use 'this + noun' to disambiguate: this delay, this claim.", "Avoid chains of pronouns with no noun anchor."],
     example: { trap: "✗ The report cited the audit, and it was late.", fix: "✓ The report cited the audit, and the audit was late.", why: "Repetition beats ambiguous pronoun." }
   },
   "SFL-TX-05": {
     code: "SFL-TX-05", area: "SFL · Textual", title: "Field, Mode & Register Configuration",
-    rule: "Field = what's happening; Tenor = who's involved; Mode = channel/medium. Register shifts when any of the three changes.",
+    rule: "Choose formal or informal English to suit the person, the topic, and whether you are speaking or writing.",
     mistakeCue: "You used spoken-style contractions in a formal report, or academic nominalizations in a chat message.",
     payAttentionTo: ["Field: technical vs. everyday topic.", "Tenor: peer vs. expert.", "Mode: spoken vs. written, monologic vs. dialogic."],
     example: { trap: "✗ In an email to a professor: 'Hey, can't do it, sry.'", fix: "✓ 'Dear Dr. X, I'm unable to attend; could we reschedule?'", why: "Tenor and mode require formal register." }
   },
   "SFL-TX-06": {
     code: "SFL-TX-06", area: "SFL · Textual", title: "Information Structure: Given vs. New",
-    rule: "Put Given information first and New information at the end; end-focus gives the strongest emphasis.",
+    rule: "Start with what the reader already knows and put the new or most important information at the end.",
     mistakeCue: "You buried the new information mid-clause, or fronted Given info unnecessarily.",
     payAttentionTo: ["Given = known from context.", "New = the point of the message.", "End-weight: put longer/heavier elements last."],
     example: { trap: "✗ A new study on sleep was published in Nature yesterday.", fix: "✓ Yesterday, Nature published a new study on sleep.", why: "New/heavy element at the end." }

@@ -113,98 +113,98 @@ window.LESSON_PRACTICE = {
 
  /* ===== SFL · Ideational ===== */
  "SFL-ID-01": [
-  ["The chef ___ the soup carefully.", "tasted", "seemed", "was"],
-  ["The results ___ clear.", "seem", "build", "run"],
-  ["She ___ the answer immediately.", "knew", "was", "seemed"]
+  ["Choose the word that fits the sentence. The chef ___ the soup carefully.", "tasted", "seemed", "was"],
+  ["Choose the word that fits the sentence. The results ___ clear.", "seem", "build", "run"],
+  ["Choose the word that fits the sentence. She ___ the answer immediately.", "knew", "was", "seemed"]
  ],
  "SFL-ID-02": [
-  ["Rina ___ the manager.", "is", "seems", "looks"],
-  ["The soup ___ hot.", "is", "identifies", "equates"],
-  ["The manager ___ Rina.", "is", "seems", "becomes"]
+  ["Choose the verb that fits. Rina ___ the manager.", "is", "seems", "looks"],
+  ["Choose the verb that fits. The soup ___ hot.", "is", "identifies", "equates"],
+  ["Choose the verb that fits. The manager ___ Rina.", "is", "seems", "becomes"]
  ],
  "SFL-ID-03": [
-  ["We met ___ the station.", "at", "who", "which"],
-  ["She has lived here ___ 2020.", "since", "for", "during"],
-  ["He spoke ___ a loud voice.", "in", "on", "at"]
+  ["Choose the word that completes the circumstance. We met ___ the station.", "at", "who", "which"],
+  ["Choose the word that completes the circumstance. She has lived here ___ 2020.", "since", "for", "during"],
+  ["Choose the word that completes the circumstance. He spoke ___ a loud voice.", "in", "on", "at"]
  ],
  "SFL-ID-04": [
-  ["The rapid expansion of campuses ___ caused shortages.", "has", "have", "are"],
-  ["Prices rose, and this ___ concern.", "caused", "causing", "cause"],
-  ["The ___ of the data took weeks.", "analysis", "analyse", "analytical"]
+  ["Choose the correct form. The rapid expansion of campuses ___ caused shortages.", "has", "have", "are"],
+  ["Choose the correct form. Prices rose, and this ___ concern.", "caused", "causing", "cause"],
+  ["Choose the correct form. The ___ of the data took weeks.", "analysis", "analyse", "analytical"]
  ],
  "SFL-ID-05": [
-  ["Mistakes ___ in the dataset.", "were made", "made", "making"],
-  ["Two annotators ___ the edge cases.", "misclassified", "were misclassified", "misclassifying"],
-  ["The report ___ by the committee.", "was written", "wrote", "writing"]
+  ["Choose the form that fits. Mistakes ___ in the dataset.", "were made", "made", "making"],
+  ["Choose the form that fits. Two annotators ___ the edge cases.", "misclassified", "were misclassified", "misclassifying"],
+  ["Choose the form that fits. The report ___ by the committee.", "was written", "wrote", "writing"]
  ],
  "SFL-ID-06": [
-  ["the wooden oak table", "the wooden oak table", "the oak wooden table", "the table oak wooden"],
-  ["a beautiful old wooden house", "a beautiful old wooden house", "an old beautiful wooden house", "a wooden beautiful old house"],
-  ["the two small red apples", "the two small red apples", "the small two red apples", "red small the two apples"]
+  ["Which is the clearest?", "the oak table", "the oak wooden table", "the table oak wooden"],
+  ["Choose the natural word order. a beautiful old wooden house", "a beautiful old wooden house", "an old beautiful wooden house", "a wooden beautiful old house"],
+  ["Choose the natural word order. the two small red apples", "the two small red apples", "the small two red apples", "red small the two apples"]
  ],
 
  /* ===== SFL · Interpersonal ===== */
  "SFL-IP-01": [
-  ["She has been waiting.", "has", "been waiting", "waiting"],
-  ["They are leaving.", "are", "leaving", "leave"],
-  ["You can swim.", "can", "swim", "to swim"]
+  ["Which is the finite (the first helping verb)? She has been waiting.", "has", "been waiting", "waiting"],
+  ["Which is the finite (the first helping verb)? They are leaving.", "are", "leaving", "leave"],
+  ["Which is the finite (the first helping verb)? You can swim.", "can", "swim", "to swim"]
  ],
  "SFL-IP-02": [
-  ["I ___ think it will rain.", "don’t", "won’t", "not"],
-  ["___ all students agree.", "Not", "No", "None"],
-  ["She ___ finished yet.", "hasn’t", "not has", "didn’t has"]
+  ["Choose the natural negative. I ___ think it will rain.", "don’t", "won’t", "not"],
+  ["Choose the natural negative. ___ all students agree.", "Not", "No", "None"],
+  ["Choose the natural negative. She ___ finished yet.", "hasn’t", "not has", "didn’t has"]
  ],
  "SFL-IP-03": [
-  ["Send me the invoice.", "Could you send me the invoice?", "You send me the invoice.", "Sending me the invoice."],
-  ["Did you go?", "Yes, I did.", "Yes, I am.", "Yes, I go."],
-  ["Would you mind opening the door?", "Not at all.", "Yes, I mind.", "No, I do."]
+  ["Choose the natural request or reply. Send me the invoice.", "Could you send me the invoice?", "You send me the invoice.", "Sending me the invoice."],
+  ["Choose the natural request or reply. Did you go?", "Yes, I did.", "Yes, I am.", "Yes, I go."],
+  ["Choose the natural request or reply. Would you mind opening the door?", "Not at all.", "Yes, I mind.", "No, I do."]
  ],
  "SFL-IP-04": [
-  ["You ___ submit it.", "must", "must maybe", "maybe must"],
-  ["It ___ rain later.", "might", "mustn’t", "shouldn’t"],
-  ["We ___ go now.", "have to", "must to", "should to"]
+  ["Choose the correct modal form. You ___ submit it.", "must", "must maybe", "maybe must"],
+  ["Choose the correct modal form. It ___ rain later.", "might", "mustn’t", "mights"],
+  ["Choose the correct modal form. We ___ go now.", "have to", "must to", "should to"]
  ],
  "SFL-IP-05": [
-  ["This is the best method.", "This method tends to work well.", "This is the best method.", "This method is bad."],
-  ["According to the study, the drug works.", "According to the study, the drug works.", "The drug works, definitely.", "It works."],
-  ["She is somewhat reliable.", "She is somewhat reliable.", "She is 100% reliable.", "She is never reliable."]
+  ["Choose the more careful sentence. This is the best method.", "This method tends to work well.", "This is the best method.", "This method is bad."],
+  ["Choose the more careful sentence. According to the study, the drug works.", "According to the study, the drug works.", "The drug works, definitely.", "It works."],
+  ["Choose the more careful sentence. She is somewhat reliable.", "She is somewhat reliable.", "She is 100% reliable.", "She is never reliable."]
  ],
  "SFL-IP-06": [
-  ["Give me the report.", "Could you send me the report?", "Give me the report.", "Report now."],
-  ["Are you free?", "Would you happen to be free?", "You free?", "Are you free?"],
-  ["Pass the salt.", "Could you pass the salt?", "Salt!", "Pass the salt."]
+  ["Choose the more polite version of: Give me the report.", "Could you send me the report?", "Give me the report.", "Report now."],
+  ["Choose the more polite version of: Are you free?", "Would you happen to be free?", "You free?", "Are you free?"],
+  ["Choose the more polite version of: Pass the salt.", "Could you pass the salt?", "Salt!", "Pass the salt."]
  ],
 
  /* ===== SFL · Textual ===== */
  "SFL-TX-01": [
-  ["The train leaves at nine.", "The train", "At nine", "leaves"],
-  ["At nine, the train leaves.", "At nine", "The train", "leaves"],
-  ["However, the plan failed.", "However", "the plan", "failed"]
+  ["What is the Theme (the starting point)? The train leaves at nine.", "The train", "At nine", "leaves"],
+  ["What is the Theme (the starting point)? At nine, the train leaves.", "At nine", "The train", "leaves"],
+  ["What is the Theme (the starting point)? However, the plan failed.", "However", "the plan", "failed"]
  ],
  "SFL-TX-02": [
-  ["Spaced reviews aid recall. ___ catch forgetting right before the curve flattens.", "Such intervals", "Cafés", "Flashcards"],
-  ["The report was late. ___ delayed the audit.", "The delay", "The report", "It"],
-  ["There are three reasons. ___ is cost.", "The first", "They", "It"]
+  ["Choose the words that link to the sentence before. Spaced reviews aid recall. ___ catch forgetting right before the curve flattens.", "Such intervals", "Cafés", "Flashcards"],
+  ["Choose the words that link to the sentence before. The report was late. ___ delayed the audit.", "The delay", "The report", "It"],
+  ["Choose the words that link to the sentence before. There are three reasons. ___ is cost.", "The first", "They", "It"]
  ],
  "SFL-TX-03": [
-  ["I like the blue mug more than the green ___.", "one", "it", "ones"],
-  ["She asked him to leave, but he ___.", "didn’t", "did not so", "not"],
-  ["Do you think it will rain? I hope ___.", "not", "no", "so not"]
+  ["Choose the word that completes the link. I like the blue mug more than the green ___.", "one", "it", "ones"],
+  ["Choose the word that completes the link. She asked him to leave, but he ___.", "didn’t", "did not so", "not"],
+  ["Choose the word that completes the link. Do you think it will rain? I hope ___.", "not", "no", "so not"]
  ],
  "SFL-TX-04": [
-  ["The report cited the audit, and ___ was late.", "the audit", "it", "this"],
-  ["The manager met the client, and ___ agreed.", "they", "he", "she"],
-  ["The dog chased the cat until ___ ran away.", "the cat", "it", "this"]
+  ["Which choice is clear? The report cited the audit, and ___ was late.", "the audit", "it", "this"],
+  ["Which is clear? The manager met the clients, and ___ agreed.", "the clients", "they", "them"],
+  ["Which choice is clear? The dog chased the cat until ___ ran away.", "the cat", "it", "this"]
  ],
  "SFL-TX-05": [
-  ["Hey, can’t do it, sry.", "Dear Dr. X, I’m unable to attend; could we reschedule?", "Hey, can’t do it, sry.", "Sorry I can’t come."],
-  ["This paper examines the effects of nominalization on readability.", "This paper examines the effects of nominalization on readability.", "Nominalization is bad.", "We looked at noun-y stuff."],
-  ["Please see attached for the data.", "Please see the attached document for the data.", "See file.", "Data here."]
+  ["Choose the best wording for formal or academic writing. Hey, can’t do it, sry.", "Dear Dr. X, I’m unable to attend; could we reschedule?", "Hey, can’t do it, sry.", "Sorry I can’t come."],
+  ["Choose the best wording for formal or academic writing. This paper examines the effects of nominalization on readability.", "This paper examines the effects of nominalization on readability.", "Nominalization is bad.", "We looked at noun-y stuff."],
+  ["Choose the best wording for formal or academic writing. Please see attached for the data.", "Please see the attached document for the data.", "See file.", "Data here."]
  ],
  "SFL-TX-06": [
-  ["A new study on sleep was published in Nature yesterday.", "Yesterday, Nature published a new study on sleep.", "A new study on sleep was published in Nature yesterday.", "Nature published yesterday a new study on sleep."],
-  ["The team announced the results in a press conference.", "In a press conference, the team announced the results.", "The team announced the results in a press conference.", "The results were announced."],
-  ["A man wearing a red hat walked into the room.", "Into the room walked a man wearing a red hat.", "A man wearing a red hat walked into the room.", "Into the room a man in a red hat walked."]
+  ["Which sentence puts the most important information at the end? A new study on sleep was published in Nature yesterday.", "Yesterday, Nature published a new study on sleep.", "A new study on sleep was published in Nature yesterday.", "Nature published yesterday a new study on sleep."],
+  ["Which sentence puts the most important information at the end? The team announced the results in a press conference.", "In a press conference, the team announced the results.", "The team announced the results in a press conference.", "The results were announced."],
+  ["Which sentence puts the most important information at the end? A man wearing a red hat walked into the room.", "Into the room walked a man wearing a red hat.", "A man wearing a red hat walked into the room.", "Into the room a man in a red hat walked."]
  ],
 
  /* ===== L1 bridges ===== */
@@ -216,7 +216,7 @@ window.LESSON_PRACTICE = {
  "INA-SFL-02": [
   ["Orang yang membantu saya adalah Rina.", "The person who helped me is Rina.", "The person helped me is Rina.", "The person which helped me is Rina."],
   ["Buku yang saya baca sangat bagus.", "The book that I read is very good.", "The book I read that is very good.", "The book who I read is very good."],
-  ["Tempat di mana saya lahir sangat kecil.", "The place where I was born is very small.", "The place which I was born is very small.", "The place that I was born is very small."]
+  ["Tempat di mana saya lahir sangat kecil.", "The place where I was born is very small.", "The place which I was born is very small.", "The place who I was born is very small."]
  ],
  "INA-SFL-03": [
   ["Rumah itu besar.", "That house is big.", "That house big.", "That big house."],
@@ -229,9 +229,9 @@ window.LESSON_PRACTICE = {
   ["Kami sudah selesai.", "We have finished.", "We already finish.", "We are finish already."]
  ],
  "INA-SFL-05": [
-  ["Rumahnya mahal.", "Her house is expensive.", "The house is expensive.", "House expensive."],
-  ["Tasnya baru.", "His bag is new.", "The bag is new.", "Bag is new."],
-  ["Kucingnya lucu.", "Its cat is cute.", "The cat is cute.", "Cat is cute."]
+  ["Sinta punya rumah besar. Rumahnya mahal.", "Her house is expensive.", "His house is expensive.", "House expensive."],
+  ["Budi memakai tas. Tasnya baru.", "His bag is new.", "Her bag is new.", "Bag is new."],
+  ["Dewi memelihara kucing. Kucingnya lucu.", "Her cat is cute.", "His cat is cute.", "Cat is cute."]
  ],
 "ARG-01": [
  ["Which is a testable claim?", "Online classes may reduce peer interaction.", "Online classes are bad.", "I don't like online classes."],
