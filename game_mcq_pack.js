@@ -22,7 +22,7 @@ registerMCQ({
       answer: twin,
       options: [
         twin,
-        ...shuf([...new Set(all.filter(t => t !== twin))]).slice(0, 3)
+        ...shuf([...new Set(all.filter(t => t !== twin && !window.sameMeaning?.(t, twin)))]).slice(0, 3)
       ],
       why
     })));

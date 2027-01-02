@@ -19,7 +19,7 @@ function poolForGame(id) {
     const all = pairs.map(p => p[1]);
 
     return filterLevel(pairs.map(([hard, twin, why, level]) => {
-      const others = [...new Set(all.filter(t => t !== twin))];
+      const others = [...new Set(all.filter(t => t !== twin && !window.sameMeaning?.(t, twin)))];
 
       return {
         prompt: hard,

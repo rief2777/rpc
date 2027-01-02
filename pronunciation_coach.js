@@ -10,7 +10,33 @@
   ];
   // word, syllables, stressed syllable (from 0)
   const STRESS = [["photograph", ["pho", "to", "graph"], 0], ["photography", ["pho", "tog", "ra", "phy"], 1], ["photographic", ["pho", "to", "graph", "ic"], 2],
-    ["banana", ["ba", "na", "na"], 1], ["hotel", ["ho", "tel"], 1], ["develop", ["de", "vel", "op"], 1], ["vegetable", ["vege", "ta", "ble"], 0], ["economy", ["e", "con", "o", "my"], 1], ["economic", ["e", "co", "nom", "ic"], 2]];
+    ["banana", ["ba", "na", "na"], 1], ["hotel", ["ho", "tel"], 1], ["develop", ["de", "vel", "op"], 1], ["vegetable", ["veg", "ta", "ble"], 0], ["economy", ["e", "con", "o", "my"], 1], ["economic", ["e", "co", "nom", "ic"], 2]];
+
+  // Received Pronunciation (non-rhotic British English).
+  const RP = { thin: "θɪn", tin: "tɪn", three: "θriː", tree: "triː", thank: "θæŋk", tank: "tæŋk", fan: "fæn", pan: "pæn", fine: "faɪn", pine: "paɪn", coffee: "ˈkɒfi", copy: "ˈkɒpi",
+    ship: "ʃɪp", sip: "sɪp", she: "ʃiː", see: "siː", shore: "ʃɔː", sore: "sɔː", sheep: "ʃiːp", live: "lɪv", leave: "liːv", fill: "fɪl", feel: "fiːl",
+    card: "kɑːd", cart: "kɑːt", bag: "bæɡ", back: "bæk", need: "niːd", neat: "niːt",
+    photograph: "ˈfəʊtəɡrɑːf", photography: "fəˈtɒɡrəfi", photographic: "ˌfəʊtəˈɡræfɪk", banana: "bəˈnɑːnə", hotel: "həʊˈtel", develop: "dɪˈveləp", vegetable: "ˈvedʒtəbl", economy: "ɪˈkɒnəmi", economic: "ˌiːkəˈnɒmɪk" };
+  let symbols = false;
+  try { symbols = localStorage.getItem("riefcourse-ipa") === "on"; } catch (e) {}
+  const ipa = word => symbols && RP[word] ? ` /${RP[word]}/` : "";
+  // Off by default: students listen first and read symbols when they want them.
+  function symbolToggle(stage, redraw) {
+    wide(symbols ? "Hide symbols" : "Show symbols (IPA, British RP)", () => {
+      symbols = !symbols;
+      try { localStorage.setItem("riefcourse-ipa", symbols ? "on" : "off"); } catch (e) {}
+      redraw();
+    }, stage);
+  }
+
+  // A plain link to the publisher's own page: nothing is copied or embedded.
+  function lookUp(word, stage) {
+    const line = el("p", "", "", stage);
+    const a = el("a", `Check “${word}” in Cambridge Dictionary ↗`, "", line);
+    a.href = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word)}`;
+    a.target = "_blank"; a.rel = "noopener";
+    a.style.cssText = "display:inline-block;padding:10px 0;color:inherit;";
+  }
 
   let stream = null, recorder = null, url = null, visit = 0, limit = null;
   const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -30,7 +56,8 @@
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(word);
-    const voice = speechSynthesis.getVoices().find(v => /^en[-_](GB|US|AU)/i.test(v.lang));
+    const voices = speechSynthesis.getVoices();
+    const voice = voices.find(v => /^en[-_]GB/i.test(v.lang)) || voices.find(v => /^en[-_](AU|US)/i.test(v.lang));
     if (voice) u.voice = voice;
     u.lang = voice ? voice.lang : "en-GB";
     u.rate = 0.8;
@@ -63,8 +90,16 @@
   function menu() {
     const stage = open("Pronunciation Coach");
     el("p", "Train your ear, then record yourself and compare. Phone voices vary, and your speech is not graded.", "muted", stage);
+    symbolToggle(stage, menu);
     SETS.forEach(set => wide(set[0], () => sound(set), stage));
     wide("Word stress", () => stress(), stage);
+    el("h3", "Convert a sentence to IPA", "", stage);
+    el("p", "These open another website. Choose British, paste your sentence, then practise it here. Automatic transcriptions can be wrong.", "muted", stage);
+    [["Phonetizer", "https://phonetizer.com/"], ["toPhonetics", "https://tophonetics.com/"]].forEach(([name, url]) => {
+      const a = el("a", `Open ${name} ↗`, "", el("p", "", "", stage));
+      a.href = url; a.target = "_blank"; a.rel = "noopener";
+      a.style.cssText = "display:inline-block;padding:10px 0;color:inherit;";
+    });
   }
 
   function recording(word, stage) {
@@ -117,7 +152,8 @@
     feedback.setAttribute("role", "status");
     const buttons = choices.map((choice, i) => wide(choice, () => {
       buttons.forEach(b => { b.disabled = true; });
-      feedback.textContent = i === answer ? "✓ Correct." : `✗ It was “${choices[answer]}”.`;
+      const heard = String(choices[answer]);
+      feedback.textContent = (i === answer ? "✓ Correct." : `✗ It was “${heard}”.`) + ipa(heard.toLowerCase().replace(/[ ·]/g, ""));
       wide("Next word", next, stage, "primary");
     }, stage));
     stage.append(feedback);
@@ -131,8 +167,9 @@
     el("h3", "1. Which word do you hear?", "", stage);
     quiz(stage, pair, answer, () => say(word), () => sound(set, tally));
     el("h3", "2. Say it and compare", "", stage);
-    pair.forEach(w => wide(`▶ Model: ${w}`, () => say(w), stage));
+    pair.forEach(w => wide(`▶ Model: ${w}${ipa(w)}`, () => say(w), stage));
     pair.forEach(w => recording(w, stage));
+    pair.forEach(w => lookUp(w, stage));
     wide("← All sounds", menu, stage);
   }
 
@@ -140,9 +177,12 @@
     const [word, parts, answer] = pick(STRESS);
     const stage = open("Word stress");
     el("p", "One syllable is louder and longer. Which one?", "", stage);
-    el("p", word, "big", stage);
+    el("p", word + ipa(word).replace(/[ˈˌ]/g, ""), "big", stage); // stress marks would give the answer away
     quiz(stage, parts.map((_, i) => parts.map((p, j) => i === j ? p.toUpperCase() : p).join(" · ")), answer, () => say(word), stress);
     recording(word, stage);
+    // Shown only after answering, because the dictionary marks the stress.
+    const show = el("div", "", "", stage);
+    stage.querySelectorAll("button").forEach(b => { if (b.textContent.includes(" · ")) b.addEventListener("click", () => { if (!show.firstChild) lookUp(word, show); }); });
     wide("← All sounds", menu, stage);
   }
 

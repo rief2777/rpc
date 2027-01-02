@@ -68,3 +68,18 @@
     if (key) q.options = [q.answer, ...WRONG[key]];
   });
 })();
+
+/* Word Twins: never offer a near-synonym of the answer as a wrong option. */
+(() => {
+  const GROUPS = [
+    ["cut back on", "bring down", "cut down", "slow down"], ["hold up", "put off"], ["give up on", "give up"],
+    ["turn down", "throw out", "brush aside"], ["find out", "figure out", "work out", "sort out", "look into", "look over", "read through", "deal with"],
+    ["pick out", "pick up"], ["bring up", "point out"], ["stick up for", "back up"], ["pay back", "pay for"],
+    ["set off", "get away", "take off"], ["come out", "turn up", "crop up", "bring out", "spring up"],
+    ["clear up", "spell out", "get across"], ["help out", "chip in", "team up", "join in"],
+    ["put together", "set up", "line up"], ["make up", "come up with"], ["wrap up", "sum up"]
+  ];
+  window.sameMeaning = (a, b) => GROUPS.some(g => g.includes(a) && g.includes(b));
+  // “Look after” means care for, which is not quite “supervise”.
+  (window.GAME_DATA?.wordTwins || []).forEach(pair => { if (pair[0] === "supervise") pair[1] = "watch over"; });
+})();
