@@ -228,6 +228,214 @@ function runSpeedReading() {
           why: "'However' signals contrast, while 'furthermore' adds information and 'for example' introduces an illustration."
         }
       ]
+    },
+
+    // NEW PASSAGES
+
+    {
+      level: "B1",
+      title: "The Repair Café",
+      readSec: 22,
+      text: "In several towns, community centres have started hosting repair cafés. These events bring volunteers together with residents who have broken household items, such as lamps, clothes, radios and bicycles. Instead of immediately buying replacements, visitors can learn basic repair skills and try to fix their belongings with help from someone experienced. The idea began partly because useful objects were being thrown away rather than repaired. Not every item can be saved, but organisers say the project also encourages people to think differently about ownership and waste.",
+      questions: [
+        {
+          type: "Main idea",
+          q: "What is the main purpose of the Repair Café?",
+          options: [
+            "To collect unwanted household objects.",
+            "To help people repair items and learn practical skills.",
+            "To sell replacement products at lower prices."
+          ],
+          answer: "To help people repair items and learn practical skills.",
+          why: "The passage explains that volunteers help visitors repair household objects while teaching them basic repair skills. The project is about both practical assistance and learning, not simply collecting unwanted items."
+        },
+        {
+          type: "Detail",
+          q: "Why did the project begin?",
+          options: [
+            "People were throwing away items that could still be repaired.",
+            "Community centres needed more activities.",
+            "Repair shops had stopped accepting household objects."
+          ],
+          answer: "People were throwing away items that could still be repaired.",
+          why: "The passage states that the project began because useful objects were being discarded instead of repaired. This identifies the problem that motivated the initiative."
+        },
+        {
+          type: "Inference",
+          q: "What does the final paragraph suggest?",
+          options: [
+            "Every broken object should be repaired.",
+            "Buying new products is always a mistake.",
+            "Changing attitudes towards waste is important."
+          ],
+          answer: "Changing attitudes towards waste is important.",
+          why: "The passage acknowledges that not every object can be repaired. Its broader point is that people should reconsider how they use, value and dispose of possessions."
+        }
+      ]
+    },
+    {
+      level: "B1-B2",
+      title: "When Cities Get Too Hot",
+      readSec: 24,
+      text: "Two streets in the same city can feel surprisingly different on a hot afternoon. One may have wide pavements, dark roads and few trees, while another has shaded paths and small gardens. The difference is partly caused by the materials and surfaces found in each area. Concrete and asphalt absorb heat during the day and release it slowly, keeping some streets warm even after sunset. Trees can provide shade and cool the surrounding air as moisture is released from their leaves. Cities are responding by planting trees, creating parks and using lighter materials on roofs. However, these solutions are not equally easy to apply everywhere. Some neighbourhoods have little space for new trees, while others face water shortages. Urban cooling therefore requires planning that takes local conditions into account.",
+      questions: [
+        {
+          type: "Detail",
+          q: "Why can some streets remain hot after sunset?",
+          options: [
+            "They receive more sunlight at night.",
+            "Their surfaces release heat stored during the day.",
+            "Trees produce additional heat after sunset."
+          ],
+          answer: "Their surfaces release heat stored during the day.",
+          why: "Concrete and asphalt absorb heat during daylight hours and release it gradually. This explains why certain urban areas remain warm even after direct sunlight disappears."
+        },
+        {
+          type: "Inference",
+          q: "Why can planting more trees be difficult in some urban areas?",
+          options: [
+            "Trees cannot grow near buildings.",
+            "Trees only provide shade during winter.",
+            "Space and water may be limited."
+          ],
+          answer: "Space and water may be limited.",
+          why: "The passage identifies limited space and water as practical constraints. Trees also need time to grow, meaning their cooling benefits are not always immediate."
+        },
+        {
+          type: "Main idea",
+          q: "What is the main argument of the passage?",
+          options: [
+            "Urban cooling requires planning based on local conditions.",
+            "Planting trees is the only effective way to cool cities.",
+            "All neighbourhoods experience heat in the same way."
+          ],
+          answer: "Urban cooling requires planning based on local conditions.",
+          why: "The writer discusses several cooling strategies but explains that their effectiveness depends on the circumstances of each area. There is no single solution suitable for every city."
+        }
+      ]
+    },
+    {
+      level: "B2",
+      title: "The Hidden Cost of Convenience",
+      readSec: 24,
+      text: "Digital services promise to make everyday tasks easier. A customer can sign up for a streaming platform in seconds, order food with a few taps or store documents online without visiting an office. Yet the process of leaving a service is not always as simple as joining it. Cancelling a subscription may require several menus, repeated confirmation screens or a visit to a separate website. This difference is not necessarily accidental: service providers may benefit when customers remain subscribed. There can also be legitimate reasons for complicated procedures, including security checks and legal requirements. Still, convenience should be evaluated from both sides. A service that is easy to enter but difficult to leave may create hidden costs for the people using it.",
+      questions: [
+        {
+          type: "Main idea",
+          q: "What contrast does the writer highlight?",
+          options: [
+            "Digital services are more expensive than traditional services.",
+            "Starting a service can be easier than cancelling it.",
+            "Online services require more technical knowledge than before."
+          ],
+          answer: "Starting a service can be easier than cancelling it.",
+          why: "The passage contrasts simple registration with complicated cancellation procedures. This illustrates how a service can appear convenient while making it difficult for customers to leave."
+        },
+        {
+          type: "Purpose",
+          q: "Why does the writer mention security and legal requirements?",
+          options: [
+            "To acknowledge that not every complicated process is manipulative.",
+            "To argue that cancellation procedures should always be complicated.",
+            "To suggest that customers rarely understand digital services."
+          ],
+          answer: "To acknowledge that not every complicated process is manipulative.",
+          why: "The writer recognises that some procedures have legitimate reasons for being complex. This qualification prevents the argument from becoming an oversimplification."
+        },
+        {
+          type: "Inference",
+          q: "What is the writer's position on convenience?",
+          options: [
+            "Convenience should only be measured by how quickly a service can be started.",
+            "Customers should avoid all subscription-based services.",
+            "User interests should be considered when evaluating it."
+          ],
+          answer: "User interests should be considered when evaluating it.",
+          why: "The passage suggests that convenience should not be judged only by how quickly customers can start using a service. The difficulty of cancelling or leaving should also matter."
+        }
+      ]
+    },
+    {
+      level: "B2-C1",
+      title: "Restoring a River, Not Just Its Banks",
+      readSec: 26,
+      text: "For many years, river improvement projects focused mainly on keeping waterways clean and reducing the risk of flooding. Engineers often built concrete banks to control the movement of water and protect nearby settlements. Although these structures can provide short-term protection, they may also remove natural habitats, alter sediment movement and cause water to travel more quickly downstream. More recent restoration projects sometimes take a broader approach. Instead of treating a river as a channel that must be controlled, they aim to reconnect it with nearby floodplains, restore vegetation and allow water to spread temporarily during certain conditions. Such projects are not equally effective everywhere. Their success depends on local geography, land use and the extent to which natural processes can recover. Restoring a river therefore involves understanding how it currently functions, rather than simply removing concrete and expecting the ecosystem to return to its previous state.",
+      questions: [
+        {
+          type: "Main idea",
+          q: "What did earlier river projects mainly focus on?",
+          options: [
+            "Engineering solutions rather than the wider ecosystem.",
+            "Increasing the number of natural habitats.",
+            "Allowing rivers to change their course freely."
+          ],
+          answer: "Engineering solutions rather than the wider ecosystem.",
+          why: "Earlier projects prioritised cleaning waterways and reducing floods through structures such as concrete banks. The passage contrasts this approach with restoration that considers habitats and natural river processes."
+        },
+        {
+          type: "Detail",
+          q: "What can happen when riverbanks are made of concrete?",
+          options: [
+            "Sediment movement always stops completely.",
+            "Water may move more quickly downstream.",
+            "Flooding becomes impossible in nearby settlements."
+          ],
+          answer: "Water may move more quickly downstream.",
+          why: "The passage explains that concrete banks can alter the movement of water and sediment. By restricting natural processes, they can increase water speed and potentially affect areas further downstream."
+        },
+        {
+          type: "Inference",
+          q: "What does effective river restoration require?",
+          options: [
+            "Removing all human structures from every river.",
+            "Applying the same restoration method to every location.",
+            "Realistic decisions based on present conditions."
+          ],
+          answer: "Realistic decisions based on present conditions.",
+          why: "The passage explains that restoration depends on geography, land use and existing environmental conditions. It therefore requires more than simply copying a successful project from somewhere else."
+        }
+      ]
+    },
+    {
+      level: "C1",
+      title: "The Problem with Measuring Everything",
+      readSec: 28,
+      text: "Organisations increasingly rely on numerical indicators to evaluate performance. Schools track examination results, hospitals monitor waiting times and businesses measure productivity. Such figures can reveal patterns that might otherwise go unnoticed. However, measurable indicators do not always capture what matters most. When a target becomes the main objective, people may begin to optimise their behaviour around the number rather than the underlying purpose. A school, for example, might concentrate on improving test results while giving less attention to forms of learning that are harder to measure. This does not necessarily mean that individuals are acting dishonestly; they may simply be responding to the incentives they have been given. The solution is not to abandon measurement altogether. Instead, numerical indicators should be treated as partial evidence and interpreted alongside qualitative information and broader organisational goals.",
+      questions: [
+        {
+          type: "Main idea",
+          q: "What is the writer's main concern about performance measurement?",
+          options: [
+            "Organisations collect too little numerical information.",
+            "People may prioritise measurable targets over underlying objectives.",
+            "Numerical indicators are always inaccurate."
+          ],
+          answer: "People may prioritise measurable targets over underlying objectives.",
+          why: "The passage explains that organisations sometimes focus on improving their indicators rather than achieving the actual goals those indicators were designed to represent. This is the central problem discussed."
+        },
+        {
+          type: "Inference",
+          q: "Why does the writer say this behaviour is not necessarily dishonest?",
+          options: [
+            "People may simply be responding to the incentives they are given.",
+            "Numerical targets have no influence on organisational behaviour.",
+            "Organisations rarely use performance indicators to make decisions."
+          ],
+          answer: "People may simply be responding to the incentives they are given.",
+          why: "The writer distinguishes between deliberate dishonesty and behaviour shaped by organisational incentives. When people are rewarded for meeting numerical targets, they may naturally prioritise those targets."
+        },
+        {
+          type: "Main idea",
+          q: "When is measurement useful, according to the writer?",
+          options: [
+            "When all organisational decisions are based on numerical targets.",
+            "When qualitative information is excluded from evaluation.",
+            "When interpreted alongside other evidence."
+          ],
+          answer: "When interpreted alongside other evidence.",
+          why: "The writer does not argue that measurement should be abandoned. Instead, numerical indicators should be treated as partial evidence and considered alongside qualitative information and broader objectives."
+        }
+      ]
     }
   ];
 
@@ -237,7 +445,8 @@ function runSpeedReading() {
     hard:   { timeScale: 0.8, hearts: 3 }
   }[activeDiff] || { timeScale: 1.0, hearts: 4 };
 
-  const queue = shuf([...PASSAGES]);
+  // Select five different passages, then randomise their order.
+  const queue = shuf([...PASSAGES]).slice(0, 5);
 
   let pIdx = 0;
   let qIdx = 0;
