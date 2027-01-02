@@ -320,3 +320,129 @@ It should only be considered after sufficient suitable items and calibration evi
 8. Preserve the distinction between diagnostic assessment and practice.
 
 End of Blueprint v0.1
+
+Three-Version Passage Model
+
+1. Purpose
+
+RPC will explore developing three difficulty versions (A, B, and C) from a common source text.
+
+The purpose is to provide differentiated reading materials while maintaining a shared topic and underlying informational content.
+
+This model applies to both:
+
+* Form S: Indonesian secondary students.
+* Form A: Indonesian adult English learners.
+
+2. Version specifications
+
+Dimension	Version A	Version B	Version C
+Difficulty	Accessible	Developing	Advanced
+Vocabulary	Common and familiar	Mixed frequency	More precise and less frequent
+Syntax	Short, straightforward sentences	Varied sentence structures	More complex sentence structures
+Cohesion	Explicit connections	Some implicit connections	More implicit relationships
+Information density	Low	Moderate	Higher
+Paragraph structure	One main idea at a time	Main idea with supporting details	Multiple interconnected ideas
+Inference	Limited	Moderate	Greater demands
+Lexical support	Contextual support where appropriate	Partial contextual support	Less direct support
+
+These are design intentions, not established CEFR classifications.
+
+3. Adaptation principles
+
+All three versions should preserve:
+
+1. The central topic.
+2. The essential factual information.
+3. The main explanatory or argumentative purpose.
+4. Factual accuracy.
+5. The relationship between important ideas.
+
+Changes may include:
+
+* Replacing technical vocabulary with accessible equivalents.
+* Introducing natural phrasal verbs.
+* Shortening or restructuring sentences.
+* Splitting information into smaller paragraphs.
+* Making logical connections more explicit.
+* Adjusting the amount of supporting information.
+* Changing the degree of contextual support.
+
+Version A must not become factually misleading through excessive simplification.
+
+Version C must not become artificially difficult through unnecessary jargon.
+
+4. Assessment item development
+
+Each version should have its own corresponding questions.
+
+Questions should reflect the reading demands of the passage rather than simply repeat identical questions across all versions.
+
+The six reading constructs remain:
+
+1. Locating information.
+2. Global comprehension.
+3. Local comprehension.
+4. Inferential comprehension.
+5. Textual organisation.
+6. Critical comprehension.
+
+Not every passage must assess all six constructs.
+
+5. Comparability and scoring
+
+A, B, and C must not automatically be treated as equivalent forms.
+
+Identical raw scores across versions do not necessarily indicate identical reading proficiency.
+
+Before comparing scores, RPC must investigate:
+
+* Differences in item difficulty.
+* Differences in passage complexity.
+* Differences in construct coverage.
+* Potential advantages caused by background knowledge.
+* Whether the versions measure the same underlying reading abilities.
+
+Empirical linking or equating will be necessary before making defensible score-comparability claims.
+
+6. Passage development workflow
+
+1. Identify and verify the source text and its licence.
+2. Establish the essential information and intended reading constructs.
+3. Develop Version A.
+4. Develop Version B while retaining the same informational foundation.
+5. Develop Version C with greater linguistic and inferential demands.
+6. Compare all three versions for factual consistency.
+7. Review language complexity and suitability.
+8. Develop corresponding assessment items.
+9. Conduct expert review and pilot testing.
+10. Revise based on learner performance and evidence.
+
+7. Passage family documentation
+
+Each passage family should have:
+
+* One family ID.
+* Original source and licence information.
+* A record of factual information retained.
+* Three version IDs.
+* A version comparison record.
+* Adaptation notes.
+* Assessment item sets.
+* Review and pilot records.
+
+Example:
+
+ID	Description
+RPC-R-S-001	Secondary mangrove passage family
+RPC-R-S-001-A	Accessible version
+RPC-R-S-001-B	Developing version
+RPC-R-S-001-C	Advanced version
+
+8. Initial implementation decision
+
+The three-version model will initially be tested using one passage family.
+
+It is a development framework, not an assumption that three versions will produce equivalent or independently validated proficiency measurements.
+
+RPC will evaluate whether the model improves accessibility and provides meaningful differences in reading demands before expanding it to the full assessment.
