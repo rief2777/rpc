@@ -1,3 +1,4 @@
+
 /* =====================================================================
    A1–A2 Evidence Hunter Bank
    Simple 2–3 sentence readings with obvious proof lines.
@@ -33,21 +34,21 @@
       topic: "School",
       difficulty: 0.70,
       level: "A1-A2",
-      languageNote: "A1 · Present simple · School schedule.",
+      languageNote: "A1 · Present simple · School routine.",
       sentences: [
         "Anna's class starts at 8:00.",
         "She leaves home at 7:30.",
         "She walks to school with her brother."
       ],
-      prompt: "Why does Anna leave home at 7:30?",
+      prompt: "How does Anna get to school?",
       options: [
-        "To walk with her brother to school",
-        "To go to the park",
-        "To visit her grandmother"
+        "She walks with her brother",
+        "She takes the bus",
+        "She rides a bicycle"
       ],
       correctOptionIndex: 0,
       proofIndex: 2,
-      receipt: "She walks to school with her brother."
+      receipt: "The passage says that Anna walks to school with her brother."
     },
     {
       id: "EH-A1-03",
@@ -201,21 +202,21 @@
       topic: "Work",
       difficulty: 1.10,
       level: "A1-A2",
-      languageNote: "A2 · Present simple · Cause and effect.",
+      languageNote: "A2 · Present simple · Time and routine.",
       sentences: [
         "The cafe closes at 6 p.m.",
         "It is 5:55 p.m. now.",
-        "The waiter tells customers there is no more coffee."
+        "The cafe stops serving coffee five minutes before closing."
       ],
-      prompt: "Why does the waiter say there is no coffee?",
+      prompt: "Why does the cafe stop serving coffee at 5:55 p.m.?",
       options: [
-        "The cafe is about to close",
+        "It stops serving coffee five minutes before closing",
         "Coffee is too expensive",
         "The customers do not like coffee"
       ],
       correctOptionIndex: 0,
-      proofIndex: 0,
-      receipt: "The cafe closes at 6 p.m., and it is 5:55 p.m."
+      proofIndex: 2,
+      receipt: "The cafe stops serving coffee five minutes before it closes. It is now 5:55 p.m."
     }
   ];
 
