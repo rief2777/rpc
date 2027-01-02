@@ -3,7 +3,7 @@ let BOMB_WORDS = null, BOMB_INDEX = null;
 async function loadBombWords() {
   if (BOMB_WORDS) return BOMB_WORDS;
   try {
-    const res = await fetch("words.txt");
+    const res = await fetch("words.txt?v=2");
     const text = await res.text();
     const list = text.split(/\s+/).map(w => w.trim().toLowerCase()).filter(w => w.length >= 2 && /^[a-z]+$/.test(w));
     BOMB_WORDS = new Set(list);

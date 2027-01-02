@@ -87,10 +87,33 @@
     return b;
   };
 
+  // The 44 sounds of RP: symbol, example word, its transcription.
+  const CHART = [
+    ["Short vowels", "ɪ sit sɪt,e bed bed,æ cat kæt,ɒ hot hɒt,ʌ cup kʌp,ʊ book bʊk,ə about əˈbaʊt"],
+    ["Long vowels", "iː see siː,ɑː car kɑː,ɔː door dɔː,uː food fuːd,ɜː bird bɜːd"],
+    ["Diphthongs (two vowels gliding)", "eɪ day deɪ,aɪ my maɪ,ɔɪ boy bɔɪ,əʊ go ɡəʊ,aʊ now naʊ,ɪə near nɪə,eə hair heə,ʊə tour tʊə"],
+    ["Consonant pairs: quiet, then voiced", "p pen pen,b bad bæd,t tea tiː,d did dɪd,k key kiː,ɡ get ɡet,tʃ chair tʃeə,dʒ job dʒɒb,f fan fæn,v van væn,θ think θɪŋk,ð this ðɪs,s see siː,z zoo zuː,ʃ shoe ʃuː,ʒ vision ˈvɪʒən"],
+    ["Other consonants", "h hat hæt,m man mæn,n no nəʊ,ŋ sing sɪŋ,l leg leɡ,r red red,j yes jes,w we wiː"]
+  ];
+  function guide() {
+    const stage = open("IPA guide (British RP)");
+    el("p", "Tap a row to hear the example word. ː means a long sound; ˈ comes before the stressed syllable. In RP, “r” is silent in car and door.", "", stage);
+    CHART.forEach(([group, list]) => {
+      el("h3", group, "", stage);
+      list.split(",").forEach(item => {
+        const [sound, word, full] = item.split(" ");
+        wide(`/${sound}/  as in  ${word}  /${full}/`, () => say(word), stage);
+      });
+    });
+    el("p", "Tips for Indonesian speakers: practise /θ/ and /ð/ with the tongue tip at the teeth, keep /f/ and /v/ different from /p/, and contrast /ɪ/ with /iː/.", "", stage);
+    wide("← Pronunciation Coach", menu, stage);
+  }
+
   function menu() {
     const stage = open("Pronunciation Coach");
     el("p", "Train your ear, then record yourself and compare. Phone voices vary, and your speech is not graded.", "muted", stage);
     symbolToggle(stage, menu);
+    wide("IPA guide: 44 sounds with examples", guide, stage, "primary");
     SETS.forEach(set => wide(set[0], () => sound(set), stage));
     wide("Word stress", () => stress(), stage);
     el("h3", "Convert a sentence to IPA", "", stage);

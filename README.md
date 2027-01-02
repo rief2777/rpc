@@ -49,7 +49,7 @@ python health_check.py
 
 - Icons: [Solar](https://icon-sets.iconify.design/solar/) by 480 Design, CC BY 4.0
 - Everyday word list: SCOWL, see `common_words_LICENSE.txt`
-- Bomb Party word list: [dwyl/english-words](https://github.com/dwyl/english-words)
+- Bomb Party word list: [dwyl/english-words](https://github.com/dwyl/english-words), filtered with [Open English WordNet](https://github.com/globalwordnet/english-wordnet) (CC BY 4.0, derived from Princeton WordNet; see `wordnet_LICENSE.md`)
 - Real-life example sentences: linked and credited inside each lesson
 - Font: [Literata](https://fonts.google.com/specimen/Literata)
 - Background photo: [Andras Stefuca on Pexels](https://www.pexels.com/photo/river-thames-winding-through-london-18351701/)
