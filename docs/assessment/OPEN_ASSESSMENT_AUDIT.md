@@ -198,3 +198,44 @@ RPC should not assume that:
 * [ ]	Identify gaps that RPC must address through original development.
 
 Audit outcome: No adoption or adaptation decision should be finalised until licensing, construct suitability, and supporting evidence have been reviewed.
+8. OpenVLT — Repository Inspection Findings
+
+Repository: https://github.com/englishcentral/ovlt
+Default branch: main
+Inspection date: 2 January 2027
+
+Technical findings
+
+* Built with Angular 17 and TypeScript.
+* Uses EnglishCentral-specific vocabulary components.
+* Contains an adaptive-quiz asset directory.
+* Repository includes an MIT licence.
+* README links to a separate OpenVLT specification.
+
+Assessment findings
+
+The 2024 CEFR-J Symposium presentation describes:
+
+* Initial target range: A1–B2.
+* Computer-adaptive vocabulary testing.
+* CEFR-J item-level information.
+* Difficulty-based item selection.
+* Vocabulary assessment materials described as CC BY.
+
+Outstanding verification
+
+* [ ]	Obtain and review the complete OpenVLT specification.
+* [ ]	Verify the licence attached to the actual assessment items and datasets.
+* [ ]	Identify the item calibration population.
+* [ ]	Investigate how first-language background affects item difficulty.
+* [ ]	Examine the score conversion and CEFR referencing methodology.
+* [ ]	Determine whether the adaptive algorithm and item bank can be independently implemented.
+* [ ]	Investigate suitability for Indonesian learners.
+
+Preliminary decision
+
+Classification: Potential methodological and technical reference.
+
+Do not adopt its CEFR score interpretation for Indonesian learners without further evidence.
+
+Do not treat its vocabulary score as a substitute for Reading proficiency or an overall English proficiency score.
