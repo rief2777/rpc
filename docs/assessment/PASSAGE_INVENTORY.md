@@ -1,108 +1,124 @@
-RPC Reading Passage Inventory — v0.1
+RPC Reading Passage Inventory — v0.2
 
+Status: Revised development policy
 Location: docs/assessment/PASSAGE_INVENTORY.md
-Status: Initial source screening
-Purpose: Identify reusable reading texts for RPC Secondary and Adult diagnostic prototypes.
 
-1. Selection principles
+1. Purpose
 
-A candidate passage must satisfy all of the following:
+Identify suitable reading passages for the RPC Secondary and Adult Reading Diagnostic forms.
 
-1. Its copyright and reuse licence can be verified.
-2. Its content is suitable for the intended learner population.
-3. It contains enough textual evidence to support defensible questions.
-4. It does not require specialist knowledge to understand.
-5. Its vocabulary, syntax, cohesion, and conceptual demands can be examined.
-6. Its source and any adaptations can be documented.
+RPC will prioritise existing open resources where their licensing, content quality, and assessment suitability permit reuse.
 
-Do not select a passage solely because it is interesting or easy to read.
+Original passage development is reserved for gaps that cannot reasonably be filled through adoption or adaptation.
 
-2. Initial source pool
+2. Resource-use hierarchy
 
-Source	Potential use	Licensing position	Initial decision
-Wikimedia / Wikipedia	Informational and explanatory passages	Generally CC BY-SA 4.0 for article text; verify the individual page and revision	Priority candidate
-Our World in Data	Data-rich explanatory and argumentative texts	Own articles generally CC BY; republication rules restrict editing without approval	Reference or verbatim-use candidate
-Project Gutenberg	Narrative and literary texts	Item-specific copyright status; US public-domain status does not automatically settle Indonesian reuse	Secondary candidate
-Smithsonian Open Access	Supporting visual material and factual context	Designated assets are CC0; this does not automatically license every accompanying text	Supplementary source
-NASA	Science and technology reading topics	Government content generally has permissive reuse conditions, but third-party material and branding require separate checks	Candidate pending page-level review
+Approach	Meaning	Conditions
+Adopt	Use an existing passage without substantive changes	Verify licence, attribution, and suitability
+Adapt	Shorten, edit, simplify, or otherwise modify an existing passage	Licence must explicitly permit the intended modification
+Develop	Write an original passage	Use when suitable reusable material is unavailable
+Validate	Evaluate the resulting passage and its assessment items	Required before making proficiency claims
 
-3. Preliminary topic leads
+3. Licensing requirements
 
-These are search leads, not approved passages.
+Every candidate must have a documented rights decision.
 
-Topic	Secondary form	Adult form	Possible constructs
-Mangrove ecosystems	Environmental protection	Coastal management and sustainability	Main idea, detail, inference, vocabulary
-Urban agriculture	School gardens and community projects	Food systems and urban planning	Detail, organisation, inference
-Renewable energy	Everyday energy use	Energy transition and policy	Main idea, inference, critical comprehension
-Electronic waste	Recycling and responsible disposal	Consumer behaviour and environmental policy	Detail, synthesis, critical comprehension
-Digital divide	Access to technology in education	Digital inclusion and employment	Main idea, argument, inference
-Public transport	School and community mobility	Urban transport and public policy	Organisation, comparison, critical comprehension
+Preferred licences
 
-Potential starting points:
+* Public domain: verify status in relevant jurisdictions.
+* CC0: reuse and modification generally permitted without copyright attribution obligations, although attribution remains good practice.
+* CC BY: reuse and adaptation permitted with appropriate attribution and modification notices.
+* CC BY-SA: reuse and adaptation permitted with attribution and compatible ShareAlike distribution.
+* Other licences: assess individually before use.
 
-* Mangrove
-* Urban agriculture
-* Renewable energy
-* Electronic waste
-* Digital divide
-* Public transport
+Exclusions and restrictions
 
-Each page must be reviewed for its current revision, text quality, references, and licence before inclusion.
+* All rights reserved: no adaptation without permission.
+* CC BY-ND: do not adapt.
+* CC BY-NC: do not use in commercial RPC activities without permission.
+* Unclear or missing licence: do not reuse until permission is established.
 
-4. Candidate record template
+A repository licence does not automatically cover every passage, image, chart, dataset, or embedded quotation.
 
-Use one record for every passage considered.
+4. Candidate passage record
 
 Field	Required information
-Candidate ID	Unique identifier, e.g. RPC-R-S-001
+Candidate ID	Unique identifier
 Title	Original title
-Source URL	Direct source page
-Author	Named author or organisation
-Publication/update date	If available
+Source URL	Direct source
+Author	Author or organisation
+Publication date	If available
 Access date	Date inspected
 Licence	Exact licence and version
-Attribution	Required credit and link
-Adaptation	None, edited, shortened, or rewritten
+Attribution	Required credit
 Intended form	Secondary, Adult, or Both
 Text type	Informational, narrative, argumentative
 Approximate length	Word count
-Difficulty observations	Vocabulary, syntax, cohesion, conceptual density
-Potential constructs	Relevant reading constructs
-Background knowledge	Any assumptions a learner must understand
-Rights decision	Pending, approved, rejected
-Suitability decision	Pending, approved, rejected
+Adaptation status	None, shortened, edited, or rewritten
+Modification notes	What changed and why
+Language demands	Vocabulary, syntax, cohesion, conceptual density
+Reading constructs	Potential assessment coverage
+Factual review	Pending or completed
+Rights decision	Pending, approved, or rejected
+Suitability decision	Pending, approved, or rejected
 
-5. Passage selection rules
+5. Assessment suitability
 
-* Prefer passages with a clear central idea and sufficient supporting details.
-* Avoid passages where the answer depends on knowing facts outside the text.
-* Avoid excessive technical vocabulary unless vocabulary knowledge is deliberately being assessed.
-* Avoid texts with ambiguous arguments or weak factual sourcing.
-* Avoid passages that depend heavily on images unless visual interpretation is part of the intended task.
-* Keep the original source and adaptation history.
-* Do not assume that a source’s licence covers photographs, charts, embedded quotations, or other third-party content.
+A passage should:
 
-6. Initial allocation target
+1. Contain sufficient evidence for defensible questions.
+2. Have a discernible central idea and supporting information.
+3. Avoid unnecessary specialist knowledge.
+4. Offer appropriate vocabulary and syntactic demands.
+5. Support more than one reading construct where appropriate.
+6. Avoid ambiguity that makes multiple answers equally defensible.
+7. Be suitable for the intended age group and context.
 
-Form	Passage 1	Passage 2	Passage 3
-Secondary	Everyday informational	Explanatory	Argumentative
-Adult	Public/everyday informational	Workplace or social explanatory	Argumentative/evaluative
+Do not simplify a passage merely to make it easier. Adaptation must preserve the intended reading construct.
 
-The forms should assess the same underlying reading constructs, but their texts and contexts may differ.
+6. Initial topic pool
 
-7. Important measurement limitation
+Topic	Secondary form	Adult form
+Mangrove ecosystems	Environmental education	Coastal sustainability
+Urban agriculture	School and community projects	Food systems and urban planning
+Renewable energy	Everyday energy use	Energy transition
+Electronic waste	Recycling and responsible disposal	Consumer behaviour and policy
+Digital inclusion	Technology in education	Digital access and employment
+Public transport	Community mobility	Urban transport planning
 
-The initial three-passage, 24-item design is a feasibility prototype. Four items per construct are not enough to assume reliable individual-level subscores.
+These are topic leads, not approved passages.
 
-Do not claim that the prototype provides six independently reliable reading subscales or a validated CEFR level. Those claims require evidence from piloting, item analysis, and further validation.
+7. Form design
 
-8. Next actions
+The Secondary and Adult forms should assess the same underlying reading framework but use contexts appropriate to their populations.
 
-1. Inspect the six Wikimedia topic leads.
-2. Select two or three candidates for each learner population.
-3. Verify the exact revision and licence of every selected text.
-4. Record word count and language-demand observations.
-5. Map each passage to the six reading constructs.
-6. Have the candidate texts reviewed before writing assessment items.
+Passages should not be assumed equivalent merely because they cover the same topic or have similar word counts.
 
-Decision rule: No passage enters the diagnostic prototype until both its reuse rights and assessment suitability have been reviewed.
+Any future score comparison between forms requires evidence of comparability.
+
+8. Development workflow
+
+1. Identify candidate resources.
+2. Verify the exact source and licence.
+3. Decide whether to adopt, adapt, or reject.
+4. Document attribution and modifications.
+5. Review factual accuracy.
+6. Evaluate language demands and construct suitability.
+7. Map the passage to the Reading Blueprint.
+8. Draft assessment items.
+9. Conduct expert review and pilot testing.
+10. Revise based on evidence.
+
+9. Measurement safeguards
+
+* Do not equate reading speed with reading proficiency.
+* Do not infer CEFR levels from arbitrary percentages.
+* Do not treat four items per construct as reliable individual-level subscales without evidence.
+* Do not confuse software functionality with assessment validity.
+* Keep practice scores separate from diagnostic results.
+
+10. Immediate next action
+
+Screen the six topic leads for actual reusable passages.
+
+For each candidate, verify its licence and suitability before approving it. Start with a small number of candidates rather than collecting large quantities of material without a clear assessment purpose.
