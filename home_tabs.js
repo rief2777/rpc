@@ -5,7 +5,9 @@
   const list = $("gameList");
   if (!list) return;
   let current = "play";
+  let shownTab = null;
   try { current = sessionStorage.getItem("riefcourse-tab") || "play"; } catch (e) {}
+  if (!TABS.some(([key]) => key === current)) current = "play";
 
   const bar = document.createElement("div");
   bar.setAttribute("role", "group");
@@ -23,16 +25,27 @@
   list.before(bar);
 
   function show() {
+    const tabChanged = shownTab !== null && shownTab !== current;
     list.querySelectorAll(":scope > li").forEach(li => {
       const tab = li.dataset.lane === "vault" ? "learn" : HOME[li.querySelector("button")?.id] || "play";
-      li.hidden = tab !== current;
-      li.style.display = li.hidden ? "none" : "";
+      const visible = tab === current;
+      li.hidden = !visible;
+      li.style.display = visible ? "" : "none";
+
+      if (visible && tabChanged) {
+        li.classList.remove("rpc-enter");
+        void li.offsetWidth;
+        li.classList.add("rpc-enter");
+      } else {
+        li.classList.remove("rpc-enter");
+      }
     });
     buttons.forEach(([key, b]) => {
       const on = key === current;
       b.setAttribute("aria-pressed", on);
       b.className = on ? "primary" : "";
     });
+    shownTab = current;
   }
 
   // The list is rebuilt when players return home, so sort it again each time.
